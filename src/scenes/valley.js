@@ -199,8 +199,10 @@
       if (em.state === 'follow') {
         let tx = g.x - g.dir * (25 - bond * 2.6);
         if (!flags.crossed && tx > RX0 - 14) tx = RX0 - 14;
-        em.vx = clamp((tx - em.x) * 3, -110, 110);
-        if (Math.abs(dx) > 170 && (flags.crossed || g.x < RX0)) { em.x = g.x - g.dir * 40; }
+        // she runs to catch up, faster the further behind she is; she never snaps to him (only if long offscreen)
+        const cap = 110 + clamp(Math.abs(dx) - 60, 0, 220) * 1.1;
+        em.vx = clamp((tx - em.x) * 3, -cap, cap);
+        if (Math.abs(dx) > 700 && (flags.crossed || g.x < RX0)) { em.x = g.x - g.dir * 40; }
         if (g.x > 520 && !flags.fly) {
           flags.fly = true;
           fly = { on: true, x: g.x + 90, pt: 0 };
@@ -224,7 +226,7 @@
         const tx = RX0 + 30 + Math.sin(em.st * 1.6) * 22;
         em.vx = clamp((tx - em.x) * 2, -90, 90);
         if (em.onGround && Math.floor(em.st * 2.2) !== Math.floor((em.st - dt) * 2.2)) { em.vy = -150; this.splashAt(em.x, GROUND + 2, 6); sfx('splash'); }
-        if (em.st > 4.2) { em.state = 'follow'; }
+        if (em.st > 4.2 || Math.abs(dx) > 110) { em.state = 'follow'; } // Oru walked on: she leaves the water and follows
       } else if (em.state === 'run') {
         em.vx = 160;
         if (em.x > WORLD + 40) em.state = 'gone';
