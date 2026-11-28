@@ -1,0 +1,79 @@
+// Scene 2: the cold, grey morning after. Follow the cub's tracks until they stop.
+(function () {
+  const G = (window.G = window.G || {});
+  G.scenes = G.scenes || {};
+  const { clamp } = G.fx;
+  const GROUND = 144, WORLD = 560, END_X = 400;
+  const solids = [{ x: 410, y: GROUND - 12, w: 34, h: 12 }];
+  let g, cam, t, flags, beam;
+
+  function say(key, text, dur) {
+    if (flags[key]) return;
+    flags[key] = true;
+    G.caption(text, dur);
+  }
+
+  G.scenes.loss = {
+    enter() {
+      g = { x: 50, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
+      cam = 0; t = 0; flags = {}; beam = 0;
+      G.caption('THE STORM PASSED. THE VALLEY IS QUIET.', 3.5);
+    },
+    update(dt) {
+      t += dt;
+      const I = G.input;
+      const frozen = g.x >= END_X;
+      const move = frozen ? 0 : (I.right ? 1 : 0) - (I.left ? 1 : 0);
+      g.vx = move * 55;
+      if (move) { g.dir = move; g.anim += dt * 6; }
+      G.phys(g, dt, solids, GROUND);
+      g.x = clamp(g.x, 8, END_X);
+      cam = clamp(g.x - 130, 0, WORLD - G.W);
+
+      if (t > 4) say('hint', 'FOLLOW THE TRACKS.', 3);
+      if (g.x > 190) say('call', 'GRONK CALLS. ONLY THE WIND ANSWERS.', 3.5);
+      if (frozen) {
+        say('end', 'THE TRACKS END HERE. A TUFT OF ORANGE FUR.', 4);
+        flags.endT = (flags.endT || 0) + dt;
+        if (flags.endT > 4.5) beam = clamp(beam + dt * 0.4, 0, 1);
+        if (flags.endT > 9 && !flags.out) { flags.out = true; G.go('travelers'); }
+      }
+    },
+    draw(ctx) {
+      const pal = G.world.storm;
+      G.world.draw(ctx, cam, pal, GROUND, { sun: false });
+      G.world.drawSolids(ctx, solids, cam, pal);
+      // paw prints fading toward the end
+      for (let i = 0; i < 10; i++) {
+        const x = 110 + i * 29 - cam;
+        ctx.fillStyle = '#2a2a33';
+        ctx.fillRect(x, GROUND - 2, 3, 2);
+        ctx.fillRect(x, GROUND - 4, 1, 1);
+        ctx.fillRect(x + 2, GROUND - 4, 1, 1);
+      }
+      // tuft of fur on the rock
+      ctx.fillStyle = '#e8892b';
+      ctx.fillRect(425 - cam, GROUND - 14, 3, 2);
+      ctx.fillRect(427 - cam, GROUND - 15, 2, 1);
+
+      const gf = Math.abs(g.vx) > 1 ? (Math.floor(g.anim) % 2 ? G.spr.gronk.walkA : G.spr.gronk.walkB) : G.spr.gronk.idle;
+      G.drawSpr(ctx, gf, g.x - cam, g.y + (g.x >= END_X ? 1 : 0), g.dir);
+
+      G.world.rain(ctx, t, 0.5);
+      G.fx.desaturate(ctx, 0.85);
+      ctx.fillStyle = 'rgba(10,14,30,0.25)';
+      ctx.fillRect(0, 0, G.W, G.H);
+
+      if (beam > 0) {
+        const x = 440 - cam;
+        ctx.fillStyle = `rgba(190,235,255,${beam * 0.5})`;
+        ctx.beginPath();
+        ctx.moveTo(x - 4, 0); ctx.lineTo(x + 4, 0);
+        ctx.lineTo(x + 24, GROUND); ctx.lineTo(x - 24, GROUND);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255,255,255,${beam * 0.4})`;
+        ctx.fillRect(x - 2, 0, 4, GROUND);
+      }
+    },
+  };
+})();

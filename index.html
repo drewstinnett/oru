@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Gronk</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #game {
+    width: min(100vw, calc(100vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background: #000;
+  }
+  #pad { display: none; position: fixed; inset: auto 0 0 0; padding: 0 3vmin 3vmin; justify-content: space-between;
+         pointer-events: none; user-select: none; -webkit-user-select: none; }
+  #pad .grp { display: flex; gap: 2vmin; pointer-events: auto; }
+  #pad button { width: 16vmin; height: 16vmin; border-radius: 50%; border: 2px solid #ffffff55; background: #ffffff1a;
+                color: #fff; font: bold 5vmin monospace; touch-action: none; }
+  #pad button:active, #pad button.on { background: #ffffff55; }
+  @media (pointer: coarse) { #pad { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game" width="320" height="180"></canvas>
+<div id="pad">
+  <div class="grp"><button data-k="left">&lt;</button><button data-k="right">&gt;</button></div>
+  <div class="grp"><button data-k="jump">A</button></div>
+</div>
+<script src="src/fx.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/world.js"></script>
+<script src="src/scenes/title.js"></script>
+<script src="src/scenes/valley.js"></script>
+<script src="src/scenes/loss.js"></script>
+<script src="src/scenes/travelers.js"></script>
+<script src="src/scenes/lightrun.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+// Game loop, input, scene manager, captions.
+(function () {
+  const G = window.G;
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  G.scenes = G.scenes || {};
+  G.input = { left: false, right: false, jump: false, jumpPressed: false };
+  G.curName = null;
+  G.time = 0;
+
+  // ---- input -------------------------------------------------------------
+  const KEYS = {
+    ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right',
+    ArrowUp: 'jump', w: 'jump', ' ': 'jump', Enter: 'jump',
+  };
+  addEventListener('keydown', (e) => {
+    const k = KEYS[e.key];
+    if (!k) return;
+    e.preventDefault();
+    if (k === 'jump' && !G.input.jump) G.input.jumpPressed = true;
+    G.input[k] = true;
+  });
+  addEventListener('keyup', (e) => {
+    const k = KEYS[e.key];
+    if (k) G.input[k] = false;
+  });
+  document.querySelectorAll('#pad button').forEach((b) => {
+    const k = b.dataset.k;
+    const down = (e) => {
+      e.preventDefault();
+      if (k === 'jump' && !G.input.jump) G.input.jumpPressed = true;
+      G.input[k] = true;
+      b.classList.add('on');
+    };
+    const up = (e) => {
+      e.preventDefault();
+      G.input[k] = false;
+      b.classList.remove('on');
+    };
+    b.addEventListener('pointerdown', down);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => b.addEventListener(n, up));
+  });
+
+  // ---- scene manager -----------------------------------------------------
+  let fade = 0, fadeDir = 0, pending = null;
+  G.go = (name, quick) => {
+    if (pending) return;
+    pending = name;
+    fadeDir = 1;
+    G.fadeSpeed = quick ? 3 : 1.6;
+  };
+  G.cut = (name) => {
+    G.curName = name;
+    G.cur = G.scenes[name];
+    G.cap = null;
+    G.cur.enter && G.cur.enter();
+  };
+
+  // ---- captions ----------------------------------------------------------
+  G.cap = null;
+  G.caption = (text, dur = 3) => { G.cap = { text, t: 0, dur }; };
+  function drawCaption(dt) {
+    if (!G.cap) return;
+    const c = G.cap;
+    c.t += dt;
+    if (c.t > c.dur) { G.cap = null; return; }
+    const a = Math.min(1, c.t * 4, (c.dur - c.t) * 4);
+    const lines = G.fx.wrap(c.text, 64);
+    const h = lines.length * 8 + 6;
+    ctx.save();
+    ctx.globalAlpha = 0.65 * a;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(10, 168 - h, 300, h);
+    ctx.globalAlpha = a;
+    lines.forEach((l, i) => G.fx.textC(ctx, l, 168 - h + 4 + i * 8, '#fff6dc'));
+    ctx.restore();
+  }
+
+  // ---- loop --------------------------------------------------------------
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    G.time += dt;
+
+    if (G.cur) {
+      G.cur.update(dt);
+      ctx.save();
+      G.cur.draw(ctx);
+      ctx.restore();
+    }
+    drawCaption(dt);
+
+    if (fadeDir) {
+      fade += fadeDir * dt * G.fadeSpeed;
+      if (fadeDir > 0 && fade >= 1) {
+        fade = 1;
+        G.cut(pending);
+        pending = null;
+        fadeDir = -1;
+      } else if (fadeDir < 0 && fade <= 0) {
+        fade = 0;
+        fadeDir = 0;
+      }
+    }
+    if (fade > 0) {
+      ctx.fillStyle = `rgba(0,0,0,${fade})`;
+      ctx.fillRect(0, 0, G.W, G.H);
+    }
+
+    G.input.jumpPressed = false;
+    requestAnimationFrame(frame);
+  }
+
+  const start = new URLSearchParams(location.search).get('scene') || 'title';
+  G.cut(G.scenes[start] ? start : 'title');
+  requestAnimationFrame(frame);
+})();
