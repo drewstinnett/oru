@@ -1,41 +1,88 @@
-// Scene 4: the light run. 2D platform track -> the background dissolves -> Oru is pulled into a 3D tunnel.
+// Scene 4: the light run.
+// One camera, rotating. The side-scroll IS the tunnel seen edge-on: the camera yaws 90 degrees around Oru
+// (side view -> behind him), the backdrop is erased far-to-near while its pixels stream toward the vanishing
+// point, the track crumbles from the far end, and Oru falls through the void into the neon tunnel.
 (function () {
   const G = (window.G = window.G || {});
   G.scenes = G.scenes || {};
   const { clamp, hash, rng } = G.fx;
   const W = 320, H = 180;
-  const TRACK_Y = 132, GX = 90;
-  const T_RUN = 14, T_RIFT = 3, T_TUNNEL = 22;
-  const TOTAL = T_RUN + T_RIFT + T_TUNNEL;
+  const TRACK_Y = 132, UNIT = 40; // 1 world unit = 40px in the side view
+  const T_RUN = 12, T_RIFT = 14, T_FALL = 2.8, T_TUNNEL = 20;
+  const TOTAL = T_RUN + T_RIFT + T_FALL + T_TUNNEL;
+  const sfx = (n) => G.audio && G.audio.sfx(n);
+  const lerp = (a, b, s) => a + (b - a) * s;
+  const ease = (s) => s * s * (3 - 2 * s);
+  const CELL = 5;
 
-  let t, phase, gx, y, vy, onGround, coyote, platforms, photons, got, flash, stars, shake;
+  let t, phase, gx, oy, vy, onGround, coyote, platforms, photons, got, flash, shake, stars;
   let px, camZ, obstacles, orbs, nextSpawn, signal, endT, spawnRand, shown;
-
-  function build() {
-    const r = rng(7);
-    platforms = [{ x: -60, w: 260 }];
-    photons = [];
-    let x = 200;
-    while (x < 3200) {
-      x += 26 + r() * 16;
-      const w = 80 + r() * 90;
-      platforms.push({ x, w });
-      for (let i = 0; i < 4; i++) photons.push({ x: x + 16 + i * 14, y: TRACK_Y - 30 - Math.sin(i / 3 * Math.PI) * 14, on: true });
-      x += w;
-    }
-    stars = Array.from({ length: 110 }, (_, i) => ({ x: hash(i) * 640, y: hash(i + 50) * H, f: 0.08 + hash(i + 3) * 0.5 }));
-  }
+  let yO, vyO, fallT, layers, V;
 
   const gammaAt = (tt) => 1 + Math.pow(clamp(tt / TOTAL, 0, 1), 3) * 600;
 
+  function build() {
+    const r = rng(7);
+    platforms = [{ x: -120, w: 380 }];
+    photons = [];
+    let x = 260;
+    while (x < 4200) {
+      x += 26 + r() * 16;
+      const w = 80 + r() * 90;
+      platforms.push({ x, w });
+      for (let i = 0; i < 4; i++) photons.push({ x: x + 16 + i * 14, h: 30 + Math.sin(i / 3 * Math.PI) * 14, on: true });
+      x += w;
+    }
+    stars = Array.from({ length: 130 }, (_, i) => ({ x: hash(i) * 640, y: hash(i + 50) * H, f: 0.06 + hash(i + 3) * 0.55 }));
+    layers = [0, 1, 2, 3].map(() => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      return { c, x: c.getContext('2d') };
+    });
+  }
+
+  // ---- camera ---------------------------------------------------------------
+  // View params for the current moment. s=0: side view; s=1: behind Oru looking down the track.
+  function computeView() {
+    let s = 0;
+    if (phase === 'rift') {
+      const k = (t - T_RUN) / T_RIFT;
+      s = ease(clamp((k - 0.3) / 0.55, 0, 1));
+    } else if (phase !== 'run') s = 1;
+    const th = (s * Math.PI) / 2;
+    V = {
+      s, sin: Math.sin(th), cos: Math.cos(th),
+      D: lerp(40, 1.375, s), K: lerp(1600, 110, s), HY: lerp(96, 62, s), cx: lerp(90, 160, s),
+      camY: lerp(0.9, 1, s) + (phase === 'fall' || phase === 'tunnel' || phase === 'end' ? yO : 0),
+    };
+  }
+  // a: ahead of Oru along the track, l: lateral (toward the far side of the side view), y: up.
+  function P(a, l, y) {
+    const f = a * V.sin + l * V.cos + V.D;
+    return [V.cx + (V.K * (a * V.cos - l * V.sin)) / f, V.HY + (V.K * (V.camY - y)) / f, f];
+  }
+  const R = Math.round;
+  function quad(ctx, pts, fill, stroke) {
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(R(p[0]), R(p[1])) : ctx.moveTo(R(p[0]), R(p[1]))));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  function line3(ctx, p0, p1, col) {
+    ctx.strokeStyle = col; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(R(p0[0]) + 0.5, R(p0[1]) + 0.5); ctx.lineTo(R(p1[0]) + 0.5, R(p1[1]) + 0.5); ctx.stroke();
+  }
+
   const scene = {
     enter() {
-      t = 0; phase = 'run'; gx = 0; y = TRACK_Y; vy = 0; onGround = true; coyote = 0; got = 0;
+      t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; got = 0;
       flash = 0; shake = 0; px = 0; camZ = 0; obstacles = []; orbs = []; nextSpawn = 8; signal = 0; endT = 0;
-      shown = {}; spawnRand = rng(31);
+      shown = {}; spawnRand = rng(31); yO = 0; vyO = 0; fallT = 0;
       G.endReached = false;
       build();
       G.caption('RIDE THE LIGHT. SPACE TO JUMP. COLLECT THE PHOTONS.', 4);
+      const dbg = +new URLSearchParams(location.search).get('t');
+      if (dbg) this.debugSeek(dbg);
     },
 
     update(dt) {
@@ -43,6 +90,7 @@
       shake = Math.max(0, shake - dt * 3);
       flash = Math.max(0, flash - dt * 1.5);
       if (phase === 'run' || phase === 'rift') this.updateRun(dt);
+      else if (phase === 'fall') this.updateFall(dt);
       else if (phase === 'tunnel') this.updateTunnel(dt);
       else if (phase === 'end') {
         endT += dt;
@@ -51,216 +99,305 @@
       }
     },
 
+    riftK() { return clamp((t - T_RUN) / T_RIFT, 0, 1); },
+
     updateRun(dt) {
       const I = G.input;
-      const lock = phase === 'rift' && t > T_RUN + 1.8;
+      const k = phase === 'rift' ? this.riftK() : 0;
       const speed = (90 + t * 6) * (1 + 0.25 * ((I.right ? 1 : 0) - (I.left ? 1 : 0)));
       gx += speed * dt;
 
-      const under = platforms.some((p) => gx > p.x - 2 && gx < p.x + p.w + 2);
+      const under = !this.crumbled(0) && platforms.some((p) => gx > p.x - 2 && gx < p.x + p.w + 2);
       if (onGround && !under) { onGround = false; coyote = 0.1; }
       coyote -= dt;
-      if (I.jumpPressed && (onGround || coyote > 0) && !lock) { vy = -230; onGround = false; coyote = 0; }
-      vy += 700 * dt;
-      y += vy * dt;
-      if (under && vy >= 0 && y >= TRACK_Y && y < TRACK_Y + 12) { y = TRACK_Y; vy = 0; onGround = true; }
-      if (y > H + 30) {
+      if (I.jumpPressed && (onGround || coyote > 0) && k < 0.8) { vy = 230; onGround = false; coyote = 0; sfx('jump'); }
+      vy -= 700 * dt;
+      oy += vy * dt;
+      if (under && vy <= 0 && oy <= 0 && oy > -12) { oy = 0; vy = 0; onGround = true; }
+      if (oy < -170 && phase === 'run') {
         const prev = [...platforms].reverse().find((p) => p.x + p.w < gx);
         if (prev) gx = prev.x + prev.w - 30;
-        y = TRACK_Y - 24; vy = 0; flash = 0.35; shake = 0.4;
+        oy = 24; vy = 0; flash = 0.35; shake = 0.4; sfx('hit');
       }
       for (const p of photons) {
-        if (p.on && Math.abs(p.x - gx) < 9 && Math.abs(p.y - y + 8) < 14) { p.on = false; got++; }
+        if (p.on && Math.abs(p.x - gx) < 9 && Math.abs(p.h - oy - 8) < 14) { p.on = false; got++; sfx('photon'); }
       }
 
       if (phase === 'run' && t >= T_RUN) {
-        phase = 'rift'; flash = 1;
-        G.caption('THE BACKGROUND IS COMING APART.', 3);
+        phase = 'rift'; flash = 0.6; sfx('rift');
+        G.caption('THE BACKGROUND IS COMING APART.', 3.4);
       }
       if (phase === 'rift') {
-        const k = (t - T_RUN) / T_RIFT;
-        if (k > 0.45 && !shown.o) { shown.o = true; G.caption('ORU DID NOT CHOOSE THIS.', 2.6); }
-        if (k >= 1) { phase = 'tunnel'; shake = 1; flash = 1; G.caption('A THIRD DIRECTION. STEER WITH < >.', 4); }
+        if (k > 0.5 && !shown.o) { shown.o = true; G.caption('ORU DID NOT CHOOSE THIS.', 3); }
+        if (k > 0.78 && !shown.f) { shown.f = true; G.caption('EVEN THE GROUND IS LEAVING.', 2.6); }
+        if (k >= 1 || (k > 0.8 && !onGround && oy < -4)) {
+          phase = 'fall'; fallT = 0; yO = oy / UNIT; vyO = vy / UNIT; shake = 1; flash = 1; sfx('fall');
+          G.caption('A THIRD DIRECTION. HE FALLS INTO IT.', 3.4);
+        }
+      }
+    },
+
+    // Is the track chunk at distance `a` (units ahead of Oru) already gone? Far chunks go first.
+    crumbled(a, noise = 0) {
+      if (phase !== 'rift' && phase !== 'fall') return false;
+      if (phase === 'fall') return true;
+      const k = this.riftK();
+      const edge = lerp(26, -1.2, clamp((k - 0.62) / 0.36, 0, 1));
+      return a + noise * 3.5 > edge;
+    },
+
+    updateFall(dt) {
+      fallT += dt;
+      vyO -= 9 * dt;
+      yO += vyO * dt;
+      camZ += (1 + fallT * 2.4) * dt;
+      if (fallT >= T_FALL) {
+        phase = 'tunnel'; px = 0; flash = 0.8; shake = 0.6;
+        G.caption('STEER WITH < >. STAY IN THE LIGHT.', 4);
       }
     },
 
     updateTunnel(dt) {
       const I = G.input;
-      const tt = t - T_RUN - T_RIFT;
+      const tt = this.tunnelT();
       px = clamp(px + ((I.right ? 1 : 0) - (I.left ? 1 : 0)) * 2.4 * dt, -1.7, 1.7);
       const v = 6 + tt * 0.12;
       camZ += v * dt;
       nextSpawn -= v * dt;
       while (nextSpawn <= 0) {
         nextSpawn += 1.7;
-        const lane = Math.floor(spawnRand() * 5) - 2;
-        const wx = lane * 0.8;
+        const wx = (Math.floor(spawnRand() * 5) - 2) * 0.8;
         if (spawnRand() < 0.62) obstacles.push({ wx, z: camZ + 14, hit: false });
         else orbs.push({ wx, z: camZ + 14, on: true });
       }
-      const dz = 1.2;
       for (const o of obstacles) {
-        if (!o.hit && o.z - camZ < dz && o.z - camZ > dz - 0.6 && Math.abs(o.wx - px) < 0.7) {
-          o.hit = true; shake = 0.8; flash = 0.5; signal = Math.max(0, signal - 6);
-        }
+        const a = o.z - camZ;
+        if (!o.hit && a < 0.3 && a > -0.4 && Math.abs(o.wx - px) < 0.7) { o.hit = true; shake = 0.8; flash = 0.5; signal = Math.max(0, signal - 6); sfx('hit'); }
       }
       for (const o of orbs) {
-        if (o.on && o.z - camZ < dz && o.z - camZ > dz - 0.6 && Math.abs(o.wx - px) < 0.8) {
-          o.on = false; got++; signal += 5;
-        }
+        const a = o.z - camZ;
+        if (o.on && a < 0.3 && a > -0.4 && Math.abs(o.wx - px) < 0.8) { o.on = false; got++; signal += 5; sfx('photon'); }
       }
-      obstacles = obstacles.filter((o) => o.z - camZ > 0.2);
-      orbs = orbs.filter((o) => o.z - camZ > 0.2);
+      obstacles = obstacles.filter((o) => o.z - camZ > -1.2);
+      orbs = orbs.filter((o) => o.z - camZ > -1.2);
       signal = clamp(signal, 0, 100);
-      if (tt >= T_TUNNEL) { phase = 'end'; flash = 1; endT = 0; }
+      if (tt >= T_TUNNEL) { phase = 'end'; flash = 1; endT = 0; sfx('chime'); }
     },
+    tunnelT() { return t - T_RUN - T_RIFT - T_FALL; },
 
-    // ---- drawing --------------------------------------------------------
-    drawSpace(ctx, speed) {
-      ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, W, H);
-      // distant planet + ring
-      const pxp = 230 - gx * 0.03;
-      ctx.fillStyle = '#2a1850';
-      for (let yy = -28; yy <= 28; yy++) {
-        const w = Math.floor(Math.sqrt(784 - yy * yy));
-        ctx.fillRect(pxp - w, 60 + yy, w * 2, 1);
+    // ---- drawing ------------------------------------------------------------
+    // Backdrop split into depth layers so they can be erased independently, far first.
+    paintLayers(speed) {
+      const [L0, L1, L2, L3] = layers.map((l) => l.x);
+      layers.forEach((l) => l.x.clearRect(0, 0, W, H));
+      L0.fillStyle = '#04030c'; L0.fillRect(0, 0, W, H);
+      // nebula bands and a ringed planet: the deepest layer
+      for (let i = 0; i < 6; i++) {
+        L0.globalAlpha = 0.07;
+        G.world.ellFill(L0, 70 + i * 50 - gx * 0.01, 100 + Math.sin(i * 2) * 30, 80, 24, i % 2 ? '#3a1a7a' : '#7a1a6a');
       }
-      ctx.fillStyle = '#4a2c80';
-      for (let yy = -28; yy <= -8; yy += 4) ctx.fillRect(pxp - Math.floor(Math.sqrt(784 - yy * yy)), 60 + yy, 8, 2);
-      ctx.fillStyle = '#c8a0ff';
-      ctx.fillRect(pxp - 44, 66, 88, 1);
+      L0.globalAlpha = 1;
+      const pxp = 230 - gx * 0.03;
+      G.world.ellFill(L0, pxp, 60, 28, 28, '#2a1850');
+      for (let yy = -26; yy <= -6; yy += 4) G.world.ellFill(L0, pxp - 4, 60 + yy, Math.sqrt(784 - yy * yy) * 0.9, 1, '#4a2c80');
+      L0.fillStyle = '#c8a0ff'; L0.fillRect(pxp - 44, 66, 88, 1);
       for (const s of stars) {
         const sx = ((((s.x - gx * s.f) % 640) + 640) % 640) - 160;
         if (sx < -10 || sx > W) continue;
         const len = Math.max(1, Math.floor(speed * s.f * 0.05));
-        ctx.fillStyle = s.f > 0.35 ? '#ffffff' : '#8a90c0';
-        ctx.fillRect(Math.floor(sx), Math.floor(s.y), len, 1);
+        const L = s.f < 0.2 ? L1 : s.f < 0.4 ? L2 : L3;
+        L.fillStyle = s.f > 0.35 ? '#ffffff' : '#8a90c0';
+        L.fillRect(Math.floor(sx), Math.floor(s.y), len, 1);
       }
     },
 
-    drawRun(ctx) {
-      const speed = 90 + t * 6;
-      const k = phase === 'rift' ? (t - T_RUN) / T_RIFT : 0;
-      this.drawSpace(ctx, speed * (1 + k * 3));
-
-      // dissolve the backdrop in 4x4 cells
-      if (k > 0) {
-        ctx.fillStyle = '#000';
-        for (let cy = 0; cy < H / 4; cy++) {
-          for (let cx = 0; cx < W / 4; cx++) {
-            if (hash(cx + cy * 80 + 1) < k * 1.2) ctx.fillRect(cx * 4, cy * 4, 4, 4);
+    drawBackdrop(ctx, k) {
+      const speed = (90 + t * 6) * (1 + k * 2.5);
+      this.paintLayers(speed);
+      const front = clamp(k / 0.62, 0, 1);
+      layers.forEach((l, i) => {
+        const d = i / 3; // 0 = deepest
+        const prog = clamp((front - d * 0.55) / 0.42, 0, 1);
+        if (prog >= 1) return;
+        if (prog > 0) {
+          for (let cy = 0; cy < H / CELL; cy++) {
+            for (let cx = 0; cx < W / CELL; cx++) {
+              if (hash(cx + cy * 97 + i * 7919) < prog) l.x.clearRect(cx * CELL, cy * CELL, CELL, CELL);
+            }
           }
         }
-        // grid emerges where the world was
-        ctx.fillStyle = `rgba(80,255,220,${0.25 * k})`;
-        for (let i = 0; i < W; i += 16) ctx.fillRect(i, 0, 1, H);
-        for (let j = 0; j < H; j += 16) ctx.fillRect(0, j, W, 1);
-      }
-
-      // track
-      const wire = k > 0.5;
-      for (const p of platforms) {
-        const sx = Math.round(p.x - gx + GX);
-        if (sx > W || sx + p.w < 0) continue;
-        const col = `hsl(${(180 + t * 20) % 360},100%,60%)`;
-        if (wire) {
-          ctx.strokeStyle = col;
-          ctx.strokeRect(sx + 0.5, TRACK_Y + 0.5, p.w, 6);
-        } else {
-          ctx.fillStyle = '#1b2a5a'; ctx.fillRect(sx, TRACK_Y, p.w, 10);
-          ctx.fillStyle = col; ctx.fillRect(sx, TRACK_Y, p.w, 2);
+        ctx.drawImage(l.c, 0, 0);
+      });
+      // erased pixels stream toward the vanishing point, shrinking as they fall into depth
+      if (front > 0 && front < 1.01) {
+        for (let n = 0; n < 190; n++) {
+          const cxn = Math.floor(hash(n * 3.1) * (W / CELL)), cyn = Math.floor(hash(n * 5.7) * (H / CELL));
+          const li = n % 4, d = li / 3, prog = clamp((front - d * 0.55) / 0.42, 0, 1);
+          const h = hash(cxn + cyn * 97 + li * 7919);
+          if (h > prog || h < prog - 0.35) continue;
+          const u = (t * 1.4 + hash(n)) % 1;
+          const x0 = cxn * CELL, y0 = cyn * CELL, vpx = V.cx, vpy = V.HY;
+          const x = lerp(x0, vpx, u * u), y = lerp(y0, vpy, u * u);
+          ctx.globalAlpha = (1 - u) * 0.9;
+          ctx.fillStyle = li === 0 ? '#c8a0ff' : '#9ff4ff';
+          const sz = Math.max(1, Math.round(CELL * (1 - u)));
+          ctx.fillRect(R(x), R(y), sz, sz);
         }
-      }
-      for (const p of photons) {
-        if (!p.on) continue;
-        const sx = Math.round(p.x - gx + GX);
-        if (sx < -4 || sx > W + 4) continue;
-        ctx.fillStyle = Math.floor(t * 8 + p.x) % 2 ? '#ffffff' : '#7ee8ff';
-        ctx.fillRect(sx - 1, Math.round(p.y) - 1, 3, 3);
-      }
-
-      // oru, lifted into the screen during the rift
-      const lift = clamp((k - 0.6) / 0.4, 0, 1);
-      const sc = 1 + lift * 0.0;
-      const x = GX + (W / 2 - GX) * lift;
-      const yy = y + (120 - y) * lift;
-      let frame = G.spr.oru.walkA;
-      if (!onGround || lift > 0) frame = G.spr.oru.jump;
-      else frame = Math.floor(t * 9) % 2 ? G.spr.oru.walkA : G.spr.oru.walkB;
-      if (lift > 0) {
-        ctx.save();
-        ctx.translate(x, yy - 8);
-        ctx.rotate(lift * 0.9 * Math.sin(t * 6));
-        ctx.globalAlpha = 1 - lift * 0.15;
-        ctx.drawImage(frame.r, -6, -8, 12 * (1 - lift * 0.3), 15 * (1 - lift * 0.3));
-        ctx.restore();
-      } else {
-        G.drawSpr(ctx, frame, x, yy, 1, sc);
+        ctx.globalAlpha = 1;
       }
     },
 
-    drawTunnel(ctx) {
-      const K = 110, HY = 62, cx = W / 2;
-      const tt = t - T_RUN - T_RIFT;
-      ctx.fillStyle = '#05030f'; ctx.fillRect(0, 0, W, H);
-      const proj = (wx, wy, d) => [Math.round(cx + ((wx - px) * K) / d), Math.round(HY + ((1 - wy) * K) / d)];
+    drawVoidGrid(ctx, k) {
+      const a = clamp((k - 0.15) / 0.5, 0, 1) * (phase === 'rift' ? 1 : 0);
+      if (a <= 0) return;
+      ctx.globalAlpha = a * 0.55;
+      const col = '#3affd0';
+      for (let l = -8; l <= 8; l += 1.2) line3(ctx, P(-3, l, -0.45), P(24, l, -0.45), col);
+      for (let aa = -3; aa <= 24; aa += 1) line3(ctx, P(aa, -8, -0.45), P(aa, 8, -0.45), col);
+      ctx.globalAlpha = 1;
+    },
 
-      // longitudinal floor/wall lines
-      ctx.lineWidth = 1;
-      for (const wx of [-2.2, -1.1, 0, 1.1, 2.2]) {
-        const a = proj(wx, 0, 14), b = proj(wx, 0, 1);
-        ctx.strokeStyle = 'rgba(120,80,255,0.55)';
-        ctx.beginPath(); ctx.moveTo(a[0] + 0.5, a[1] + 0.5); ctx.lineTo(b[0] + 0.5, b[1] + 0.5); ctx.stroke();
-      }
-      for (const wx of [-2.2, 2.2]) {
-        const a = proj(wx, 2.4, 14), b = proj(wx, 2.4, 1);
-        ctx.strokeStyle = 'rgba(255,80,200,0.5)';
-        ctx.beginPath(); ctx.moveTo(a[0] + 0.5, a[1] + 0.5); ctx.lineTo(b[0] + 0.5, b[1] + 0.5); ctx.stroke();
-      }
-      // rings, far to near, with objects interleaved by depth
+    // Track chunks (one unit long), photons and Oru, drawn far to near.
+    drawWorld3D(ctx) {
       const items = [];
-      const sp = 0.7;
-      for (let n = Math.ceil(camZ / sp); n * sp - camZ + 1 < 14; n++) items.push({ d: n * sp - camZ + 1, ring: n });
-      obstacles.forEach((o) => items.push({ d: o.z - camZ + 1, o, kind: 'obs' }));
-      orbs.forEach((o) => items.push({ d: o.z - camZ + 1, o, kind: 'orb' }));
-      items.push({ d: 1.2 + 1, oru: true });
-      items.sort((a, b) => b.d - a.d);
+      const hue = (t * 40) % 360;
+      platforms.forEach((p) => {
+        const a0 = (p.x - gx) / UNIT, a1 = (p.x + p.w - gx) / UNIT;
+        if (a1 < -3 || a0 > 18) return;
+        for (let c = Math.floor(a0); c < a1; c++) {
+          const ca = Math.max(a0, c), cb = Math.min(a1, c + 1);
+          if (cb - ca < 0.02 || cb < -3 || ca > 18) continue;
+          const nz = hash(Math.floor(p.x + c * 7) * 0.13);
+          if (this.crumbled(ca, nz)) continue;
+          items.push({ key: cb, draw: () => this.chunk(ctx, ca, cb, hue + ca * 18) });
+        }
+      });
+      if (phase === 'run' || phase === 'rift') {
+        photons.forEach((p) => {
+          const a = (p.x - gx) / UNIT;
+          if (!p.on || a < -3 || a > 18) return;
+          items.push({ key: a, draw: () => {
+            const [sx, sy, f] = P(a, 0, p.h / UNIT), sz = Math.max(2, R((V.K / f / UNIT) * 3));
+            ctx.fillStyle = Math.floor(t * 8 + p.x) % 2 ? '#ffffff' : '#7ee8ff';
+            ctx.fillRect(R(sx - sz / 2), R(sy - sz / 2), sz, sz);
+          } });
+        });
+      }
+      items.push({ key: 0.001, draw: () => this.drawOru(ctx) });
+      items.sort((a, b) => b.key - a.key).forEach((it) => it.draw());
+    },
+
+    chunk(ctx, a0, a1, hue) {
+      const top = [P(a0, -1.2, 0), P(a1, -1.2, 0), P(a1, 1.2, 0), P(a0, 1.2, 0)];
+      if (top.some((p) => p[2] < 0.15)) return;
+      const edge = `hsl(${hue % 360},100%,62%)`;
+      if (V.cos > 0.25) {
+        const side = [P(a0, -1.2, 0), P(a1, -1.2, 0), P(a1, -1.2, -0.28), P(a0, -1.2, -0.28)];
+        quad(ctx, side, '#1b2a5a');
+      }
+      quad(ctx, top, '#243a7a', edge);
+    },
+
+    drawOru(ctx) {
+      const worldY = phase === 'run' || phase === 'rift' ? oy / UNIT : yO;
+      const [sx, sy, f] = P(0, 0, worldY);
+      const sc = V.K / f / UNIT;
+      const S = G.spr.oru;
+      const k = phase === 'rift' ? this.riftK() : 0;
+      let spr;
+      if (phase === 'fall') spr = S.jump;
+      else if (phase === 'tunnel' || phase === 'end') spr = S.walk[Math.floor(t * 10) % 4];
+      else spr = onGround ? S.walk[Math.floor(t * 9) % 4] : S.jump;
+      const w = R(spr.w * sc), h = R(spr.h * sc);
+      ctx.save();
+      ctx.translate(R(sx), R(sy));
+      if (phase === 'fall') ctx.rotate(Math.sin(fallT * 5) * 0.5 * Math.min(1, fallT));
+      if (k > 0.8 && phase === 'rift') ctx.rotate(Math.sin(t * 9) * 0.06);
+      ctx.drawImage(spr.r, -R(w / 2), -h + R(sc * spr.foot), w, h);
+      ctx.restore();
+    },
+
+    drawRunPhase(ctx) {
+      const k = phase === 'rift' ? this.riftK() : 0;
+      ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, W, H);
+      this.drawBackdrop(ctx, k);
+      this.drawVoidGrid(ctx, k);
+      this.drawWorld3D(ctx);
+    },
+
+    drawTunnelGeometry(ctx, ringA) {
+      const hueBase = t * 90;
+      const dy = yO; // geometry follows Oru as he falls
+      // rings, far to near; each is a rectangle in the lateral/vertical plane at distance a
+      const sp = 0.7, items = [];
+      for (let n = Math.ceil((camZ - 1) / sp); n * sp - camZ < 14; n++) items.push({ a: n * sp - camZ, ring: n });
+      obstacles.forEach((o) => items.push({ a: o.z - camZ, o, kind: 'obs' }));
+      orbs.forEach((o) => items.push({ a: o.z - camZ, o, kind: 'orb' }));
+      items.push({ a: 0, oru: true });
+      items.sort((p, q) => q.a - p.a);
+
+      ctx.globalAlpha = ringA;
+      for (const wx of [-2.2, -1.1, 0, 1.1, 2.2]) line3(ctx, P(0.2, -(wx - px), dy), P(16, -(wx - px), dy), 'rgba(120,80,255,0.6)');
+      for (const wx of [-2.2, 2.2]) line3(ctx, P(0.2, -(wx - px), dy + 2.4), P(16, -(wx - px), dy + 2.4), 'rgba(255,80,200,0.55)');
+      ctx.globalAlpha = 1;
+
       for (const it of items) {
-        const d = it.d;
-        if (d < 0.5) continue;
-        const fade = clamp(1.2 - d / 14, 0, 1);
+        const a = it.a, f = a * V.sin + V.D;
+        if (it.oru) { this.drawOru(ctx); continue; }
+        if (f < 0.35) continue;
+        const fade = clamp(1.2 - f / 15, 0, 1);
         if (it.ring !== undefined) {
-          const tl = proj(-2.2, 2.4, d), br = proj(2.2, 0, d);
-          ctx.strokeStyle = `hsla(${(it.ring * 22 + t * 90) % 360},100%,62%,${fade})`;
-          ctx.strokeRect(tl[0] + 0.5, tl[1] + 0.5, br[0] - tl[0], br[1] - tl[1]);
+          const tl = P(a, -(-2.2 - px), dy + 2.4), br = P(a, -(2.2 - px), dy);
+          ctx.globalAlpha = ringA;
+          ctx.strokeStyle = `hsla(${(it.ring * 22 + hueBase) % 360},100%,62%,${fade})`;
+          ctx.strokeRect(R(Math.min(tl[0], br[0])) + 0.5, R(tl[1]) + 0.5, R(Math.abs(br[0] - tl[0])), R(br[1] - tl[1]));
+          ctx.globalAlpha = 1;
         } else if (it.kind === 'obs') {
-          const a = proj(it.o.wx - 0.4, 0.8, d), b = proj(it.o.wx + 0.4, 0, d);
-          ctx.fillStyle = it.o.hit ? '#552' : `hsla(340,90%,${30 + fade * 25}%,1)`;
-          ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-          ctx.fillStyle = '#ff9ac0'; ctx.fillRect(a[0], a[1], b[0] - a[0], 1);
+          const p0 = P(a, -(it.o.wx + 0.4 - px), dy + 0.8), p1 = P(a, -(it.o.wx - 0.4 - px), dy);
+          ctx.fillStyle = it.o.hit ? '#552' : `hsl(340,90%,${30 + fade * 25}%)`;
+          ctx.fillRect(R(Math.min(p0[0], p1[0])), R(p0[1]), R(Math.abs(p1[0] - p0[0])), R(p1[1] - p0[1]));
+          ctx.fillStyle = '#ff9ac0'; ctx.fillRect(R(Math.min(p0[0], p1[0])), R(p0[1]), R(Math.abs(p1[0] - p0[0])), 1);
         } else if (it.kind === 'orb' && it.o.on) {
-          const c = proj(it.o.wx, 0.5, d);
-          const r = Math.max(1, Math.round(5 / d));
-          ctx.fillStyle = '#7ee8ff'; ctx.fillRect(c[0] - r, c[1] - r, r * 2, r * 2);
-          ctx.fillStyle = '#fff'; ctx.fillRect(c[0] - (r >> 1), c[1] - (r >> 1), Math.max(1, r), Math.max(1, r));
-        } else if (it.oru) {
-          const gxs = Math.round(cx + (0 * K) / 1.0);
-          const lean = clamp(((G.input.right ? 1 : 0) - (G.input.left ? 1 : 0)), -1, 1);
-          const f = Math.floor(t * 10) % 2 ? G.spr.oru.walkA : G.spr.oru.walkB;
-          G.drawSpr(ctx, f, cx + lean * 3, HY + K / 1.2 + 6, 1, 2);
+          const c = P(a, -(it.o.wx - px), dy + 0.5);
+          const r = Math.max(1, R(5 / f));
+          ctx.fillStyle = '#7ee8ff'; ctx.fillRect(R(c[0]) - r, R(c[1]) - r, r * 2, r * 2);
+          ctx.fillStyle = '#fff'; ctx.fillRect(R(c[0]) - (r >> 1), R(c[1]) - (r >> 1), Math.max(1, r), Math.max(1, r));
         }
       }
-      // sides: Oru stays centred, the world slides with px; show lateral marker
+    },
+
+    drawFallPhase(ctx) {
+      ctx.fillStyle = '#05030f'; ctx.fillRect(0, 0, W, H);
+      const ringA = clamp(fallT / 2, 0, 1);
+      // remnants of the track recede overhead while the tunnel assembles around him
+      this.drawWorld3DRemnants(ctx);
+      this.drawTunnelGeometry(ctx, ringA);
+    },
+    drawWorld3DRemnants(ctx) {
+      ctx.globalAlpha = clamp(1 - fallT / 1.4, 0, 1) * 0.8;
+      for (const p of platforms) {
+        const a0 = (p.x - gx) / UNIT, a1 = (p.x + p.w - gx) / UNIT;
+        if (a1 < -1 || a0 > 6) continue;
+        for (let c = Math.floor(a0); c < a1; c++) {
+          if (hash(Math.floor(p.x + c * 7) * 0.13) < 0.55) continue;
+          const ca = Math.max(a0, c), cb = Math.min(a1, c + 1);
+          if (cb - ca > 0.02) this.chunk(ctx, ca, cb, (t * 40 + ca * 18) % 360);
+        }
+      }
+      ctx.globalAlpha = 1;
+    },
+    drawTunnelPhase(ctx) {
+      ctx.fillStyle = '#05030f'; ctx.fillRect(0, 0, W, H);
+      this.drawTunnelGeometry(ctx, 1);
       ctx.fillStyle = 'rgba(126,232,255,0.5)';
-      ctx.fillRect(Math.round(cx + px * 12) - 1, 168, 3, 2);
-      void tt;
+      ctx.fillRect(R(160 + px * 12) - 1, 172, 3, 2);
     },
 
     drawHud(ctx) {
       const tt = clamp(t, 0, TOTAL);
       const gm = gammaAt(tt);
       const beta = Math.sqrt(1 - 1 / (gm * gm));
-      const home = Math.round(0.5 * tt * gm * 1.0);
+      const home = Math.round(0.5 * tt * gm);
       ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(4, 4, 112, 26);
       G.fx.text(ctx, 'BETA ' + beta.toFixed(5), 8, 8, '#7ee8ff');
       G.fx.text(ctx, 'GAMMA ' + gm.toFixed(1), 8, 15, '#ff9ac0');
@@ -275,37 +412,50 @@
 
     drawEnd(ctx) {
       ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, W, H);
-      this.drawSpace(ctx, 60);
+      this.paintLayers(60);
+      layers.forEach((l) => ctx.drawImage(l.c, 0, 0));
       const a = clamp(endT / 2, 0, 1);
-      // the cub, built from light, scanning in line by line
-      const cubImg = G.spr.cub.idle.r, s = 8;
-      const cw = cubImg.width * s, ch = cubImg.height * s;
-      const ox = Math.round((W - cw) / 2), oy = 38;
-      const lines = Math.floor(clamp(endT / 3, 0, 1) * cubImg.height * s);
+      // Ember, rebuilt from light, scanning in line by line
+      const img = G.spr.ember.idle.r, s = 4;
+      const cw = img.width * s, ch = img.height * s;
+      const ox = Math.round((W - cw) / 2), oy2 = 20;
+      const lines = Math.floor(clamp(endT / 3, 0, 1) * img.height);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      for (let row = 0; row < lines; row += 2) {
-        const jitter = Math.round(Math.sin(row * 0.7 + t * 6) * (1 - clamp(endT / 4, 0, 1)) * 6);
-        ctx.globalAlpha = 0.9 * a;
-        ctx.drawImage(cubImg, 0, row / s | 0, cubImg.width, 1, ox + jitter, oy + row, cw, 2);
+      for (let row = 0; row < lines; row++) {
+        const jitter = Math.round(Math.sin(row * 0.9 + t * 6) * (1 - clamp(endT / 4, 0, 1)) * 8);
+        ctx.globalAlpha = 0.95 * a;
+        ctx.drawImage(img, 0, row, img.width, 1, ox + jitter, oy2 + row * s, cw, s);
       }
       ctx.restore();
+      void ch;
       const home = Math.round(0.5 * TOTAL * gammaAt(TOTAL));
-      if (endT > 3) G.fx.textC(ctx, 'THE LIGHT REMEMBERS.', 118, '#fff6dc', 1);
-      if (endT > 4.2) G.fx.textC(ctx, 'THE VALLEY HAS AGED ' + home + ' YEARS.', 130, '#ffe08a', 1);
-      if (endT > 5.4) G.fx.textC(ctx, 'TO BE CONTINUED', 148, '#7ee8ff', 2);
-      if (endT > 7 && Math.floor(t * 2) % 2) G.fx.textC(ctx, 'PRESS SPACE', 168, '#aaa', 1);
+      if (endT > 3) G.fx.textC(ctx, 'THE LIGHT REMEMBERS EMBER.', 128, '#fff6dc', 1);
+      if (endT > 4.2) G.fx.textC(ctx, 'THE VALLEY HAS AGED ' + home + ' YEARS.', 139, '#ffe08a', 1);
+      if (endT > 5.4) G.fx.textC(ctx, 'TO BE CONTINUED', 154, '#7ee8ff', 2);
+      if (endT > 7 && Math.floor(t * 2) % 2) G.fx.textC(ctx, 'PRESS SPACE', 172, '#aaa', 1);
     },
 
     draw(ctx) {
+      computeView();
       if (shake > 0) ctx.translate(Math.round((Math.random() - 0.5) * 6 * shake), Math.round((Math.random() - 0.5) * 6 * shake));
-      if (phase === 'run' || phase === 'rift') { this.drawRun(ctx); this.drawHud(ctx); }
-      else if (phase === 'tunnel') { this.drawTunnel(ctx); this.drawHud(ctx); }
+      if (phase === 'run' || phase === 'rift') { this.drawRunPhase(ctx); this.drawHud(ctx); }
+      else if (phase === 'fall') { this.drawFallPhase(ctx); this.drawHud(ctx); }
+      else if (phase === 'tunnel') { this.drawTunnelPhase(ctx); this.drawHud(ctx); }
       else this.drawEnd(ctx);
       if (flash > 0) {
         ctx.fillStyle = `rgba(255,255,255,${clamp(flash, 0, 1) * 0.85})`;
         ctx.fillRect(-8, -8, W + 16, H + 16);
       }
+    },
+
+    // debug: ?t=20 starts mid-rift for screenshots
+    debugSeek(tt) {
+      t = tt; gx = tt * 140;
+      const f0 = T_RUN + T_RIFT;
+      if (tt >= f0 + T_FALL) { phase = 'tunnel'; yO = -9; camZ = 5; }
+      else if (tt >= f0) { phase = 'fall'; fallT = tt - f0; yO = -fallT * 2; vyO = -fallT * 4; }
+      else if (tt >= T_RUN) phase = 'rift';
     },
   };
   G.scenes.lightrun = scene;
