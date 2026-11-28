@@ -15,7 +15,7 @@
   const ease = (s) => s * s * (3 - 2 * s);
   const TILE = 16;
 
-  let t, phase, gx, oy, vy, onGround, coyote, platforms, photons, got, flash, shake, stars;
+  let t, phase, gx, oy, vy, onGround, coyote, grace, platforms, photons, got, flash, shake, stars;
   let px, camZ, obstacles, orbs, nextSpawn, signal, endT, spawnRand, shown;
   let yO, vyO, fallT, comp, V, purred;
 
@@ -74,7 +74,7 @@
 
   const scene = {
     enter() {
-      t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; got = 0;
+      t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; grace = 0; got = 0;
       flash = 0; shake = 0; px = 0; camZ = 0; obstacles = []; orbs = []; nextSpawn = 8; signal = 0; endT = 0;
       shown = {}; spawnRand = rng(31); yO = 0; vyO = 0; fallT = 0; purred = false;
       G.endReached = false;
@@ -106,7 +106,9 @@
     updateRun(dt) {
       const I = G.input;
       const k = phase === 'rift' ? this.riftK() : 0;
-      const speed = (90 + t * 6) * (1 + 0.25 * ((I.right ? 1 : 0) - (I.left ? 1 : 0)));
+      grace = Math.max(0, grace - dt);
+      // after a respawn the scroll crawls so he can land and take a run-up instead of walking off the edge again
+      const speed = (90 + t * 6) * (1 + 0.25 * ((I.right ? 1 : 0) - (I.left ? 1 : 0))) * (grace > 0 ? 0.3 : 1);
       gx += speed * dt;
 
       const under = !this.crumbled(0) && platforms.some((p) => gx > p.x - 2 && gx < p.x + p.w + 2);
@@ -118,8 +120,8 @@
       if (under && vy <= 0 && oy <= 0 && oy > -12) { oy = 0; vy = 0; onGround = true; }
       if (oy < -170 && (phase === 'run' || k < 0.82)) {
         const prev = [...platforms].reverse().find((p) => p.x + p.w < gx);
-        if (prev) gx = prev.x + prev.w - 30;
-        oy = 24; vy = 0; flash = 0.35; shake = 0.4; sfx('hit');
+        if (prev) gx = prev.x + prev.w * 0.35;
+        grace = 0.7; oy = 24; vy = 0; flash = 0.35; shake = 0.4; sfx('hit');
       }
       for (const p of photons) {
         if (p.on && Math.abs(p.x - gx) < 9 && Math.abs(p.h - oy - 8) < 14) { p.on = false; got++; sfx('photon', got); }
