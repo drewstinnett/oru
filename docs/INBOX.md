@@ -8,4 +8,3 @@ in a shell. Nothing here is curated; fold the keepers into `STORY.md` or `NARRAT
 - 2026-11-28 17:24  we need oru to have more of a connection to home to make the choice to persue the light more meaningful
 - 2026-11-28 17:24  ember should be isolated at the beginning, and harder to coax out
 - 2026-11-28 17:24  ember has had it hard
-- 2026-11-28 18:16  i don't like the "a story about light", leave that out
