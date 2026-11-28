@@ -15,7 +15,7 @@
   const ease = (s) => s * s * (3 - 2 * s);
   const TILE = 16;
 
-  let t, phase, gx, oy, vy, onGround, coyote, grace, platforms, photons, got, flash, shake, stars;
+  let t, phase, gx, oy, vy, onGround, coyote, grace, lean, platforms, photons, got, flash, shake, stars;
   let px, camZ, obstacles, orbs, nextSpawn, signal, endT, spawnRand, shown;
   let yO, vyO, fallT, comp, V, purred;
 
@@ -60,6 +60,20 @@
     return [V.cx + (V.K * (a * V.cos - l * V.sin)) / f, V.HY + (V.K * (V.camY - y)) / f, f];
   }
   const R = Math.round;
+  // A sprite tinted with the tunnel's violet light, baked once, used for the slices behind Oru.
+  const darkCache = new Map();
+  function darkOf(spr) {
+    let c = darkCache.get(spr.r);
+    if (!c) {
+      c = document.createElement('canvas'); c.width = spr.r.width; c.height = spr.r.height;
+      const g = c.getContext('2d');
+      g.drawImage(spr.r, 0, 0);
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(120,80,255,0.6)'; g.fillRect(0, 0, c.width, c.height);
+      darkCache.set(spr.r, c);
+    }
+    return c;
+  }
   function quad(ctx, pts, fill, stroke) {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(R(p[0]), R(p[1])) : ctx.moveTo(R(p[0]), R(p[1]))));
@@ -74,7 +88,7 @@
 
   const scene = {
     enter() {
-      t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; grace = 0; got = 0;
+      t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; grace = 0; lean = 0; got = 0;
       flash = 0; shake = 0; px = 0; camZ = 0; obstacles = []; orbs = []; nextSpawn = 8; signal = 0; endT = 0;
       shown = {}; spawnRand = rng(31); yO = 0; vyO = 0; fallT = 0; purred = false;
       G.endReached = false;
@@ -159,7 +173,9 @@
     updateTunnel(dt) {
       const I = G.input;
       const tt = this.tunnelT();
-      px = clamp(px + ((I.right ? 1 : 0) - (I.left ? 1 : 0)) * 2.4 * dt, -1.7, 1.7);
+      const steer = (I.right ? 1 : 0) - (I.left ? 1 : 0);
+      px = clamp(px + steer * 2.4 * dt, -1.7, 1.7);
+      lean += (steer - lean) * Math.min(1, dt * 6);
       const v = 6 + tt * 0.12;
       camZ += v * dt;
       nextSpawn -= v * dt;
@@ -319,11 +335,25 @@
       const w = R(spr.w * sc), h = R(spr.h * sc);
       const frac = clamp(got / FULL, 0, 1);
       if (frac > 0) G.world.glow(ctx, R(sx), R(sy - 16 * sc), R(14 * sc), '#ff9422', 0.07 + 0.3 * frac);
+      const deep = phase === 'fall' || phase === 'tunnel';
       ctx.save();
       ctx.translate(R(sx), R(sy));
+      if (deep && phase === 'tunnel') { // floor glow under his feet, so he stands in the space and not on it
+        ctx.fillStyle = 'rgba(130,90,255,0.28)';
+        ctx.beginPath(); ctx.ellipse(0, 0, w * 0.34, Math.max(1.5, sc * 1.5), 0, 0, Math.PI * 2); ctx.fill();
+      }
       if (phase === 'fall') ctx.rotate(Math.sin(fallT * 5) * 0.5 * Math.min(1, fallT));
       if (k > 0.8 && phase === 'rift') ctx.rotate(Math.sin(t * 9) * 0.06);
-      ctx.drawImage(spr.r, -R(w / 2), -h + R(sc * spr.foot), w, h);
+      if (deep) ctx.rotate(lean * 0.09); // banks into the turn
+      const ox = -R(w / 2), oy2 = -h + R(sc * spr.foot);
+      if (deep) {
+        // thickness: violet slices stacked behind him, swinging with the steer, so he reads as a body and not a decal
+        const slices = 6, dark = darkOf(spr);
+        for (let i = slices; i >= 1; i--) {
+          ctx.drawImage(dark, ox + R(-(0.7 + lean * 0.9) * i), oy2 + R(-0.45 * i), w, h);
+        }
+      }
+      ctx.drawImage(spr.r, ox, oy2, w, h);
       ctx.restore();
     },
 
