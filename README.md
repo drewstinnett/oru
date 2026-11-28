@@ -18,12 +18,15 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 - `src/sprites.js` Oru and Ember poses, baked once
 - `src/world.js` parallax valley, river, campfire, palettes (day / dusk / storm)
 - `src/audio.js` synth soundtrack and SFX (one track per scene)
+- `src/reveal.js` rebuilds Ember's picture from the photons caught
 - `src/scenes/` title, valley, loss, travelers, lightrun
+- `docs/NARRATIVE.md` the subtext rules; `docs/STORY.md` notes for the full game
 - `dev/sprites.html` sprite sheet viewer (`?s=6` for scale)
 
 ## Debug URL params
 - `?scene=valley|loss|travelers|lightrun`
 - `?scene=valley&x=1440` start partway through the valley
+- `?scene=lightrun&end=9&got=30` jump to the ending as if 30 photons were caught (60 = a complete Ember)
 - `?scene=lightrun&t=18` start partway through the light run (rift begins at 12s, fall at 40s)
 
 ## Capture tools (`capture/`)
@@ -32,6 +35,9 @@ cd capture && npm install
 export CHROME_PATH=/path/to/chrome-headless-shell   # only if Playwright's own browser isn't installed
 node shot.js "index.html?scene=valley" shots/x.png 1500   # one screenshot
 node smoke.js                                              # screenshot every scene
+node contrast-check.js                                     # Ember's fur vs every valley background
+node text-budget.js                                        # fails if the demo narrates too much (docs/NARRATIVE.md)
+node reveal-check.js                                       # photon count -> how much of Ember comes back
 FFMPEG=/path/to/ffmpeg node audio-check.js                 # render + measure every music track and SFX
 FFMPEG=/path/to/ffmpeg node record.js                      # bot plays the demo -> out/oru-and-ember-demo.mp4
 ```

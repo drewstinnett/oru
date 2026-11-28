@@ -8,16 +8,13 @@
   const sfx = (n) => G.audio && G.audio.sfx(n);
   const hsl = (h, s, l, a = 1) => `hsla(${((h % 360) + 360) % 360},${s}%,${l}%,${a})`;
 
+  // Short and oblique on purpose: the cost is implied, and Oru answers with one word.
   const LINES = [
-    ['', 'A NEW STAR FALLS INTO THE VALLEY AND DOES NOT GO OUT.'],
-    ['TRAVELERS', 'SMALL FIRE-MAKER. WE COME FROM VERY FAR. WE ARE NOT GODS.'],
-    ['TRAVELERS', 'EMBER IS GONE. BUT LIGHT REMEMBERS. THE LIGHT OF HER LAST MORNING IS STILL TRAVELLING OUTWARD.'],
-    ['TRAVELERS', 'OUTRUN THAT LIGHT, TURN AROUND, AND YOU WILL SEE HER AGAIN. AS SHE WAS.'],
-    ['ORU', '...EMBER.'],
-    ['TRAVELERS', 'OUR CRAFT CAN DO IT. IT NEEDS A PILOT WHO WILL NOT TURN BACK. WE ARE TOO OLD TO WANT ANYTHING THAT MUCH.'],
-    ['TRAVELERS', 'THE COST: NEAR LIGHT SPEED YOUR TIME SLOWS. THE VALLEY\'S DOES NOT. EVERYONE YOU KNOW WILL BE DUST.'],
-    ['ORU', 'ORU WILL GO. EMBER IS WORTH THE WORLD.'],
-    ['TRAVELERS', 'THEN HOLD ON. THE WORLD WILL GO FLAT, AND THEN NOT FLAT. THE UNIVERSE HAS MORE SIDES THAN YOU WERE SHOWN.'],
+    ['TRAVELERS', 'WE HEARD YOU CALLING.'],
+    ['TRAVELERS', 'HER LIGHT IS STILL TRAVELLING.'],
+    ['ORU', '...STARS.'],
+    ['TRAVELERS', 'WE CAN TAKE YOU TO IT.'],
+    ['TRAVELERS', 'THE VALLEY WILL NOT WAIT FOR YOU.'],
   ];
   const BEAM_X = 232;
   const ALIENS = [{ kind: 0, dx: -24, seed: 0.1, at: 2.6 }, { kind: 1, dx: 0, seed: 0.45, at: 3.4 }, { kind: 2, dx: 24, seed: 0.8, at: 4.2 }];

@@ -54,24 +54,22 @@
   const FEED = () => [
     { at: 0.1, do: () => { g.dir = 1; } },
     { at: 1.4, do: () => { g.sprite = 'crouch'; } },
-    { at: 2, do: () => { cs.meat = { x: g.x + 20 }; G.caption('A BABY SABER-TOOTH, ALL ALONE. ORU SHARES HIS MEAT.', 3.6); sfx('blip'); } },
+    { at: 2, do: () => { cs.meat = { x: g.x + 20 }; sfx('blip'); } },
     { at: 3.4, do: () => { em.state = 'eat'; em.dir = -1; em.sprite = null; em.target = cs.meat.x + 2; } },
     { at: 7, do: () => { em.sprite = 'sadSit'; em.state = 'eating'; em.vx = 0; } },
     { at: 9.5, do: () => { cs.meat = null; em.sprite = 'happy'; heartsAt(em.x, em.y - 22); sfx('purr'); } },
-    { at: 10, do: () => { g.sprite = null; G.caption('SHE FOLLOWS HIM. ORU CALLS HER EMBER, FOR HER FUR LIKE A FLAME.', 4.6); nameShow = 3.2; sfx('chime'); } },
+    { at: 10, do: () => { g.sprite = null; nameShow = 3.2; sfx('chime'); } },
     { at: 12.2, do: () => { em.sprite = null; em.state = 'follow'; bond = 1; flags.friends = true; } },
     { at: 12.4, do: () => { cs = null; } },
   ];
 
   const CAMP = () => [
-    { at: 0.2, do: () => { G.caption('THEY MAKE CAMP.', 2.4); } },
     { at: 3, do: () => { g.sprite = 'sit'; g.dir = 1; } },
-    { at: 3.4, do: () => { G.caption('EMBER CURLS UP AGAINST ORU. SHE IS WARM.', 3.4); } },
     { at: 4, do: () => { em.state = 'camp'; em.sprite = 'sleep'; heartsAt(em.x, em.y - 14, 3); sfx('purr'); } },
-    { at: 8, do: () => { G.caption('ORU POINTS AT THE STARS. EACH ONE IS A FIRE, VERY FAR AWAY.', 4.4); } },
-    { at: 13, do: () => { G.caption('THE LIGHT YOU SEE LEFT LONG AGO. EVERY STAR IS A LITTLE OLD.', 4.4); } },
-    { at: 18.5, do: () => { G.caption('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.', 3.4); } },
-    { at: 22.4, do: () => { g.sprite = null; em.sprite = null; em.state = 'follow'; flags.camped = true; cs = null; } },
+    { at: 7.5, do: () => { g.sprite = 'sitPoint'; } },
+    { at: 8.5, do: () => { G.caption('EVERY STAR IS A LITTLE OLD.', 4.2); } },
+    { at: 13.5, do: () => { G.caption('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.', 4.2); } },
+    { at: 19, do: () => { g.sprite = null; em.sprite = null; em.state = 'follow'; flags.camped = true; cs = null; } },
   ];
 
   const scene = {
@@ -82,7 +80,6 @@
       hearts = []; splash = []; flags = {}; cs = null;
       cam = 0; t = 0; bond = 0; flash = 0; leaving = 0; nameShow = 0;
       stars = Array.from({ length: 70 }, (_, i) => ({ x: hash(i) * 320, y: hash(i + 9) * 100, p: hash(i + 3) * 6 }));
-      G.caption('ARROWS OR A/D TO WALK. SPACE TO JUMP. S TO INTERACT.', 4.5);
       this.debugStart();
     },
 
@@ -116,7 +113,7 @@
       if (!cs && flags.crossed && !flags.camped && !flags.campStarted && g.x > FIRE_X - 70) {
         flags.campStarted = true;
         G.audio && G.audio.scene('camp');
-        startCs('camp', CAMP(), 22.4);
+        startCs('camp', CAMP(), 19);
       }
 
       for (const h of hearts) { h.y += h.vy * dt; h.life -= dt; }
@@ -139,10 +136,6 @@
       // Ember won't cross: the bank is a wall until she is being carried.
       if (!em.carried && !flags.crossed && g.x >= RX0 - 8 && move > 0) {
         move = 0;
-        if (!flags.bankHint) {
-          flags.bankHint = true;
-          G.caption('EMBER WON\'T CROSS THE WATER. PRESS S TO PICK HER UP.', 4.5);
-        }
       }
       g.vx = move * 70 * (inRiver ? 0.55 : 1);
       if (move) { g.dir = move; g.anim += dt * (inRiver ? 5 : 8); }
@@ -188,7 +181,6 @@
         if (g.x > RX1 + 14) {
           em.carried = false; flags.crossed = true; em.x = g.x + 10; em.y = g.y - 12; em.vy = -140;
           em.state = 'splash'; em.st = 0;
-          G.caption('EMBER LEAPS DOWN AND RUNS STRAIGHT BACK INTO THE WATER.', 4);
           heartsAt(em.x, em.y - 16, 3);
         }
         return;
@@ -197,17 +189,15 @@
         const wall = !flags.crossed && g.x >= RX0 - 14 && Math.abs(dx) < 70;
         if (wall) {
           em.carried = true; sfx('chime');
-          G.caption('SHE CLIMBS UP ONTO HIS SHOULDERS. THE WATER IS COLD.', 3.6);
           return;
         }
         if (Math.abs(dx) < 46) {
           em.happy = 1.3; bond = Math.min(5, bond + 1); heartsAt(em.x, em.y - 22, 3); sfx('purr');
-          if (bond === 5 && !flags.full) { flags.full = true; G.caption('EMBER TRUSTS ORU COMPLETELY.', 3); }
         }
       }
 
       if (em.state === 'follow') {
-        let tx = g.x - g.dir * 22;
+        let tx = g.x - g.dir * (25 - bond * 2.6);
         if (!flags.crossed && tx > RX0 - 14) tx = RX0 - 14;
         em.vx = clamp((tx - em.x) * 3, -110, 110);
         if (Math.abs(dx) > 170 && (flags.crossed || g.x < RX0)) { em.x = g.x - g.dir * 40; }
@@ -218,7 +208,6 @@
         }
         if (g.x > 1720 && !flags.run) {
           flags.run = true; em.state = 'run'; flash = 1; sfx('boom');
-          G.caption('A STRANGE LIGHT ON THE RIDGE. EMBER BOLTS TOWARD IT.', 4);
         }
         if (g.vy < -100 && em.onGround) em.jumpIn = 0.12;
       } else if (em.state === 'play') {
@@ -229,7 +218,7 @@
         const gap = Math.hypot(fly.px - em.x, fly.py - (em.y - 8));
         if (em.onGround && gap < 46 && Math.floor(fly.pt * 1.6) !== Math.floor((fly.pt - dt) * 1.6)) { em.vy = -170; em.pounce = true; }
         if (em.onGround) em.pounce = false;
-        if (fly.pt > 5) { em.state = 'follow'; fly.on = false; em.pounce = false; G.caption('SHE NEVER CATCHES IT. SHE NEVER STOPS TRYING.', 3.2); }
+        if (fly.pt > 5) { em.state = 'follow'; fly.on = false; em.pounce = false; }
       } else if (em.state === 'splash') {
         em.st += dt;
         const tx = RX0 + 30 + Math.sin(em.st * 1.6) * 22;
@@ -312,13 +301,12 @@
       if (cs && cs.name === 'camp') { [[120, 56], [90, 42], [60, 30]].forEach(([rx, ry]) => { ctx.globalAlpha = 0.04; W.ellFill(ctx, FIRE_X - cam, GROUND - 8, rx, ry, '#ffb04a'); }); ctx.globalAlpha = 1; }
       if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.8})`; ctx.fillRect(0, 0, G.W, G.H); }
 
-      // bond meter
-      if (flags.friends) {
-        for (let i = 0; i < 5; i++) {
-          ctx.globalAlpha = i < bond ? 1 : 0.28;
-          ctx.drawImage(G.spr.heart.r, 6 + i * 11, 6);
-        }
-        ctx.globalAlpha = 1;
+      // diegetic hint: a small glyph over Ember when she needs carrying
+      if (!em.carried && !flags.crossed && g.x >= RX0 - 8 && Math.floor(t * 2.5) % 3 !== 0) {
+        const hx = Math.round(em.x - cam), hy = Math.round(em.y - 36);
+        ctx.fillStyle = '#0e0818'; ctx.fillRect(hx - 6, hy - 2, 13, 13);
+        ctx.fillStyle = '#fff6dc'; ctx.fillRect(hx - 5, hy - 1, 11, 11);
+        G.fx.text(ctx, 'S', hx - 2, hy + 1, '#0e0818', 1, null);
       }
       if (nameShow > 0) {
         ctx.globalAlpha = clamp(nameShow, 0, 1);
@@ -330,7 +318,6 @@
         ctx.globalAlpha = clamp((leaving - 1.5) / 2, 0, 1);
         G.fx.textC(ctx, 'EMBER!', 64, '#fff', 4);
         ctx.restore();
-        if (!flags.call) { flags.call = true; G.caption('ORU CALLS. THE VALLEY SWALLOWS THE SOUND.', 3.6); }
       }
     },
   };

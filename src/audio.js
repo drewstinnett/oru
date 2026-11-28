@@ -2,7 +2,7 @@
 // Ember's theme (E G A G E D C) returns in every track: bright in the valley, minor after the loss, resolved at the end.
 (function () {
   const G = (window.G = window.G || {});
-  const A = (G.audio = { ready: false, muted: false, intensity: 0, cur: null, pending: null });
+  const A = (G.audio = { ready: false, muted: false, intensity: 0, recon: 0, cur: null, pending: null });
   let ctx, master, comp, rev, delayIn, recDest, noiseBuf, timer;
   let track = null, bus = null, next = 0, step = 0;
   const live = []; // looping sources to stop when a track is replaced
@@ -168,7 +168,7 @@
 
   // ---- tracks ---------------------------------------------------------------------
   const THEME = [76, 79, 81, 79, 76, 74, 72];
-  const THEME_MINOR = [76, 74, 72, 71, 69];
+  const THEME_MINOR = [76, 74, 72, 71]; // ends on the leading tone: one note short of home
   const T = {};
 
   T.valley = {
@@ -254,11 +254,13 @@
   T.end = {
     bpm: 60,
     step(i, t0, sd, o) {
-      const s = i % 32;
-      if (s === 0) [48, 60, 64, 67, 74].forEach((m) => V.pad(m, t0, sd * 36, 0.06, o, 1600, 8));
+      const R = A.recon, s = i % 32;
+      if (s === 0) [48, 60, 64, 67, 74].forEach((m) => V.pad(m, t0, sd * 36, 0.04 + 0.03 * R, o, 900 + 900 * R, 8));
       if (i < 8 || s === 0) V.bass(36, t0, sd * 30, 0.18, o, 220);
-      if (s % 4 === 0 && s / 4 < THEME.length && i >= 8) V.pluck(THEME[s / 4], t0, 2.2, 0.14, o, 'triangle', 0.9, 0.5);
-      if (s === 0 && i >= 32) V.bell(84, t0, 0.08, o);
+      // her theme comes back only as far as she does; a complete Ember gets the whole phrase and its resolution
+      const notes = Math.floor(R * THEME.length + 0.001);
+      if (s % 4 === 0 && s / 4 < THEME.length && i >= 8 && s / 4 < notes) V.pluck(THEME[s / 4], t0, 2.2, 0.14, o, 'triangle', 0.9, 0.5);
+      if (R >= 0.999 && s === 0 && i >= 32) V.bell(84, t0, 0.08, o);
     },
   };
 
@@ -288,7 +290,7 @@
   // ---- sound effects ----------------------------------------------------------------
   const S = {
     jump(t0) { const g = ctx.createGain(), o = ctx.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(320, t0); o.frequency.exponentialRampToValueAtTime(760, t0 + 0.12); env(g, t0, 0.003, 0.08, 0.02, 0.1); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.2); },
-    photon(t0) { [1318, 1760].forEach((f, k) => { const g = ctx.createGain(); env(g, t0 + k * 0.06, 0.003, 0.07, 0.02, 0.18); osc('sine', f, t0 + k * 0.06, t0 + 0.4, g); sends(g, master, 0.4, 0.2); }); },
+    photon(t0, n = 0) { const up = 1 + Math.min(n, 60) * 0.012; [1318 * up, 1760 * up].forEach((f, k) => { const g = ctx.createGain(); env(g, t0 + k * 0.06, 0.003, 0.07, 0.02, 0.18); osc('sine', f, t0 + k * 0.06, t0 + 0.4, g); sends(g, master, 0.4, 0.2); }); },
     hit(t0) { const g = ctx.createGain(), o = ctx.createOscillator(); o.frequency.setValueAtTime(220, t0); o.frequency.exponentialRampToValueAtTime(40, t0 + 0.3); env(g, t0, 0.003, 0.3, 0.05, 0.3); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.5); const n = noiseSrc(t0, 0.25), ng = ctx.createGain(); env(ng, t0, 0.002, 0.2, 0.02, 0.18); n.connect(ng); ng.connect(master); },
     blip(t0) { const g = ctx.createGain(); env(g, t0, 0.003, 0.06, 0.04, 0.05); osc('square', 880, t0, t0 + 0.15, g); g.connect(master); },
     blipLow(t0) { const g = ctx.createGain(); env(g, t0, 0.003, 0.06, 0.03, 0.05); osc('square', 262 + Math.random() * 30, t0, t0 + 0.12, g); g.connect(master); },
@@ -302,8 +304,8 @@
     whoosh(t0) { const n = noiseSrc(t0, 1.4), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(6000, t0 + 1.2); env(g, t0, 0.6, 0.16, 0.2, 0.5); n.connect(f); f.connect(g); sends(g, master, 0.5, 0); },
     arrive(t0) { [57, 61, 64, 69, 73, 76].forEach((m, k) => { const g = ctx.createGain(); env(g, t0 + k * 0.18, 0.5, 0.05, 0.8, 1.5); osc('sine', mtof(m + 12), t0 + k * 0.18, t0 + 3.5, g, k * 7); sends(g, master, 0.8, 0.2); }); },
   };
-  A.sfx = function (name) {
+  A.sfx = function (name, arg) {
     if (!A.ready || ctx.state !== 'running' || !S[name]) return;
-    S[name](ctx.currentTime + 0.005);
+    S[name](ctx.currentTime + 0.005, arg);
   };
 })();

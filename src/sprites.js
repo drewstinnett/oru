@@ -103,6 +103,8 @@
     carryWalk1: { dy: -1, legs: [{ dx: 1, lift: 4, kf: 3 }, { dx: 0, lift: 0 }], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
     carryWalk2: { legs: [W1, W0], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
     carryWalk3: { dy: -1, legs: [{ dx: 0, lift: 0 }, { dx: 1, lift: 4, kf: 3 }], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
+    point: { hd: -1, legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 8 }, { x: 5, y: -8 }] },
+    sitPoint: { dy: 5, crouch: 4, sit: true, legs: [{}, {}], arms: [{ x: 4, y: 6 }, { x: 5, y: -8 }] },
     wave: { legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 8 }, { x: 6, y: -6 }], mouth: 1 },
   };
   const oru = {};
@@ -202,7 +204,7 @@
     const ex = hx + 1.5, ey = hy - 2;
     if (P.eyes === 'closed') p.line(ex, ey + 1, ex + 2, ey + 1, C.eye);
     else if (P.eyes === 'happy') { p.px(ex, ey + 1, C.eye); p.px(ex + 1, ey, C.eye); p.px(ex + 2, ey + 1, C.eye); }
-    else {
+    else if (P.eyes !== 'none') {
       p.rect(ex, ey, 3, 4, C.eye);
       p.rect(ex + 1, ey + 1, 1, 2, '#8a4a18');
       p.px(ex, ey, '#ffffff'); p.px(ex + 1, ey + 3, '#ffd89a');
@@ -257,6 +259,7 @@
   const ember = {};
   for (const k in EP) ember[k] = paintEmber(EP[k]);
   ember.walk = [ember.walk0, ember.walk1, ember.walk2, ember.walk3];
+  const emberBare = { idle: paintEmber(Object.assign({}, EP.idle, { eyes: 'none' })), idle2: paintEmber(Object.assign({}, EP.idle2, { eyes: 'none' })) };
 
   // ---- small props ----------------------------------------------------------
   const heart = (() => {
@@ -275,7 +278,7 @@
     return p.outlined(OUTLINE).bake();
   })();
 
-  G.spr = { oru, ember, heart, meat };
+  G.spr = { oru, ember, emberBare, heart, meat };
   G.spr.cub = ember; // legacy alias
 
   // draw(ctx, sprite, x, y, dir, scale): x = centre, y = ground contact.

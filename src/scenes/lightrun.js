@@ -17,8 +17,9 @@
 
   let t, phase, gx, oy, vy, onGround, coyote, platforms, photons, got, flash, shake, stars;
   let px, camZ, obstacles, orbs, nextSpawn, signal, endT, spawnRand, shown;
-  let yO, vyO, fallT, comp, V;
+  let yO, vyO, fallT, comp, V, purred;
 
+  const FULL = 60; // photons for a complete Ember
   const gammaAt = (tt) => 1 + Math.pow(clamp(tt / TOTAL, 0, 1), 3) * 600;
 
   function build() {
@@ -26,11 +27,11 @@
     platforms = [{ x: -120, w: 380 }];
     photons = [];
     let x = 260;
-    while (x < 4200) {
+    while (x < 11000) {
       x += 26 + r() * 16;
       const w = 80 + r() * 90;
       platforms.push({ x, w });
-      for (let i = 0; i < 4; i++) photons.push({ x: x + 16 + i * 14, h: 30 + Math.sin(i / 3 * Math.PI) * 14, on: true });
+      if (platforms.length % 2 === 0) for (let i = 0; i < 4; i++) photons.push({ x: x + 16 + i * 14, h: 30 + Math.sin(i / 3 * Math.PI) * 14, on: true });
       x += w;
     }
     stars = Array.from({ length: 130 }, (_, i) => ({ x: hash(i) * 640, y: hash(i + 50) * H, f: 0.06 + hash(i + 3) * 0.55 }));
@@ -75,11 +76,12 @@
     enter() {
       t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; got = 0;
       flash = 0; shake = 0; px = 0; camZ = 0; obstacles = []; orbs = []; nextSpawn = 8; signal = 0; endT = 0;
-      shown = {}; spawnRand = rng(31); yO = 0; vyO = 0; fallT = 0;
+      shown = {}; spawnRand = rng(31); yO = 0; vyO = 0; fallT = 0; purred = false;
       G.endReached = false;
       build();
-      G.caption('RIDE THE LIGHT. SPACE TO JUMP. COLLECT THE PHOTONS.', 4);
-      const dbg = +new URLSearchParams(location.search).get('t');
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('end')) { phase = 'end'; endT = +qs.get('end'); got = +qs.get('got') || 0; t = TOTAL; G.audio && G.audio.scene('end'); return; }
+      const dbg = +qs.get('t');
       if (dbg) this.debugSeek(dbg);
     },
 
@@ -93,8 +95,9 @@
       else if (phase === 'tunnel') this.updateTunnel(dt);
       else if (phase === 'end') {
         endT += dt;
+        if (G.audio) G.audio.recon = clamp(got / FULL, 0, 1);
         G.endReached = endT > 2;
-        if (endT > 7 && G.input.jumpPressed) G.go('title');
+        if (endT > 10 && G.input.jumpPressed) G.go('title');
       }
     },
 
@@ -119,20 +122,15 @@
         oy = 24; vy = 0; flash = 0.35; shake = 0.4; sfx('hit');
       }
       for (const p of photons) {
-        if (p.on && Math.abs(p.x - gx) < 9 && Math.abs(p.h - oy - 8) < 14) { p.on = false; got++; sfx('photon'); }
+        if (p.on && Math.abs(p.x - gx) < 9 && Math.abs(p.h - oy - 8) < 14) { p.on = false; got++; sfx('photon', got); }
       }
 
       if (phase === 'run' && t >= T_RUN) {
         phase = 'rift'; flash = 0.6; sfx('rift');
-        G.caption('THE BACKGROUND IS COMING APART.', 3.4);
       }
       if (phase === 'rift') {
-        if (k > 0.2 && !shown.t) { shown.t = true; G.caption('REALITY IS BREAKING INTO TILES.', 3.4); }
-        if (k > 0.55 && !shown.o) { shown.o = true; G.caption('ORU DID NOT CHOOSE THIS.', 3); }
-        if (k > 0.8 && !shown.f) { shown.f = true; G.caption('EVEN THE GROUND IS LEAVING.', 2.6); }
         if (k >= 1 || (k > 0.82 && !onGround && oy < -4)) {
           phase = 'fall'; fallT = 0; yO = oy / UNIT; vyO = vy / UNIT; shake = 1; flash = 1; sfx('fall');
-          G.caption('A THIRD DIRECTION. HE FALLS INTO IT.', 3.4);
         }
       }
     },
@@ -153,7 +151,6 @@
       camZ += (1 + fallT * 2.4) * dt;
       if (fallT >= T_FALL) {
         phase = 'tunnel'; px = 0; flash = 0.8; shake = 0.6;
-        G.caption('STEER WITH < >. STAY IN THE LIGHT.', 4);
       }
     },
 
@@ -176,7 +173,7 @@
       }
       for (const o of orbs) {
         const a = o.z - camZ;
-        if (o.on && a < 0.3 && a > -0.4 && Math.abs(o.wx - px) < 0.8) { o.on = false; got++; signal += 5; sfx('photon'); }
+        if (o.on && a < 0.3 && a > -0.4 && Math.abs(o.wx - px) < 0.8) { o.on = false; got++; signal += 5; sfx('photon', got); }
       }
       obstacles = obstacles.filter((o) => o.z - camZ > -1.2);
       orbs = orbs.filter((o) => o.z - camZ > -1.2);
@@ -287,7 +284,7 @@
           if (!p.on || a < -3 || a > 18) return;
           items.push({ key: a, draw: () => {
             const [sx, sy, f] = P(a, 0, p.h / UNIT), sz = Math.max(2, R((V.K / f / UNIT) * 3));
-            ctx.fillStyle = Math.floor(t * 8 + p.x) % 2 ? '#ffffff' : '#7ee8ff';
+            ctx.fillStyle = Math.floor(t * 8 + p.x) % 2 ? '#ffe48a' : '#ff9422';
             ctx.fillRect(R(sx - sz / 2), R(sy - sz / 2), sz, sz);
           } });
         });
@@ -318,6 +315,8 @@
       else if (phase === 'tunnel' || phase === 'end') spr = S.walk[Math.floor(t * 10) % 4];
       else spr = onGround ? S.walk[Math.floor(t * 9) % 4] : S.jump;
       const w = R(spr.w * sc), h = R(spr.h * sc);
+      const frac = clamp(got / FULL, 0, 1);
+      if (frac > 0) G.world.glow(ctx, R(sx), R(sy - 16 * sc), R(14 * sc), '#ff9422', 0.07 + 0.3 * frac);
       ctx.save();
       ctx.translate(R(sx), R(sy));
       if (phase === 'fall') ctx.rotate(Math.sin(fallT * 5) * 0.5 * Math.min(1, fallT));
@@ -369,8 +368,8 @@
         } else if (it.kind === 'orb' && it.o.on) {
           const c = P(a, -(it.o.wx - px), dy + 0.5);
           const r = Math.max(1, R(5 / f));
-          ctx.fillStyle = '#7ee8ff'; ctx.fillRect(R(c[0]) - r, R(c[1]) - r, r * 2, r * 2);
-          ctx.fillStyle = '#fff'; ctx.fillRect(R(c[0]) - (r >> 1), R(c[1]) - (r >> 1), Math.max(1, r), Math.max(1, r));
+          ctx.fillStyle = '#ff9422'; ctx.fillRect(R(c[0]) - r, R(c[1]) - r, r * 2, r * 2);
+          ctx.fillStyle = '#ffe48a'; ctx.fillRect(R(c[0]) - (r >> 1), R(c[1]) - (r >> 1), Math.max(1, r), Math.max(1, r));
         }
       }
     },
@@ -402,56 +401,24 @@
       ctx.fillRect(R(160 + px * 12) - 1, 172, 3, 2);
     },
 
-    drawHud(ctx) {
-      const tt = clamp(t, 0, TOTAL);
-      const gm = gammaAt(tt);
-      const beta = Math.sqrt(1 - 1 / (gm * gm));
-      const home = Math.round(0.5 * tt * gm);
-      ctx.fillStyle = 'rgba(8,4,16,0.7)'; ctx.fillRect(4, 4, 108, 35);
-      G.fx.text(ctx, 'BETA ' + beta.toFixed(5), 8, 7, '#7ee8ff');
-      G.fx.text(ctx, 'GAMMA ' + gm.toFixed(1), 8, 17, '#ff9ac0');
-      G.fx.text(ctx, 'HOME +' + home + ' YRS', 8, 27, '#ffe08a');
-      ctx.fillStyle = 'rgba(8,4,16,0.7)'; ctx.fillRect(244, 4, 72, phase === 'tunnel' ? 38 : 15);
-      G.fx.text(ctx, 'PHOTONS ' + got, 248, 7, '#fff');
-      if (phase === 'tunnel') {
-        ctx.fillStyle = '#1a1030'; ctx.fillRect(248, 19, 64, 6);
-        ctx.fillStyle = '#7ee8ff'; ctx.fillRect(249, 20, Math.round(62 * signal / 100), 4);
-        G.fx.text(ctx, 'SIGNAL', 248, 29, '#7ee8ff');
-      }
-    },
-
+    // Ember, rebuilt from exactly as much light as Oru caught. No number, no words.
     drawEnd(ctx) {
       ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, W, H);
       this.paintBackdrop(60);
       ctx.drawImage(comp.c, 0, 0);
-      const a = clamp(endT / 2, 0, 1);
-      // Ember, rebuilt from light, scanning in line by line
-      const img = G.spr.ember.idle.r, s = 4;
-      const cw = img.width * s, ch = img.height * s;
-      const ox = Math.round((W - cw) / 2), oy2 = 20;
-      const lines = Math.floor(clamp(endT / 3, 0, 1) * img.height);
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let row = 0; row < lines; row++) {
-        const jitter = Math.round(Math.sin(row * 0.9 + t * 6) * (1 - clamp(endT / 4, 0, 1)) * 8);
-        ctx.globalAlpha = 0.95 * a;
-        ctx.drawImage(img, 0, row, img.width, 1, ox + jitter, oy2 + row * s, cw, s);
-      }
-      ctx.restore();
-      void ch;
-      const home = Math.round(0.5 * TOTAL * gammaAt(TOTAL));
-      if (endT > 3) G.fx.textC(ctx, 'THE LIGHT REMEMBERS EMBER.', 122, '#fff6dc', 1);
-      if (endT > 4.2) G.fx.textC(ctx, 'THE VALLEY HAS AGED ' + home + ' YEARS.', 134, '#ffe08a', 1);
-      if (endT > 5.4) G.fx.textC(ctx, 'TO BE CONTINUED', 150, '#7ee8ff', 2);
-      if (endT > 7 && Math.floor(t * 2) % 2) G.fx.textC(ctx, 'PRESS SPACE', 171, '#ccc', 1);
+      const final = clamp(got / FULL, 0, 1);
+      const shownFrac = Math.min(final, endT / 7); // she assembles over a few seconds, up to what was caught
+      G.reveal.draw(ctx, W / 2, 30, 4, shownFrac, t);
+      if (final >= 0.999 && endT > 8 && !purred) { purred = true; sfx('purr'); }
+      if (endT > 10 && Math.floor(t * 2) % 2) G.fx.textC(ctx, 'PRESS SPACE', 171, '#ccc', 1);
     },
 
     draw(ctx) {
       computeView();
       if (shake > 0) ctx.translate(Math.round((Math.random() - 0.5) * 6 * shake), Math.round((Math.random() - 0.5) * 6 * shake));
-      if (phase === 'run' || phase === 'rift') { this.drawRunPhase(ctx); this.drawHud(ctx); }
-      else if (phase === 'fall') { this.drawFallPhase(ctx); this.drawHud(ctx); }
-      else if (phase === 'tunnel') { this.drawTunnelPhase(ctx); this.drawHud(ctx); }
+      if (phase === 'run' || phase === 'rift') { this.drawRunPhase(ctx) }
+      else if (phase === 'fall') { this.drawFallPhase(ctx) }
+      else if (phase === 'tunnel') { this.drawTunnelPhase(ctx) }
       else this.drawEnd(ctx);
       if (flash > 0) {
         ctx.fillStyle = `rgba(255,255,255,${clamp(flash, 0, 1) * 0.85})`;

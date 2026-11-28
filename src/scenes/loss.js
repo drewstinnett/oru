@@ -17,7 +17,6 @@
     enter() {
       g = { x: 50, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
       cam = 0; t = 0; flags = {}; beam = 0;
-      G.caption('THE STORM PASSED. THE VALLEY IS QUIET.', 3.5);
     },
     update(dt) {
       t += dt;
@@ -30,10 +29,7 @@
       g.x = clamp(g.x, 8, END_X);
       cam = clamp(g.x - 130, 0, WORLD - G.W);
 
-      if (t > 4) say('hint', 'FOLLOW THE TRACKS.', 3);
-      if (g.x > 190) say('call', 'ORU CALLS. ONLY THE WIND ANSWERS.', 3.5);
       if (frozen) {
-        say('end', 'THE TRACKS END HERE. A TUFT OF ORANGE FUR.', 4);
         flags.endT = (flags.endT || 0) + dt;
         if (flags.endT > 4.5) beam = clamp(beam + dt * 0.4, 0, 1);
         if (flags.endT > 9 && !flags.out) { flags.out = true; G.go('travelers'); }
@@ -46,14 +42,16 @@
       // paw prints fading toward the end
       for (let i = 0; i < 10; i++) {
         const x = 110 + i * 29 - cam;
+        ctx.globalAlpha = Math.max(0.15, 1 - i * 0.09);
         ctx.fillStyle = '#2a2a33';
         ctx.fillRect(x, GROUND - 2, 3, 2);
         ctx.fillRect(x, GROUND - 4, 1, 1);
         ctx.fillRect(x + 2, GROUND - 4, 1, 1);
+        ctx.globalAlpha = 1;
       }
 
       const S = G.spr.oru;
-      const gf = g.x >= END_X ? S.slump : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.slump;
+      const gf = g.x >= END_X ? ((flags.endT || 0) > 2 ? S.point : S.slump) : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.slump;
       G.drawSpr(ctx, gf, g.x - cam, g.y + 1, g.dir);
 
       G.world.fore(ctx, cam, pal, GROUND, t);
@@ -70,6 +68,14 @@
         ctx.fillStyle = '#ff9422'; ctx.fillRect(x, y, 6, 3);
         ctx.fillStyle = '#ffe48a'; ctx.fillRect(x, y, 3, 1);
         ctx.fillStyle = '#3a0e04'; ctx.fillRect(x + 4, y, 1, 3);
+      }
+
+      // one faint star in the grey daylight: he looks up at the place the fire taught him to look
+      if ((flags.endT || 0) > 1.5) {
+        ctx.globalAlpha = clamp(((flags.endT || 0) - 1.5) / 3, 0, 1) * 0.8;
+        ctx.fillStyle = '#e8eefc';
+        ctx.fillRect(112, 40, 1, 1); ctx.fillRect(111, 40, 3, 1); ctx.fillRect(112, 39, 1, 3);
+        ctx.globalAlpha = 1;
       }
 
       if (beam > 0) {

@@ -22,6 +22,7 @@
       G.world.fore(ctx, 60 + t * 3, pal, GROUND, t);
       G.fx.textC(ctx, 'ORU & EMBER', 24, '#fff6c8', 4);
       G.fx.textC(ctx, 'A STORY ABOUT LIGHT', 58, '#fff6c8');
+      G.fx.textC(ctx, 'MOVE: ARROWS   JUMP: SPACE   INTERACT: S   MUTE: M', 146, '#fff6dc', 1);
       if (Math.floor(t * 2) % 2 === 0) G.fx.textC(ctx, 'PRESS SPACE', 162, '#fff', 1);
     },
   };
