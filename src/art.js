@@ -4,6 +4,8 @@
 (function () {
   const G = (window.G = window.G || {});
   const { mix, clamp } = G.fx;
+  // Cel style: two flat tone bands, inky part lines, no rim light. Pixel style (default) keeps the 3-band look.
+  const CEL = G.opts.style === 'cel';
 
   // 4-step ramp: highlight warms toward cream, shadows cool toward purple (the classic hue shift).
   function ramp(base, o = {}) {
@@ -29,6 +31,7 @@
 
     // Hard-banded shading (no dither): crisp light / base / shadow regions read better at small sizes.
     shadeAt(rp, s) {
+      if (CEL) return s > -0.1 ? rp.base : rp.sh;
       if (s > 0.5) return rp.hi;
       if (s > -0.25) return rp.base;
       return rp.sh;
@@ -44,7 +47,7 @@
           const c = tp.g[y][x];
           if (!c) continue;
           const rim = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !tp.at(x + dx, y + dy));
-          this.g[y][x] = rim ? edge || mix(c, '#1a0c20', 0.6) : c;
+          this.g[y][x] = rim ? edge || mix(c, '#1a0c20', CEL ? 0.85 : 0.6) : c;
         }
       }
     }
@@ -117,6 +120,7 @@
     // Light the 1px of fur just inside the silhouette on the top/left edges, so a sprite lifts off any background.
     // `only` restricts it to fur colours so eyes, nose and fangs are left alone.
     rimLight(col, only) {
+      if (CEL) return;
       const edge = (x, y) => this.at(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !this.at(x + dx, y + dy));
       const marks = [];
       for (let y = 0; y < this.h; y++) {

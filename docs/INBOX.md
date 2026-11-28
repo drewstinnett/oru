@@ -4,7 +4,6 @@ Raw beats and notes, newest at the bottom. Capture with `/beat <text>` in Claude
 in a shell. Nothing here is curated; fold the keepers into `STORY.md` or `NARRATIVE.md` and delete the line.
 
 - 2026-11-28 17:01  let people name their own animal. Also let them upload a picture and pixilate it or match our art style
-- 2026-11-28 17:01  make art style customizable. Could be pixels, or maybe we want cell shaded, in fact, start with those 2
 - 2026-11-28 17:01  maybe even customizable meat
 - 2026-11-28 17:24  we need oru to have more of a connection to home to make the choice to persue the light more meaningful
 - 2026-11-28 17:24  ember should be isolated at the beginning, and harder to coax out

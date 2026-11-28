@@ -134,6 +134,7 @@
       ctx.fillStyle = c;
       ctx.fillRect(0, Math.floor(y0 + i * bh), G.W, Math.ceil(bh) + 1);
     });
+    if (G.opts.style === 'cel') return; // cel: hard bands, no dithered seams
     for (let i = 1; i < cols.length; i++) {
       const y = Math.floor(y0 + i * bh);
       ctx.fillStyle = cols[i - 1];

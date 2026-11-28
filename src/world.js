@@ -4,6 +4,7 @@
   const G = (window.G = window.G || {});
   const { mix, hash, clamp } = G.fx;
   const { Painter, ramp } = G.art;
+  const CEL = G.opts.style === 'cel'; // cel: flat tones, no stipple or dither texture
 
   const day = {
     sky: ['#5fb0ec', '#7cc4f2', '#9fd6f5', '#c4e6f0', '#eef0c8'],
@@ -43,7 +44,7 @@
     p.cap(23, 61, 23, 32, 2.8, tr);
     p.cap(23, 42, 14, 32, 1.4, tr); p.cap(23, 40, 32, 30, 1.4, tr);
     [[23, 20, 14, 12], [11, 31, 9, 8], [35, 31, 9, 8], [23, 11, 9.5, 8]].forEach(([x, y, rx, ry]) => p.ell(x, y, rx, ry, cn));
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < (CEL ? 0 : 90); i++) {
       const x = Math.floor(hash(i) * 46), y = Math.floor(hash(i + 200) * 40);
       if (p.at(x, y)) p.px(x, y, hash(i + 400) > 0.5 ? cn.hi : cn.sh);
     }
@@ -53,7 +54,7 @@
     const pc = ramp(mix(pal.canopy, '#0d3a2a', 0.35), { hi: 0.25 });
     p.cap(18, 65, 18, 44, 2.2, tr);
     p.tri(18, 14, 4, 40, 32, 40, pc); p.tri(18, 6, 7, 28, 29, 28, pc); p.tri(18, 0, 10, 16, 26, 16, pc);
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < (CEL ? 0 : 60); i++) {
       const x = Math.floor(hash(i + 50) * 36), y = Math.floor(hash(i + 90) * 42);
       if (p.at(x, y)) p.px(x, y, hash(i + 7) > 0.5 ? pc.hi : pc.sh);
     }
@@ -156,7 +157,8 @@
       ctx.fillStyle = pal.hill;
       ctx.fillRect(x, ground - h, 1, h);
       ctx.fillStyle = pal.hillDk;
-      for (let d = 6; d < h; d += 6) ctx.fillRect(x, ground - h + d + ((x + d) % 3 === 0 ? 1 : 0), 1, 1);
+      if (CEL) ctx.fillRect(x, ground - h * 0.4, 1, h * 0.4); // one flat shadow band instead of stippled stripes
+      else for (let d = 6; d < h; d += 6) ctx.fillRect(x, ground - h + d + ((x + d) % 3 === 0 ? 1 : 0), 1, 1);
       ctx.fillStyle = mix(pal.hill, '#ffffff', 0.18);
       ctx.fillRect(x, ground - h, 1, 1);
     }
@@ -183,7 +185,7 @@
       ctx.fillStyle = mix(pal.grass, '#1a0c20', 0.3); ctx.fillRect(x, ground + 4, 1, 1);
       const w1 = ground + 12 + Math.round(Math.sin(wx * 0.05) * 2), w2 = ground + 24 + Math.round(Math.sin(wx * 0.04 + 2) * 2);
       ctx.fillStyle = dirtDk; ctx.fillRect(x, w1, 1, 1); ctx.fillRect(x, w2, 1, 1);
-      if (hash(wx + 9) > 0.93) {
+      if (!CEL && hash(wx + 9) > 0.93) {
         const py = ground + 7 + Math.floor(hash(wx + 3) * (H - ground - 10));
         ctx.fillStyle = hash(wx) > 0.5 ? dirtHi : dirtDk; ctx.fillRect(x, py, 2, 1);
         ctx.fillStyle = dirtDk; ctx.fillRect(x, py + 1, 2, 1);
@@ -209,8 +211,8 @@
           let c = pal.rock;
           if (nx + ny < 0.55) c = hi;
           else if (nx + ny > 1.35) c = lo;
-          if ((i + j) % 2 === 0 && Math.abs(nx + ny - 0.55) < 0.08) c = hi;
-          if (hash(i * 7 + j * 13 + s.x) > 0.93) c = dk;
+          if (!CEL && (i + j) % 2 === 0 && Math.abs(nx + ny - 0.55) < 0.08) c = hi;
+          if (!CEL && hash(i * 7 + j * 13 + s.x) > 0.93) c = dk;
           ctx.fillStyle = c; ctx.fillRect(x + i, s.y + j, 1, 1);
         }
       }

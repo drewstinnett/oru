@@ -14,6 +14,7 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 | M | mute |
 
 ## Layout
+- `src/opts.js` build-time options read from the URL (see below); loads first
 - `src/art.js` sprite painter: lit primitives, hue-shifted ramps, auto-outline
 - `src/sprites.js` Oru and Ember poses, baked once
 - `src/world.js` parallax valley, river, campfire, palettes (day / dusk / storm)
@@ -27,6 +28,7 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 - `?scene=valley|loss|travelers|lightrun`
 - `?scene=valley&x=1440` start partway through the valley
 - `?scene=lightrun&end=9&got=30` jump to the ending as if 30 photons were caught (60 = a complete Ember)
+- `?style=pixel|cel` art style, applied when sprites are baked (default `pixel`; `cel` is flat two-tone with inky lines)
 - `?scene=lightrun&t=18` start partway through the light run (rift begins at 12s, fall at 40s)
 
 ## Capture tools (`capture/`)
