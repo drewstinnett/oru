@@ -41,7 +41,7 @@
     },
     draw(ctx) {
       const pal = G.world.storm;
-      G.world.draw(ctx, cam, pal, GROUND, { sun: false });
+      G.world.draw(ctx, cam, pal, GROUND, { sun: false, t, flowers: false });
       G.world.drawSolids(ctx, solids, cam, pal);
       // paw prints fading toward the end
       for (let i = 0; i < 10; i++) {
@@ -56,9 +56,11 @@
       ctx.fillRect(425 - cam, GROUND - 14, 3, 2);
       ctx.fillRect(427 - cam, GROUND - 15, 2, 1);
 
-      const gf = Math.abs(g.vx) > 1 ? (Math.floor(g.anim) % 2 ? G.spr.oru.walkA : G.spr.oru.walkB) : G.spr.oru.idle;
-      G.drawSpr(ctx, gf, g.x - cam, g.y + (g.x >= END_X ? 1 : 0), g.dir);
+      const S = G.spr.oru;
+      const gf = g.x >= END_X ? S.slump : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.slump;
+      G.drawSpr(ctx, gf, g.x - cam, g.y + 1, g.dir);
 
+      G.world.fore(ctx, cam, pal, GROUND, t);
       G.world.rain(ctx, t, 0.5);
       G.fx.desaturate(ctx, 0.85);
       ctx.fillStyle = 'rgba(10,14,30,0.25)';

@@ -6,7 +6,7 @@
   ctx.imageSmoothingEnabled = false;
 
   G.scenes = G.scenes || {};
-  G.input = { left: false, right: false, jump: false, jumpPressed: false };
+  G.input = { left: false, right: false, jump: false, jumpPressed: false, act: false, actPressed: false };
   G.curName = null;
   G.time = 0;
 
@@ -14,12 +14,14 @@
   const KEYS = {
     ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right',
     ArrowUp: 'jump', w: 'jump', ' ': 'jump', Enter: 'jump',
+    ArrowDown: 'act', s: 'act', e: 'act', Shift: 'act',
   };
   addEventListener('keydown', (e) => {
     const k = KEYS[e.key];
     if (!k) return;
     e.preventDefault();
     if (k === 'jump' && !G.input.jump) G.input.jumpPressed = true;
+    if (k === 'act' && !G.input.act) G.input.actPressed = true;
     G.input[k] = true;
   });
   addEventListener('keyup', (e) => {
@@ -31,6 +33,7 @@
     const down = (e) => {
       e.preventDefault();
       if (k === 'jump' && !G.input.jump) G.input.jumpPressed = true;
+      if (k === 'act' && !G.input.act) G.input.actPressed = true;
       G.input[k] = true;
       b.classList.add('on');
     };
@@ -111,6 +114,7 @@
     }
 
     G.input.jumpPressed = false;
+    G.input.actPressed = false;
     requestAnimationFrame(frame);
   }
 

@@ -1,147 +1,299 @@
-// Scene 1: the peaceful valley. Oru meets the cub; a storm rolls in and the cub runs off.
+// Scene 1: the valley. Oru finds a starving cub, names her Ember, and they become a family:
+// feeding, play, a river she won't cross, a campfire under the stars. Then the storm takes her.
 (function () {
   const G = (window.G = window.G || {});
   G.scenes = G.scenes || {};
   const { clamp, hash } = G.fx;
-  const GROUND = 144, WORLD = 1400;
+  const GROUND = 144, WORLD = 2000;
+  const RX0 = 780, RX1 = 880, BED = 7; // river span and how far its bed sits below the bank
+  const FIRE_X = 1520;
+  const sfx = (n) => G.audio && G.audio.sfx(n);
 
   const solids = [
-    { x: 244, y: GROUND - 10, w: 30, h: 10 },
-    { x: 380, y: GROUND - 6, w: 20, h: 6 },
-    { x: 560, y: GROUND - 20, w: 24, h: 20 },
-    { x: 650, y: GROUND - 6, w: 18, h: 6 },
-    { x: 668, y: GROUND - 14, w: 18, h: 14 },
-    { x: 686, y: GROUND - 22, w: 20, h: 22 },
-    { x: 840, y: GROUND - 20, w: 30, h: 20 },
+    { x: 236, y: GROUND - 10, w: 34, h: 10 },
+    { x: 390, y: GROUND - 6, w: 22, h: 6 },
+    { x: 420, y: GROUND - 14, w: 20, h: 14 },
+    { x: 600, y: GROUND - 20, w: 26, h: 20 },
+    { x: 690, y: GROUND - 8, w: 18, h: 8 },
+    { x: 1050, y: GROUND - 12, w: 24, h: 12 },
+    { x: 1110, y: GROUND - 22, w: 28, h: 22 },
+    { x: 1300, y: GROUND - 8, w: 20, h: 8 },
+  ];
+  const groundAt = (x) => (x > RX0 && x < RX1 ? GROUND + BED : GROUND);
+
+  let g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars;
+
+  const heartsAt = (x, y, n = 5) => {
+    for (let i = 0; i < n; i++) hearts.push({ x: x + (i - (n - 1) / 2) * 6, y, vy: -16 - (i % 3) * 5, life: 1.5 });
+  };
+  const emberFrame = () => {
+    const S = G.spr.ember;
+    if (em.sprite) return S[em.sprite];
+    if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? S.sleep2 : S.sleep;
+    if (em.carried) return S.sit;
+    if (em.happy > 0) return S.happy;
+    if (!em.onGround) return em.pounce ? S.pounce : S.hop;
+    if (Math.abs(em.vx) > 8) return S.walk[Math.floor(em.anim) % 4];
+    return Math.floor(t * 1.6) % 2 ? S.idle2 : S.idle;
+  };
+  const oruFrame = () => {
+    const S = G.spr.oru;
+    if (g.sprite) return S[g.sprite];
+    if (!g.onGround) return S.jump;
+    if (Math.abs(g.vx) > 1) return S.walk[Math.floor(g.anim) % 4];
+    return Math.floor(t * 1.6) % 2 ? S.idle2 : S.idle;
+  };
+
+  // A scripted beat: events fire once when the cutscene clock passes `at`.
+  function runScript(c, dt, events) {
+    c.t += dt;
+    for (const e of events) if (!c.done[e.at] && c.t >= e.at) { c.done[e.at] = true; e.do(); }
+  }
+  const startCs = (name, events, len) => { cs = { name, t: 0, done: {}, events, len }; };
+
+  const FEED = () => [
+    { at: 0.1, do: () => { g.dir = 1; } },
+    { at: 1.4, do: () => { g.sprite = 'crouch'; } },
+    { at: 2, do: () => { cs.meat = { x: g.x + 20 }; G.caption('A BABY SABER-TOOTH, ALL ALONE. ORU SHARES HIS MEAT.', 3.6); sfx('blip'); } },
+    { at: 3.4, do: () => { em.state = 'eat'; em.dir = -1; em.sprite = null; em.target = cs.meat.x + 2; } },
+    { at: 7, do: () => { em.sprite = 'sadSit'; em.state = 'eating'; em.vx = 0; } },
+    { at: 9.5, do: () => { cs.meat = null; em.sprite = 'happy'; heartsAt(em.x, em.y - 22); sfx('purr'); } },
+    { at: 10, do: () => { g.sprite = null; G.caption('SHE FOLLOWS HIM. ORU CALLS HER EMBER, FOR HER FUR LIKE A FLAME.', 4.6); nameShow = 3.2; sfx('chime'); } },
+    { at: 12.2, do: () => { em.sprite = null; em.state = 'follow'; bond = 1; flags.friends = true; } },
+    { at: 12.4, do: () => { cs = null; } },
   ];
 
-  let g, cub, fly, hearts, flags, cam, t, stormT, flash, leaving;
-
-  function say(key, text, dur) {
-    if (flags[key]) return;
-    flags[key] = true;
-    G.caption(text, dur);
-  }
-
-  function burstHearts(x, y) {
-    for (let i = 0; i < 5; i++) hearts.push({ x: x + (i - 2) * 5, y, vy: -18 - i * 3, life: 1.4 });
-  }
+  const CAMP = () => [
+    { at: 0.2, do: () => { G.caption('THEY MAKE CAMP.', 2.4); } },
+    { at: 3, do: () => { g.sprite = 'sit'; g.dir = 1; } },
+    { at: 3.4, do: () => { G.caption('EMBER CURLS UP AGAINST ORU. SHE IS WARM.', 3.4); } },
+    { at: 4, do: () => { em.state = 'camp'; em.sprite = 'sleep'; heartsAt(em.x, em.y - 14, 3); sfx('purr'); } },
+    { at: 8, do: () => { G.caption('ORU POINTS AT THE STARS. EACH ONE IS A FIRE, VERY FAR AWAY.', 4.4); } },
+    { at: 13, do: () => { G.caption('THE LIGHT YOU SEE LEFT LONG AGO. EVERY STAR IS A LITTLE OLD.', 4.4); } },
+    { at: 18.5, do: () => { G.caption('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.', 3.4); } },
+    { at: 22.4, do: () => { g.sprite = null; em.sprite = null; em.state = 'follow'; flags.camped = true; cs = null; } },
+  ];
 
   const scene = {
     enter() {
       g = { x: 60, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
-      cub = { x: 258, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'sleep', t: 0, anim: 0, onGround: true };
-      fly = { x: 0, y: 0, on: false };
-      hearts = [];
-      flags = {};
-      cam = 0; t = 0; stormT = 0; flash = 0; leaving = 0;
-      G.caption('ARROWS OR A/D TO WALK. SPACE TO JUMP.', 4);
+      em = { x: 253, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'sleep', anim: 0, onGround: true, happy: 0, carried: false };
+      fly = { on: false };
+      hearts = []; splash = []; flags = {}; cs = null;
+      cam = 0; t = 0; bond = 0; flash = 0; leaving = 0; nameShow = 0;
+      stars = Array.from({ length: 70 }, (_, i) => ({ x: hash(i) * 320, y: hash(i + 9) * 100, p: hash(i + 3) * 6 }));
+      G.caption('ARROWS OR A/D TO WALK. SPACE TO JUMP. S TO INTERACT.', 4.5);
+      this.debugStart();
+    },
+
+    // ?x=1400 jumps ahead for testing: Ember already friends, river already crossed if past it.
+    debugStart() {
+      const x = +new URLSearchParams(location.search).get('x');
+      if (!x) return;
+      g.x = x; em.x = x - 24; em.y = GROUND; em.state = 'follow'; em.dir = 1; em.sprite = null;
+      flags.meetStarted = flags.friends = true; bond = 3;
+      if (x > RX1) flags.crossed = true;
+      if (x > 520) flags.fly = true;
     },
 
     update(dt) {
       t += dt;
       const I = G.input;
-      const move = (I.right ? 1 : 0) - (I.left ? 1 : 0);
-      if (!leaving || leaving < 1.5) g.vx = move * 70;
-      else g.vx = 0;
-      if (move) { g.dir = move; g.anim += dt * 9; }
-      if (I.jumpPressed && g.onGround) g.vy = -190;
-      G.phys(g, dt, solids, GROUND);
-      g.x = clamp(g.x, 8, WORLD - 8);
-      cam = clamp(g.x - 130, 0, WORLD - G.W);
-
-      stormT = clamp((g.x - 860) / 180, 0, 1);
+      nameShow = Math.max(0, nameShow - dt);
       flash = Math.max(0, flash - dt * 2);
-      this.updateCub(dt);
+      em.happy = Math.max(0, em.happy - dt);
 
-      hearts.forEach((h) => { h.y += h.vy * dt; h.life -= dt; });
+      if (cs) runScript(cs, dt, cs.events);
+      this.updateOru(dt, I);
+      if (cs) this.csMotion(dt);
+      this.updateEmber(dt, I);
+
+      if (!cs && !flags.meetStarted && em.state === 'sleep' && g.x > em.x - 70) {
+        flags.meetStarted = true;
+        startCs('feed', FEED(), 12.4);
+        em.state = 'wait'; em.sprite = 'sleep';
+      }
+      if (!cs && flags.crossed && !flags.camped && !flags.campStarted && g.x > FIRE_X - 70) {
+        flags.campStarted = true;
+        startCs('camp', CAMP(), 22.4);
+      }
+
+      for (const h of hearts) { h.y += h.vy * dt; h.life -= dt; }
       hearts = hearts.filter((h) => h.life > 0);
+      for (const s of splash) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 220 * dt; s.life -= dt; }
+      splash = splash.filter((s) => s.life > 0);
 
-      if (cub.state === 'run' && !leaving) leaving = 0.001;
+      if (em.state === 'run' && !leaving) leaving = 0.001;
       if (leaving) {
         leaving += dt;
         if (leaving > 5.5 && !flags.out) { flags.out = true; G.go('loss'); }
       }
+      cam = clamp(g.x - 130, 0, WORLD - G.W);
     },
 
-    updateCub(dt) {
-      cub.t += dt;
-      const dx = g.x - cub.x;
-      if (cub.state === 'sleep') {
-        if (Math.abs(dx) < 36) {
-          cub.state = 'follow';
-          burstHearts(cub.x, cub.y - 12);
-          G.caption('EMBER WAKES. IT SMELLS ORU\'S MEAT.', 3.5);
-          flags.met = t;
+    updateOru(dt, I) {
+      let move = cs || leaving > 1.5 ? 0 : (I.right ? 1 : 0) - (I.left ? 1 : 0);
+      const inRiver = g.x > RX0 && g.x < RX1;
+      // Ember won't cross: the bank is a wall until she is being carried.
+      if (!em.carried && !flags.crossed && g.x >= RX0 - 8 && move > 0) {
+        move = 0;
+        if (!flags.bankHint) {
+          flags.bankHint = true;
+          G.caption('EMBER WON\'T CROSS THE WATER. PRESS S TO PICK HER UP.', 4.5);
+        }
+      }
+      g.vx = move * 70 * (inRiver ? 0.55 : 1);
+      if (move) { g.dir = move; g.anim += dt * (inRiver ? 5 : 8); }
+      if (!cs && I.jumpPressed && g.onGround && leaving < 1.5) { g.vy = -190; sfx('jump'); }
+      if (!cs) g.sprite = null;
+      G.phys(g, dt, solids, groundAt(g.x));
+      g.x = clamp(g.x, 8, WORLD - 8);
+      if (inRiver && Math.abs(g.vx) > 1 && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) this.splashAt(g.x, GROUND + 2, 3);
+    },
+
+    // movement driven by cutscenes
+    csMotion(dt) {
+      if (cs.name === 'feed') {
+        const tx = 205;
+        if (g.x < tx && !g.sprite) { g.vx = 55; g.dir = 1; g.anim += dt * 7; G.phys(g, dt, solids, GROUND); }
+      } else if (cs.name === 'camp') {
+        const tx = FIRE_X - 54;
+        if (g.x < tx && cs.t < 3) { g.vx = 50; g.dir = 1; g.anim += dt * 7; G.phys(g, dt, solids, GROUND); }
+      }
+    },
+
+    splashAt(x, y, n) {
+      for (let i = 0; i < n; i++) splash.push({ x: x + (Math.random() - 0.5) * 8, y, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 30, life: 0.5 });
+    },
+
+    updateEmber(dt, I) {
+      const dx = g.x - em.x;
+      if (em.state === 'sleep' || em.state === 'wait' || em.state === 'eating' || em.state === 'camp' || em.state === 'gone') {
+        if (em.state === 'camp') { em.x += ((FIRE_X - 24) - em.x) * Math.min(1, dt * 2); }
+        return;
+      }
+      if (em.state === 'eat') {
+        em.vx = clamp((em.target - em.x) * 3, -70, 70);
+        em.dir = em.vx >= 0 ? 1 : -1;
+        if (Math.abs(em.target - em.x) < 3) { em.vx = 0; if (em.onGround && em.y >= GROUND - 1) em.sprite = 'sadSit'; }
+        em.anim += Math.abs(em.vx) * dt * 0.12;
+        G.phys(em, dt, solids, GROUND);
+        return;
+      }
+
+      if (em.carried) {
+        em.x = g.x + 2 * g.dir; em.y = g.y - 19; em.vx = 0; em.vy = 0; em.dir = g.dir;
+        if (g.x > RX1 + 14) {
+          em.carried = false; flags.crossed = true; em.x = g.x + 10; em.y = g.y - 12; em.vy = -140;
+          em.state = 'splash'; em.st = 0;
+          G.caption('EMBER LEAPS DOWN AND RUNS STRAIGHT BACK INTO THE WATER.', 4);
+          heartsAt(em.x, em.y - 16, 3);
         }
         return;
       }
-      if (flags.met && !flags.friends && t - flags.met > 3.6) {
-        flags.friends = true;
-        G.caption('ORU AND EMBER. FRIENDS.', 3);
-        burstHearts(cub.x, cub.y - 12);
+      if (I.actPressed && !cs && em.state !== 'splash' && em.state !== 'run') {
+        const wall = !flags.crossed && g.x >= RX0 - 14 && Math.abs(dx) < 70;
+        if (wall) {
+          em.carried = true; sfx('chime');
+          G.caption('SHE CLIMBS UP ONTO HIS SHOULDERS. THE WATER IS COLD.', 3.6);
+          return;
+        }
+        if (Math.abs(dx) < 46) {
+          em.happy = 1.3; bond = Math.min(5, bond + 1); heartsAt(em.x, em.y - 22, 3); sfx('purr');
+          if (bond === 5 && !flags.full) { flags.full = true; G.caption('EMBER TRUSTS ORU COMPLETELY.', 3); }
+        }
       }
-      if (cub.state === 'follow') {
-        const tx = g.x - g.dir * 20;
-        cub.vx = clamp((tx - cub.x) * 3, -110, 110);
-        if (Math.abs(dx) > 150) cub.x = g.x - g.dir * 40;
-        if (g.x > 470 && !flags.fly) {
+
+      if (em.state === 'follow') {
+        let tx = g.x - g.dir * 22;
+        if (!flags.crossed && tx > RX0 - 14) tx = RX0 - 14;
+        em.vx = clamp((tx - em.x) * 3, -110, 110);
+        if (Math.abs(dx) > 170 && (flags.crossed || g.x < RX0)) { em.x = g.x - g.dir * 40; }
+        if (g.x > 520 && !flags.fly) {
           flags.fly = true;
-          fly = { x: g.x + 90, y: GROUND - 30, on: true, t0: t };
-          cub.state = 'play';
-          cub.pt = 0;
+          fly = { on: true, x: g.x + 90, pt: 0 };
+          em.state = 'play';
         }
-        if (g.x > 1000 && !flags.run) {
-          flags.run = true;
-          cub.state = 'run';
-          flash = 1;
-          G.caption('A STRANGE LIGHT ON THE RIDGE. EMBER BOLTS.', 4);
+        if (g.x > 1720 && !flags.run) {
+          flags.run = true; em.state = 'run'; flash = 1; sfx('boom');
+          G.caption('A STRANGE LIGHT ON THE RIDGE. EMBER BOLTS TOWARD IT.', 4);
         }
-      } else if (cub.state === 'play') {
-        cub.pt += dt;
-        const bx = fly.x + 40 * Math.sin(cub.pt * 1.4);
-        fly.px = bx;
-        fly.py = GROUND - 28 + 10 * Math.sin(cub.pt * 3);
-        cub.vx = clamp((bx - cub.x) * 2.5, -80, 80);
-        if (cub.onGround && Math.floor(cub.pt * 1.6) !== Math.floor((cub.pt - dt) * 1.6)) cub.vy = -150;
-        if (cub.pt > 4) { cub.state = 'follow'; fly.on = false; }
-      } else if (cub.state === 'run') {
-        cub.vx = 150;
-        if (cub.x > WORLD + 40) cub.state = 'gone';
+        if (g.vy < -100 && em.onGround) em.jumpIn = 0.12;
+      } else if (em.state === 'play') {
+        fly.pt += dt;
+        fly.px = fly.x + 40 * Math.sin(fly.pt * 1.4);
+        fly.py = GROUND - 28 + 10 * Math.sin(fly.pt * 3);
+        em.vx = clamp((fly.px - em.x) * 2.5, -80, 80);
+        const gap = Math.hypot(fly.px - em.x, fly.py - (em.y - 8));
+        if (em.onGround && gap < 46 && Math.floor(fly.pt * 1.6) !== Math.floor((fly.pt - dt) * 1.6)) { em.vy = -170; em.pounce = true; }
+        if (em.onGround) em.pounce = false;
+        if (fly.pt > 5) { em.state = 'follow'; fly.on = false; em.pounce = false; G.caption('SHE NEVER CATCHES IT. SHE NEVER STOPS TRYING.', 3.2); }
+      } else if (em.state === 'splash') {
+        em.st += dt;
+        const tx = RX0 + 30 + Math.sin(em.st * 1.6) * 22;
+        em.vx = clamp((tx - em.x) * 2, -90, 90);
+        if (em.onGround && Math.floor(em.st * 2.2) !== Math.floor((em.st - dt) * 2.2)) { em.vy = -150; this.splashAt(em.x, GROUND + 2, 6); sfx('splash'); }
+        if (em.st > 4.2) { em.state = 'follow'; }
+      } else if (em.state === 'run') {
+        em.vx = 160;
+        if (em.x > WORLD + 40) em.state = 'gone';
       }
-      if (cub.state === 'gone') return;
-      if (Math.abs(cub.vx) > 4) cub.dir = cub.vx > 0 ? 1 : -1;
-      const before = cub.x;
-      if (g.vy < -100 && g.onGround === false && cub.onGround && cub.state === 'follow') cub.jumpIn = 0.12;
-      if (cub.jumpIn > 0) { cub.jumpIn -= dt; if (cub.jumpIn <= 0 && cub.onGround) cub.vy = -190; }
-      G.phys(cub, dt, solids, GROUND);
-      if (Math.abs(cub.vx) > 20 && cub.onGround && Math.abs(cub.x - before) < Math.abs(cub.vx) * dt * 0.2) cub.vy = -200;
-      cub.anim += Math.abs(cub.vx) * dt * 0.12;
+      if (em.state === 'gone') return;
+      if (Math.abs(em.vx) > 4) em.dir = em.vx > 0 ? 1 : -1;
+      const before = em.x;
+      if (em.jumpIn > 0) { em.jumpIn -= dt; if (em.jumpIn <= 0 && em.onGround) em.vy = -190; }
+      G.phys(em, dt, solids, groundAt(em.x));
+      if (Math.abs(em.vx) > 20 && em.onGround && Math.abs(em.x - before) < Math.abs(em.vx) * dt * 0.2) em.vy = -200;
+      em.anim += Math.abs(em.vx) * dt * 0.1;
     },
 
     draw(ctx) {
-      const pal = G.world.mixPal(G.world.warm, G.world.storm, stormT);
-      G.world.draw(ctx, cam, pal, GROUND, { sun: stormT < 0.9 });
-      G.world.drawSolids(ctx, solids, cam, pal);
+      const d1 = clamp((g.x - 1250) / 220, 0, 1), d2 = clamp((g.x - 1560) / 220, 0, 1);
+      const W = G.world;
+      const pal = d2 > 0 ? W.mixPal(W.dusk, W.storm, d2) : W.mixPal(W.day, W.dusk, d1);
+      W.draw(ctx, cam, pal, GROUND, { t, sun: d1 < 0.85, birds: d1 < 0.3, flowers: d1 < 0.9 });
+      if (d1 > 0.45) {
+        for (const s of stars) {
+          ctx.fillStyle = Math.sin(t * 2 + s.p) > 0 ? '#fff6dc' : '#8a80b0';
+          ctx.globalAlpha = (d1 - 0.45) * 1.8 * (1 - d2);
+          ctx.fillRect(Math.floor(s.x), Math.floor(s.y), 1, 1);
+        }
+        ctx.globalAlpha = 1;
+      }
+      W.river(ctx, RX0, RX1, cam, GROUND, t, pal);
+      W.drawSolids(ctx, solids, cam, pal);
+      if (FIRE_X - cam > -30 && FIRE_X - cam < G.W + 30) {
+        const fx = FIRE_X - cam;
+        [[74, 30], [58, 24], [42, 18], [26, 12]].forEach(([rx, ry]) => { ctx.globalAlpha = 0.03 + d1 * 0.05; W.ellFill(ctx, fx, GROUND - 6, rx, ry, '#ff9a3a'); });
+        ctx.globalAlpha = 1;
+        W.fire(ctx, fx, GROUND + 2, t);
+      }
 
       if (fly.on && fly.px !== undefined) {
-        ctx.fillStyle = Math.floor(t * 8) % 2 ? '#ffe36a' : '#ffb347';
+        ctx.fillStyle = Math.floor(t * 8) % 2 ? '#ffe36a' : '#ff9a3a';
         const x = Math.round(fly.px - cam), y = Math.round(fly.py);
-        ctx.fillRect(x - 2, y, 2, 2); ctx.fillRect(x + 1, y, 2, 2);
-        ctx.fillStyle = '#7a3a10'; ctx.fillRect(x, y + 1, 1, 2);
+        ctx.fillRect(x - 3, y - 1, 3, 3); ctx.fillRect(x + 1, y - 1, 3, 3);
+        ctx.fillStyle = '#7a3a10'; ctx.fillRect(x, y, 1, 3);
       }
+      if (cs && cs.meat) G.drawSpr(ctx, G.spr.meat, cs.meat.x - cam, GROUND + 1, 1);
 
-      if (cub.state !== 'gone') {
-        const frame = cub.state === 'sleep' ? G.spr.cub.idle : (Math.floor(cub.anim) % 2 ? G.spr.cub.walk : G.spr.cub.idle);
-        const sy = cub.state === 'sleep' ? cub.y + 1 : cub.y;
-        G.drawSpr(ctx, frame, cub.x - cam, sy, cub.dir);
-        if (cub.state === 'sleep' && Math.floor(t * 1.5) % 2 === 0) G.fx.text(ctx, 'Z', cub.x - cam + 4, cub.y - 18, '#fff');
+      if (em.state !== 'gone' && !em.carried) {
+        const y = em.state === 'sleep' ? em.y + 2 : em.y + 1;
+        G.drawSpr(ctx, emberFrame(), em.x - cam, y, em.dir);
+        if (em.state === 'sleep' && Math.floor(t * 1.5) % 2 === 0) G.fx.text(ctx, 'Z', em.x - cam + 6, em.y - 26, '#fff');
       }
+      G.drawSpr(ctx, oruFrame(), g.x - cam, g.y + 1, g.dir);
+      if (em.carried) G.drawSpr(ctx, emberFrame(), em.x - cam + 3 * g.dir, em.y + 1, g.dir);
 
-      let gf = G.spr.oru.idle;
-      if (!g.onGround) gf = G.spr.oru.jump;
-      else if (Math.abs(g.vx) > 1) gf = Math.floor(g.anim) % 2 ? G.spr.oru.walkA : G.spr.oru.walkB;
-      G.drawSpr(ctx, gf, g.x - cam, g.y, g.dir);
+      // river water in front of wading legs
+      ctx.save();
+      ctx.beginPath(); ctx.rect(RX0 - cam, GROUND + 4, RX1 - RX0, G.H); ctx.clip();
+      ctx.globalAlpha = 0.5; ctx.fillStyle = pal.water; ctx.fillRect(0, GROUND + 4, G.W, 30);
+      ctx.restore();
+      ctx.fillStyle = '#e8f8ff';
+      for (const s of splash) ctx.fillRect(Math.round(s.x - cam), Math.round(s.y), 2, 2);
+
+      W.fore(ctx, cam, pal, GROUND, t);
 
       for (const h of hearts) {
         ctx.globalAlpha = clamp(h.life, 0, 1);
@@ -149,21 +301,31 @@
       }
       ctx.globalAlpha = 1;
 
-      if (stormT > 0.3) G.world.rain(ctx, t, (stormT - 0.3) / 0.7);
-      if (stormT > 0) {
-        ctx.fillStyle = `rgba(10,12,30,${stormT * 0.25})`;
-        ctx.fillRect(0, 0, G.W, G.H);
+      if (d2 > 0.2) W.rain(ctx, t, (d2 - 0.2) / 0.8);
+      if (d1 > 0) { ctx.fillStyle = `rgba(14,10,40,${d1 * 0.22 + d2 * 0.15})`; ctx.fillRect(0, 0, G.W, G.H); }
+      if (cs && cs.name === 'camp') { [[120, 56], [90, 42], [60, 30]].forEach(([rx, ry]) => { ctx.globalAlpha = 0.04; W.ellFill(ctx, FIRE_X - cam, GROUND - 8, rx, ry, '#ffb04a'); }); ctx.globalAlpha = 1; }
+      if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.8})`; ctx.fillRect(0, 0, G.W, G.H); }
+
+      // bond meter
+      if (flags.friends) {
+        for (let i = 0; i < 5; i++) {
+          ctx.globalAlpha = i < bond ? 1 : 0.28;
+          ctx.drawImage(G.spr.heart.r, 6 + i * 11, 6);
+        }
+        ctx.globalAlpha = 1;
       }
-      if (flash > 0) {
-        ctx.fillStyle = `rgba(255,255,255,${flash * 0.8})`;
-        ctx.fillRect(0, 0, G.W, G.H);
+      if (nameShow > 0) {
+        ctx.globalAlpha = clamp(nameShow, 0, 1);
+        G.fx.textC(ctx, 'EMBER', 38, '#3a1010', 5);
+        G.fx.textC(ctx, 'EMBER', 36, '#ffb43a', 5);
+        ctx.globalAlpha = 1;
       }
-      if (cub.state === 'gone' && leaving > 1.5) {
+      if (em.state === 'gone' && leaving > 1.5) {
         ctx.save();
         ctx.globalAlpha = clamp((leaving - 1.5) / 2, 0, 1);
-        G.fx.textC(ctx, 'ORU!', 70, '#fff', 3);
+        G.fx.textC(ctx, 'EMBER!', 66, '#fff', 4);
         ctx.restore();
-        say('call', 'ORU CALLS. EMBER DOES NOT COME BACK.', 3.5);
+        if (!flags.call) { flags.call = true; G.caption('ORU CALLS. THE VALLEY SWALLOWS THE SOUND.', 3.6); }
       }
     },
   };

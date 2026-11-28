@@ -29,9 +29,9 @@
 
     const leg = (hx, L, rp, wrap) => {
       if (P.sit) {
-        p.cap(hx, hipY + 3, hx + 6, 28, 2.3, rp);
-        p.cap(hx + 6, 28, hx + 9, 33, 2, rp);
-        p.ell(hx + 10.5, 33.6, 3.4, 1.6, C.boot);
+        p.cap(hx, hipY + 2, hx + 7, hipY + 1, 2.4, rp);
+        p.cap(hx + 7, hipY + 1, hx + 9.5, 33, 2.1, rp);
+        p.ell(hx + 11, 34, 3.4, 1.6, C.boot);
         return;
       }
       const fx = hx + L.dx, fy = footY - L.lift;
@@ -101,7 +101,7 @@
     walk3: { dy: -1, legs: [{ dx: 1, lift: 4, kf: 3 }, { dx: 0, lift: 0 }], arms: [{ x: 0, y: 8 }, { x: 0, y: 8 }] },
     jump: { dy: -1, mouth: 1, legs: [{ dx: -2, lift: 3, kf: 3 }, { dx: 3, lift: 5, kf: 3 }], arms: [{ x: -5, y: 1 }, { x: 5, y: -1 }] },
     crouch: { dy: 7, hd: 1, crouch: 7, legs: [{ dx: -2, lift: 0, kf: 5 }, { dx: 3, lift: 0, kf: 5 }], arms: [{ x: 5, y: 7 }, { x: 8, y: 6 }] },
-    sit: { dy: 8, crouch: 8, sit: true, legs: [{}, {}], arms: [{ x: 4, y: 7 }, { x: 5, y: 7 }] },
+    sit: { dy: 5, crouch: 4, sit: true, legs: [{}, {}], arms: [{ x: 4, y: 6 }, { x: 6, y: 6 }] },
     slump: { dy: 2, hd: 3, legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 9 }, { x: 0, y: 9 }] },
     carry: { legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
     carryWalk0: { legs: [W0, W1], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
@@ -208,7 +208,7 @@
     // whiskers
     p.px(hx + 8, hy + 1, '#fff1cf'); p.px(hx + 8, hy + 3, '#fff1cf');
 
-    return p.outlined(OUTLINE).bake();
+    return p.outlined(OUTLINE).bake(2);
   }
 
   const lg = (fh, ff, nh, nf) => ({ fh, ff, nh, nf });

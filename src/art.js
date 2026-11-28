@@ -117,7 +117,7 @@
       return o;
     }
 
-    bake() {
+    bake(foot = 1) {
       const mk = () => { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; return c; };
       const a = mk(), b = mk();
       const ca = a.getContext('2d'), cb = b.getContext('2d');
@@ -130,7 +130,7 @@
           cb.fillRect(this.w - 1 - x, y, 1, 1);
         }
       }
-      return { r: a, l: b, w: this.w, h: this.h, foot: 1 };
+      return { r: a, l: b, w: this.w, h: this.h, foot };
     }
   }
 
