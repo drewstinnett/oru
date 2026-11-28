@@ -115,6 +115,7 @@
       }
       if (!cs && flags.crossed && !flags.camped && !flags.campStarted && g.x > FIRE_X - 70) {
         flags.campStarted = true;
+        G.audio && G.audio.scene('camp');
         startCs('camp', CAMP(), 22.4);
       }
 
@@ -123,6 +124,7 @@
       for (const s of splash) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 220 * dt; s.life -= dt; }
       splash = splash.filter((s) => s.life > 0);
 
+      if (flags.camped && g.x > 1600 && !flags.stormMusic) { flags.stormMusic = true; G.audio && G.audio.scene('storm'); }
       if (em.state === 'run' && !leaving) leaving = 0.001;
       if (leaving) {
         leaving += dt;

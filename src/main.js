@@ -59,6 +59,8 @@
     G.cur = G.scenes[name];
     G.cap = null;
     G.cur.enter && G.cur.enter();
+    const MUSIC = { title: 'valley', valley: 'valley', loss: 'loss', travelers: 'travelers', lightrun: 'lightrun' };
+    G.audio && G.audio.scene(MUSIC[name] || name);
   };
 
   // ---- captions ----------------------------------------------------------

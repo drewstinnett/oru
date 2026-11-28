@@ -87,6 +87,7 @@
 
     update(dt) {
       t += dt;
+      if (G.audio) G.audio.intensity = clamp(t / (T_RUN + T_RIFT + T_FALL + 12), 0, 1);
       shake = Math.max(0, shake - dt * 3);
       flash = Math.max(0, flash - dt * 1.5);
       if (phase === 'run' || phase === 'rift') this.updateRun(dt);
@@ -181,7 +182,7 @@
       obstacles = obstacles.filter((o) => o.z - camZ > -1.2);
       orbs = orbs.filter((o) => o.z - camZ > -1.2);
       signal = clamp(signal, 0, 100);
-      if (tt >= T_TUNNEL) { phase = 'end'; flash = 1; endT = 0; sfx('chime'); }
+      if (tt >= T_TUNNEL) { phase = 'end'; flash = 1; endT = 0; sfx('chime'); G.audio && G.audio.scene('end'); }
     },
     tunnelT() { return t - T_RUN - T_RIFT - T_FALL; },
 
