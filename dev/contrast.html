@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ember contrast</title>
+<script src="../src/fx.js"></script>
+<script src="../src/art.js"></script>
+<script src="../src/sprites.js"></script>
+<script src="../src/world.js"></script>
+<script>
+  // Renders Ember on each valley palette exactly as valley.js does (shadow, dark-scene glow, night overlay),
+  // then compares her fur against the ring of pixels immediately around her silhouette.
+  const W = G.world, S = G.spr.ember.idle;
+  const X = 160, Y = 145; // Ember's centre x and ground y
+  const lum = ([r, g, b]) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+
+  function render(pal, dark, overlay, withEmber) {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 180;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    W.draw(x, 300, pal, 144, { t: 1, sun: false });
+    W.shadow(x, X, Y, 13);
+    if (dark > 0.05) W.glow(x, X, Y - 11, 22, '#ffa030', 0.2 * dark);
+    if (withEmber) G.drawSpr(x, S, X, Y, 1);
+    if (overlay) { x.fillStyle = `rgba(14,10,40,${overlay})`; x.fillRect(0, 0, 320, 180); }
+    return x.getImageData(0, 0, 320, 180);
+  }
+
+  function maskOf() {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 180;
+    const x = c.getContext('2d'); G.drawSpr(x, S, X, Y, 1);
+    const d = x.getImageData(0, 0, 320, 180).data, m = new Uint8Array(320 * 180);
+    for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+    return m;
+  }
+
+  function measure(name, pal, dark, overlay) {
+    const bg = render(pal, dark, overlay, false), full = render(pal, dark, overlay, true), m = maskOf();
+    const fur = [0, 0, 0], ring = [0, 0, 0]; let nf = 0, nr = 0;
+    for (let y = 0; y < 180; y++) {
+      for (let x = 0; x < 320; x++) {
+        const i = y * 320 + x;
+        if (m[i]) {
+          const [r, g, b] = [full.data[i * 4], full.data[i * 4 + 1], full.data[i * 4 + 2]];
+          // fur-like: saturated warm pixels (excludes cream, outline, eye)
+          if (r > 110 && r - b > 70 && g > 40) { fur[0] += r; fur[1] += g; fur[2] += b; nf++; }
+        } else {
+          let near = false;
+          for (let dy = -4; dy <= 4 && !near; dy++) for (let dx = -4; dx <= 4; dx++) {
+            const xx = x + dx, yy = y + dy;
+            if (xx >= 0 && yy >= 0 && xx < 320 && yy < 180 && m[yy * 320 + xx]) { near = true; break; }
+          }
+          if (near) { ring[0] += bg.data[i * 4]; ring[1] += bg.data[i * 4 + 1]; ring[2] += bg.data[i * 4 + 2]; nr++; }
+        }
+      }
+    }
+    const f = fur.map((v) => v / nf), r = ring.map((v) => v / nr);
+    const [l1, l2] = [lum(f), lum(r)];
+    return {
+      name, fur: f.map(Math.round), ring: r.map(Math.round),
+      lumRatio: +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2),
+      chroma: Math.round(Math.hypot(f[0] - r[0], f[1] - r[1], f[2] - r[2])),
+    };
+  }
+
+  window.results = [
+    measure('day', W.day, 0, 0),
+    measure('dusk', W.dusk, 0.85, 0.2),
+    measure('storm', W.storm, 1, 0.37),
+    measure('dusk-camp', W.mixPal(W.day, W.dusk, 0.6), 0.5, 0.13),
+  ];
+</script>

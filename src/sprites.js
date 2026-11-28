@@ -10,8 +10,10 @@
     fur: ramp('#9a3f22', { hi: 0.3 }), spot: '#4a170f', pale: ramp('#f2dfae'),
     boot: ramp('#5a3a22'), club: ramp('#b07c40'), rope: '#2a170e',
     bone: '#fffbe8', boneSh: '#d8caa0',
-    cat: ramp('#f48a24', { hi: 0.3 }), catFar: ramp('#c8601a'), cream: ramp('#fff0c8', { hi: 0.2 }),
-    stripe: '#7a2a08', pink: '#ee5a86', eye: '#1c0c28',
+    cat: ramp('#ff9422', { hi: 0.45, hiTo: '#fff2a8', sh: 0.42, shTo: '#a82a0c' }),
+    catFar: ramp('#dc6c1c', { hiTo: '#ffc860', sh: 0.42, shTo: '#8a2008' }),
+    cream: ramp('#fff4d2', { hi: 0.2 }), rim: '#ffe48a',
+    stripe: '#3a0e04', pink: '#ee5a86', eye: '#1c0c28',
   };
 
   // ---- Oru ----------------------------------------------------------------
@@ -208,6 +210,7 @@
     // whiskers
     p.px(hx + 8, hy + 1, '#fff1cf'); p.px(hx + 8, hy + 3, '#fff1cf');
 
+    p.rimLight(C.rim, [C.cat.base, C.cat.hi, C.cat.sh]);
     return p.outlined(OUTLINE).bake(2);
   }
 

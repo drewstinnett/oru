@@ -51,10 +51,6 @@
         ctx.fillRect(x, GROUND - 4, 1, 1);
         ctx.fillRect(x + 2, GROUND - 4, 1, 1);
       }
-      // tuft of fur on the rock
-      ctx.fillStyle = '#e8892b';
-      ctx.fillRect(425 - cam, GROUND - 14, 3, 2);
-      ctx.fillRect(427 - cam, GROUND - 15, 2, 1);
 
       const S = G.spr.oru;
       const gf = g.x >= END_X ? S.slump : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.slump;
@@ -65,6 +61,16 @@
       G.fx.desaturate(ctx, 0.85);
       ctx.fillStyle = 'rgba(10,14,30,0.25)';
       ctx.fillRect(0, 0, G.W, G.H);
+
+      // her fur: drawn after the world loses its colour, so it is the only saturated thing left
+      {
+        const x = Math.round(424 - cam), y = GROUND - 15;
+        G.world.glow(ctx, x + 3, y + 1, 7, '#ff9422', 0.22);
+        ctx.fillStyle = '#1c0f1e'; ctx.fillRect(x - 1, y - 1, 8, 5);
+        ctx.fillStyle = '#ff9422'; ctx.fillRect(x, y, 6, 3);
+        ctx.fillStyle = '#ffe48a'; ctx.fillRect(x, y, 3, 1);
+        ctx.fillStyle = '#3a0e04'; ctx.fillRect(x + 4, y, 1, 3);
+      }
 
       if (beam > 0) {
         const x = 440 - cam;

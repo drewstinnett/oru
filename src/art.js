@@ -114,6 +114,21 @@
       for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (t.g[y][x] && this.g[y][x]) this.g[y][x] = c;
     }
 
+    // Light the 1px of fur just inside the silhouette on the top/left edges, so a sprite lifts off any background.
+    // `only` restricts it to fur colours so eyes, nose and fangs are left alone.
+    rimLight(col, only) {
+      const edge = (x, y) => this.at(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !this.at(x + dx, y + dy));
+      const marks = [];
+      for (let y = 0; y < this.h; y++) {
+        for (let x = 0; x < this.w; x++) {
+          const c = this.g[y][x];
+          if (!c || edge(x, y) || (only && !only.includes(c))) continue;
+          if (edge(x, y - 1) || edge(x - 1, y)) marks.push([x, y]);
+        }
+      }
+      marks.forEach(([x, y]) => { this.g[y][x] = col; });
+    }
+
     // 1px dark outline; returns a new painter 2px larger in each axis.
     outlined(col) {
       const o = new Painter(this.w + 2, this.h + 2);

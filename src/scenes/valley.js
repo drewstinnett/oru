@@ -279,7 +279,11 @@
       }
       if (cs && cs.meat) G.drawSpr(ctx, G.spr.meat, cs.meat.x - cam, GROUND + 1, 1);
 
+      const dark = clamp(d1 * 0.85 + d2, 0, 1);
+      W.shadow(ctx, g.x - cam, g.y + 1, 11);
       if (em.state !== 'gone' && !em.carried) {
+        W.shadow(ctx, em.x - cam, em.y + 1, 13);
+        if (dark > 0.05) W.glow(ctx, em.x - cam, em.y - 10, 22, '#ffa030', 0.2 * dark);
         const y = em.state === 'sleep' ? em.y + 2 : em.y + 1;
         G.drawSpr(ctx, emberFrame(), em.x - cam, y, em.dir);
         if (em.state === 'sleep' && Math.floor(t * 1.5) % 2 === 0) G.fx.text(ctx, 'Z', em.x - cam + 6, em.y - 26, '#fff');

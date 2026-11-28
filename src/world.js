@@ -283,5 +283,16 @@
     }
   }
 
-  G.world = { day, warm: day, dusk, storm, mixPal, draw, drawSolids, fore, river, fire, rain, ellFill };
+  // Soft contact shadow under a character, and a warm glow behind one in dark scenes.
+  function shadow(ctx, x, y, rx) {
+    ctx.globalAlpha = 0.3; ellFill(ctx, x, y, rx, 2, '#120818'); ctx.globalAlpha = 1;
+  }
+  function glow(ctx, x, y, r, col, a) {
+    [[1.3, 0.35], [0.95, 0.5], [0.6, 0.8]].forEach(([k, m]) => {
+      ctx.globalAlpha = a * m; ellFill(ctx, x, y, Math.round(r * k * 1.3), Math.round(r * k), col);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  G.world = { shadow, glow, day, warm: day, dusk, storm, mixPal, draw, drawSolids, fore, river, fire, rain, ellFill };
 })();
