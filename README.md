@@ -24,7 +24,7 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 ## Debug URL params
 - `?scene=valley|loss|travelers|lightrun`
 - `?scene=valley&x=1440` start partway through the valley
-- `?scene=lightrun&t=18` start partway through the light run (rift begins at 12s, fall at 26s)
+- `?scene=lightrun&t=18` start partway through the light run (rift begins at 12s, fall at 40s)
 
 ## Capture tools (`capture/`)
 ```

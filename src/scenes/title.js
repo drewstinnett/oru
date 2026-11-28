@@ -20,10 +20,9 @@
       G.drawSpr(ctx, f ? G.spr.oru.idle2 : G.spr.oru.idle, 138, GROUND + 2, 1);
       G.drawSpr(ctx, f ? G.spr.ember.idle2 : G.spr.ember.idle, 172, GROUND + 2, -1);
       G.world.fore(ctx, 60 + t * 3, pal, GROUND, t);
-      G.fx.textC(ctx, 'ORU & EMBER', 25, '#2a1840', 5);
-      G.fx.textC(ctx, 'ORU & EMBER', 23, '#fff6c8', 5);
-      G.fx.textC(ctx, 'A STORY ABOUT LIGHT', 52, '#2a1840');
-      if (Math.floor(t * 2) % 2 === 0) G.fx.textC(ctx, 'PRESS SPACE', 164, '#fff', 1);
+      G.fx.textC(ctx, 'ORU & EMBER', 24, '#fff6c8', 4);
+      G.fx.textC(ctx, 'A STORY ABOUT LIGHT', 58, '#fff6c8');
+      if (Math.floor(t * 2) % 2 === 0) G.fx.textC(ctx, 'PRESS SPACE', 162, '#fff', 1);
     },
   };
 })();

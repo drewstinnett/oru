@@ -318,14 +318,13 @@
       }
       if (nameShow > 0) {
         ctx.globalAlpha = clamp(nameShow, 0, 1);
-        G.fx.textC(ctx, 'EMBER', 38, '#3a1010', 5);
         G.fx.textC(ctx, 'EMBER', 36, '#ffb43a', 5);
         ctx.globalAlpha = 1;
       }
       if (em.state === 'gone' && leaving > 1.5) {
         ctx.save();
         ctx.globalAlpha = clamp((leaving - 1.5) / 2, 0, 1);
-        G.fx.textC(ctx, 'EMBER!', 66, '#fff', 4);
+        G.fx.textC(ctx, 'EMBER!', 64, '#fff', 4);
         ctx.restore();
         if (!flags.call) { flags.call = true; G.caption('ORU CALLS. THE VALLEY SWALLOWS THE SOUND.', 3.6); }
       }

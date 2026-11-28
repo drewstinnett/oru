@@ -5,12 +5,13 @@
 
   // ---- palettes -----------------------------------------------------------
   const C = {
-    skin: ramp('#f2b88c'), skinFar: ramp('#c48660'),
-    hair: ramp('#5a3018', { hi: 0.3 }), fur: ramp('#8f4a2a', { hi: 0.3 }), pale: ramp('#ecd6a0'),
-    boot: ramp('#74502e'), club: ramp('#8e5c30'), rope: '#5a3a22',
-    bone: '#f6eed8', boneSh: '#cdbf9c',
-    cat: ramp('#f08f2e', { hi: 0.3 }), catFar: ramp('#c8681c'), cream: ramp('#fde6b8', { hi: 0.2 }),
-    stripe: '#9a3e0c', pink: '#e8648a', eye: '#2a1236',
+    skin: ramp('#f6bc90'), skinFar: ramp('#cc8a62'),
+    hair: ramp('#2a170e', { hi: 0.4 }), beard: ramp('#c2652a', { hi: 0.3 }),
+    fur: ramp('#9a3f22', { hi: 0.3 }), spot: '#4a170f', pale: ramp('#f2dfae'),
+    boot: ramp('#5a3a22'), club: ramp('#b07c40'), rope: '#2a170e',
+    bone: '#fffbe8', boneSh: '#d8caa0',
+    cat: ramp('#f48a24', { hi: 0.3 }), catFar: ramp('#c8601a'), cream: ramp('#fff0c8', { hi: 0.2 }),
+    stripe: '#7a2a08', pink: '#ee5a86', eye: '#1c0c28',
   };
 
   // ---- Oru ----------------------------------------------------------------
@@ -23,71 +24,63 @@
     const hy = dy + hd;
 
     // club slung on the back
-    p.cap(6, 27 + dy, 9.5, 12 + dy, 1.7, C.club);
-    p.ell(9.5, 10.5 + dy, 2.7, 3, C.club);
-    p.px(8, 9 + dy, C.club.hi); p.px(10, 12 + dy, C.club.dk);
+    p.part((t) => { t.cap(6, 27 + dy, 9.5, 12 + dy, 1.7, C.club); t.ell(9.5, 10.5 + dy, 2.8, 3.1, C.club); });
 
-    const leg = (hx, L, rp, wrap) => {
+    const leg = (hx, L, rp) => {
       if (P.sit) {
-        p.cap(hx, hipY + 2, hx + 7, hipY + 1, 2.4, rp);
-        p.cap(hx + 7, hipY + 1, hx + 9.5, 33, 2.1, rp);
-        p.ell(hx + 11, 34, 3.4, 1.6, C.boot);
+        p.part((t) => { t.cap(hx, hipY + 2, hx + 7, hipY + 1, 2.4, rp); t.cap(hx + 7, hipY + 1, hx + 9.5, 33, 2.1, rp); });
+        p.part((t) => t.ell(hx + 11, 34, 3.4, 1.7, C.boot));
         return;
       }
       const fx = hx + L.dx, fy = footY - L.lift;
       const kx = (hx + fx) / 2 + (L.kf ?? 1.5), ky = (hipY + fy) / 2;
-      p.cap(hx, hipY, kx, ky, 2.5, rp);
-      p.cap(kx, ky, fx, fy - 2.5, 2.1, rp);
-      p.cap(fx - 0.5, fy - 3.2, fx, fy - 1.6, 2.6, wrap);
-      p.ell(fx + 1.6, fy - 0.2, 3.3, 1.6, C.boot);
+      p.part((t) => { t.cap(hx, hipY, kx, ky, 2.5, rp); t.cap(kx, ky, fx, fy - 2.5, 2.1, rp); });
+      p.part((t) => { t.cap(fx - 0.5, fy - 3.2, fx, fy - 2, 2.3, C.pale); });
+      p.part((t) => t.ell(fx + 1.6, fy - 0.2, 3.4, 1.7, C.boot));
     };
-    const arm = (sx, A, rp, hand) => {
+    const arm = (sx, A, rp) => {
       const hx = sx + A.x, hyy = 18 + dy + A.y;
       const ex = sx + A.x * 0.45, ey = 18 + dy + A.y * 0.5 + 1.5;
-      p.cap(sx, 18 + dy, ex, ey, 2.2, rp);
-      p.cap(ex, ey, hx, hyy, 1.9, rp);
-      p.cap(hx - 0.3, hyy - 1.4, hx, hyy - 0.6, 2.4, C.pale);
-      p.ell(hx + 0.4, hyy + 0.6, 2, 1.9, hand);
+      p.part((t) => { t.cap(sx, 18 + dy, ex, ey, 2.3, rp); t.cap(ex, ey, hx, hyy, 2, rp); });
+      p.part((t) => t.cap(hx - 0.3, hyy - 1.2, hx, hyy - 0.6, 2.3, C.pale));
+      p.part((t) => t.ell(hx + 0.4, hyy + 0.8, 2.1, 2, rp));
     };
 
-    leg(11.5, P.legs[0], C.skinFar, C.boot);
-    arm(11.5, P.arms[0], C.skinFar, C.skinFar);
-    leg(16.5, P.legs[1], C.skin, C.pale);
+    leg(11.5, P.legs[0], C.skinFar);
+    arm(11.5, P.arms[0], C.skinFar);
+    leg(16.5, P.legs[1], C.skin);
 
-    // tunic: fur torso with ragged hem, rope belt, shoulder fur
+    // tunic: spotted fur, cream hem and collar, dark belt with a bone buckle
     const tb = 25 + dy + cr * 0.6;
-    p.cap(14, 18.5 + dy, 14, tb, 5.7, C.fur);
-    p.cap(9.2, tb + 0.8, 19, tb + 0.8, 1.3, C.pale);
-    for (let x = 8; x <= 20; x += 2) { p.px(x, tb + 2.5, C.pale.base); p.px(x + 1, tb + 2, C.fur.sh); p.px(x, tb + 3, C.fur.dk); }
-    p.cap(9, 23 + dy + cr * 0.3, 19, 23 + dy + cr * 0.3, 0.9, C.rope);
-    for (let i = 0; i < 6; i++) p.px(9 + i * 2, 18 + dy + (i % 2), i % 2 ? C.fur.dk : C.fur.sh);
-    p.ell(14, 17.3 + dy, 6.8, 2.5, C.pale);
-    for (let x = 8; x <= 19; x += 2) p.px(x, 19.4 + dy, C.pale.sh);
-
-    // bone necklace + fang pendant
-    [[11, 19.6], [12.3, 20.6], [14, 21], [15.7, 20.6], [17, 19.6]].forEach(([x, y], i) => {
-      p.px(x, y + dy, C.bone);
-      if (i % 2 === 0) p.px(x, y + dy + 1 - 1, C.bone);
+    p.part((t) => t.cap(14, 18.5 + dy, 14, tb, 5.7, C.fur));
+    [[11, 21], [16, 20], [13, 24], [17, 24], [10, 25]].forEach(([x, y]) => {
+      p.over(x, y + dy, C.spot); p.over(x + 1, y + dy, C.spot); p.over(x, y + dy + 1, C.spot);
     });
-    p.px(14, 22 + dy, C.bone); p.px(14, 23 + dy, C.boneSh);
+    p.part((t) => { t.cap(9.2, tb + 1, 19, tb + 1, 1.2, C.pale); for (let x = 8; x <= 20; x += 2) t.px(x, tb + 3, C.pale.sh); });
+    p.part((t) => t.cap(8.8, 23 + dy + cr * 0.3, 19.2, 23 + dy + cr * 0.3, 1, C.rope), C.rope);
+    p.rect(13, 22 + dy + Math.floor(cr * 0.3), 3, 2, C.bone);
+    p.part((t) => t.ell(14, 16.6 + dy, 6.6, 1.8, C.pale));
+    [[11, 19.2], [12.4, 20.2], [14, 20.6], [15.6, 20.2], [17, 19.2]].forEach(([x, y]) => { p.px(x, y + dy, C.bone); });
 
-    // head
-    p.ell(12.6, 7.6 + hy, 6.6, 6.2, C.hair);
-    p.cap(8.6, 9 + hy, 7.6, 14.5 + hy, 1.7, C.hair);
-    p.cap(10.6, 12 + hy, 10, 16 + hy, 1.4, C.hair);
-    p.ell(16.2, 10.6 + hy, 5.8, 6, C.skin);
-    p.ell(11.6, 10.6 + hy, 1.4, 1.8, C.skinFar);
-    p.ell(14.6, 5 + hy, 6.6, 3.3, C.hair);
-    p.px(20, 6 + hy, C.hair.base); p.px(21, 7 + hy, C.hair.sh); p.px(11, 5 + hy, C.hair.hi);
-    p.ell(17.4, 15.6 + hy, 3.9, 2.6, C.hair);
-    p.ell(22.2, 10.6 + hy, 1.6, 1.5, C.skin);
-    p.cap(18.2, 7 + hy, 23, 6.4 + hy, 1, C.hair.dk);
-    p.rect(19, 8 + hy, 3, 2, '#ffffff');
-    p.px(21, 8 + hy, OUTLINE); p.px(21, 9 + hy, OUTLINE); p.px(20, 9 + hy, '#c9a58a');
-    p.line(19.5, 12.4 + hy, 21.5, 12.4 + hy, P.mouth ? '#5a1a1a' : '#9a4a3a');
-    p.px(19, 11.2 + hy, C.skin.sh);
+    // head: near-black hair, bright face, ginger beard, big readable eye
+    p.part((t) => {
+      t.ell(12.6, 7.6 + hy, 6.6, 6.3, C.hair);
+      t.cap(8.6, 9 + hy, 7.6, 14.5 + hy, 1.7, C.hair);
+      t.cap(10.6, 12 + hy, 10, 16 + hy, 1.4, C.hair);
+    });
+    p.part((t) => t.ell(16.2, 10.8 + hy, 5.9, 6.1, C.skin));
+    p.part((t) => t.ell(11.8, 11 + hy, 1.5, 1.9, C.skinFar));
+    p.part((t) => t.ell(14.8, 5 + hy, 6.7, 3.4, C.hair));
+    p.part((t) => t.ell(17.6, 15.8 + hy, 4, 2.7, C.beard));
+    p.part((t) => t.ell(22.4, 10.8 + hy, 1.7, 1.6, C.skin));
+    p.cap(18.4, 7.2 + hy, 23.4, 6.6 + hy, 1.15, C.hair.base);
+    p.rect(19, 8 + hy, 3, 3, '#ffffff');
+    p.rect(20, 9 + hy, 2, 2, OUTLINE);
+    p.px(20, 9 + hy, '#ffffff');
+    p.line(19.5, 12.6 + hy, 22, 12.6 + hy, P.mouth ? '#5a1010' : '#a04a3a');
+    p.px(19, 11.4 + hy, C.skin.sh);
 
-    arm(16.5, P.arms[1], C.skin, C.skin);
+    arm(16.5, P.arms[1], C.skin);
     return p.outlined(OUTLINE).bake();
   }
 
@@ -134,9 +127,11 @@
 
     // tail: ringed, dark tip
     const t = P.tail;
-    for (let i = 0; i < t.length - 1; i++) p.cap(t[i][0], t[i][1], t[i + 1][0], t[i + 1][1], 1.6, C.cat);
     const tip = t[t.length - 1];
-    p.ell(tip[0], tip[1], 1.7, 1.7, C.stripe);
+    p.part((q) => {
+      for (let i = 0; i < t.length - 1; i++) q.cap(t[i][0], t[i][1], t[i + 1][0], t[i + 1][1], 1.7, C.cat);
+      q.ell(tip[0], tip[1], 1.8, 1.8, C.stripe);
+    });
     for (let i = 0; i < t.length - 1; i++) {
       const mx = (t[i][0] + t[i + 1][0]) / 2, my = (t[i][1] + t[i + 1][1]) / 2;
       p.px(mx, my, C.stripe); p.px(mx + 1, my, C.stripe);
@@ -144,18 +139,21 @@
 
     const leg = (L, rp, pawRp) => {
       const [x0, y0, x1, y1] = L;
-      p.cap(x0, y0, (x0 + x1) / 2 + 0.5, (y0 + y1) / 2, 2.1, rp);
-      p.cap((x0 + x1) / 2 + 0.5, (y0 + y1) / 2, x1, y1 - 1, 1.8, rp);
-      p.ell(x1 + 1, y1, 2.6, 1.4, pawRp);
-      p.px(x1 + 2, y1 + 0.5, C.stripe);
+      p.part((q) => {
+        q.cap(x0, y0, (x0 + x1) / 2 + 0.5, (y0 + y1) / 2, 2.1, rp);
+        q.cap((x0 + x1) / 2 + 0.5, (y0 + y1) / 2, x1, y1 - 1, 1.8, rp);
+      });
+      p.part((q) => q.ell(x1 + 1, y1, 2.7, 1.5, pawRp));
     };
     leg(P.legs.fh, C.catFar, C.cream);
     leg(P.legs.ff, C.catFar, C.cream);
 
     // far ear then body
-    p.tri(hx + 1.5, hy - 5, hx + 4, hy - 11, hx + 5, hy - 4.5, C.catFar);
-    p.cap(rx, ry, fx, fy, P.bodyR, C.cat);
-    p.ell(rx + 0.8, ry - 0.3, P.bodyR + 0.3, P.bodyR + 0.3, C.cat);
+    p.part((q) => q.tri(hx + 1.5, hy - 5, hx + 4, hy - 11, hx + 5, hy - 4.5, C.catFar));
+    p.part((q) => {
+      q.cap(rx, ry, fx, fy, P.bodyR, C.cat);
+      q.ell(rx + 0.8, ry - 0.3, P.bodyR + 0.3, P.bodyR + 0.3, C.cat);
+    });
     // cream belly (only where fur exists)
     const bx = (rx + fx) / 2, by = Math.max(ry, fy) + P.bodyR - 2.5;
     for (let y = Math.floor(by - 3); y <= by + 3; y++) {
@@ -177,11 +175,13 @@
     leg(P.legs.nf, C.cat, C.cream);
 
     // head
-    p.ell(hx, hy, 5.9, 5.3, C.cat);
-    p.tri(hx - 5, hy - 2, hx - 3.5, hy + 3.5, hx - 0.5, hy + 4.5, C.cat); // cheek fluff
+    p.part((q) => {
+      q.ell(hx, hy, 5.9, 5.3, C.cat);
+      q.tri(hx - 5, hy - 2, hx - 3.5, hy + 3.5, hx - 0.5, hy + 4.5, C.cat); // cheek fluff
+    });
     // near ear, inner pink
     const ed = P.ears ? 3 : 0;
-    p.tri(hx - 4, hy - 4, hx - 3 + ed, hy - 11 + ed * 2, hx + 0.5, hy - 5, C.cat);
+    p.part((q) => q.tri(hx - 4, hy - 4, hx - 3 + ed, hy - 11 + ed * 2, hx + 0.5, hy - 5, C.cat));
     p.tri(hx - 3, hy - 5, hx - 2.5 + ed, hy - 8.8 + ed * 2, hx - 0.8, hy - 5.3, C.pink);
     // forehead stripes
     p.overLine(hx - 1, hy - 5, hx - 1, hy - 2.5, C.stripe);
@@ -189,7 +189,7 @@
     p.overLine(hx - 3, hy - 4, hx - 3, hy - 2, C.stripe);
     p.overLine(hx - 5, hy - 0.5, hx - 3.2, hy + 0.5, C.stripe);
     // muzzle, nose, mouth, saber fangs
-    p.ell(hx + 3.6, hy + 1.7, 3.1, 2.4, C.cream);
+    p.part((q) => q.ell(hx + 3.6, hy + 1.7, 3.1, 2.4, C.cream));
     p.rect(hx + 5.5, hy + 0.2, 2, 1, C.pink);
     p.px(hx + 5.5, hy + 0.2, '#ff9ab4');
     p.line(hx + 4, hy + 2.7, hx + 6, hy + 2.7, '#7a3a30');

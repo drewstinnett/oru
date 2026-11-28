@@ -72,14 +72,14 @@
     c.t += dt;
     if (c.t > c.dur) { G.cap = null; return; }
     const a = Math.min(1, c.t * 4, (c.dur - c.t) * 4);
-    const lines = G.fx.wrap(c.text, 64);
-    const h = lines.length * 8 + 6;
+    const lines = G.fx.wrap(c.text, 47);
+    const h = lines.length * G.fx.LH + 7;
     ctx.save();
-    ctx.globalAlpha = 0.65 * a;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(10, 168 - h, 300, h);
+    ctx.globalAlpha = 0.82 * a;
+    ctx.fillStyle = '#0a0612';
+    ctx.fillRect(10, 171 - h, 300, h);
     ctx.globalAlpha = a;
-    lines.forEach((l, i) => G.fx.textC(ctx, l, 168 - h + 4 + i * 8, '#fff6dc'));
+    lines.forEach((l, i) => G.fx.textC(ctx, l, 171 - h + 4 + i * G.fx.LH, '#fff6dc'));
     ctx.restore();
   }
 

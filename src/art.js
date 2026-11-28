@@ -27,15 +27,26 @@
     at(x, y) { return this.g[y] && this.g[y][x] !== undefined ? this.g[y][x] : null; }
     rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, c); }
 
-    // Pick a ramp colour from a lit-ness value s in [-1, 1], with a dithered boundary.
-    shadeAt(rp, s, x, y) {
-      const chk = (x + y) & 1;
-      if (s > 0.62) return rp.hi;
-      if (s > 0.5) return chk ? rp.hi : rp.base;
-      if (s > -0.2) return rp.base;
-      if (s > -0.32) return chk ? rp.sh : rp.base;
-      if (s > -0.78) return rp.sh;
-      return chk ? rp.dk : rp.sh;
+    // Hard-banded shading (no dither): crisp light / base / shadow regions read better at small sizes.
+    shadeAt(rp, s) {
+      if (s > 0.5) return rp.hi;
+      if (s > -0.25) return rp.base;
+      return rp.sh;
+    }
+
+    // Paint a body part on its own layer, then give it a 1px rim in a darker shade of its own colour so
+    // neighbouring parts (hair/face/beard, arm/torso) stay visibly separate.
+    part(fn, edge) {
+      const tp = new Painter(this.w, this.h);
+      fn(tp);
+      for (let y = 0; y < this.h; y++) {
+        for (let x = 0; x < this.w; x++) {
+          const c = tp.g[y][x];
+          if (!c) continue;
+          const rim = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !tp.at(x + dx, y + dy));
+          this.g[y][x] = rim ? edge || mix(c, '#1a0c20', 0.6) : c;
+        }
+      }
     }
 
     ell(cx, cy, rx, ry, rp) {

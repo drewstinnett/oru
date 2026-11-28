@@ -80,6 +80,7 @@
       const u = i / HT, w = slice(kind, u, pulse, i, seed);
       const wob = Math.sin(tt * 2.2 + i * 0.18 + seed * 9) * 3 * (0.3 + u);
       const hue = tt * 70 + i * 7 + seed * 330;
+      if (!echo) { ctx.fillStyle = '#0a0414'; ctx.fillRect(R(x + wob - w) - 1, y - HT + i, R(w * 2) + 2, 2); }
       ctx.fillStyle = hsl(hue, 100, 56, alpha);
       ctx.fillRect(R(x + wob - w), y - HT + i, R(w * 2), 2);
       ctx.fillStyle = hsl(hue + 70, 100, 78, alpha * 0.85);
@@ -102,6 +103,7 @@
     [[-4, 1], [4, 1], [0, -3]].forEach(([ex, ey], i) => {
       const cx = x + ex, cy = hy + ey;
       if (open) {
+        G.world.ellFill(ctx, cx, cy, 3.5, 3.5, '#0a0414');
         G.world.ellFill(ctx, cx, cy, 2.5, 2.5, '#ffffff');
         const ox = Math.round(Math.sin(t * 1.3 + i) * 1), oy = Math.round(Math.cos(t * 1.7 + i));
         ctx.fillStyle = hsl(t * 120 + i * 100, 100, 30); ctx.fillRect(cx + ox - 1, cy + oy - 1, 2, 2);
@@ -203,7 +205,7 @@
         const hover = Math.sin(t * 1.3 + al.seed * 7) * 2;
         const y = GROUND - 12 + hover - (1 - k) * 0, pulse = state === 'talk' && LINES[line][0] === 'TRAVELERS' ? speak : 0;
         const x = BEAM_X + al.dx * (0.6 + k * 0.4);
-        for (let e = 3; e >= 1; e--) drawAlien(c, x + e * 3, y, al.kind, al.seed, pulse, 0.16 * k, e * 0.18);
+        for (let e = 2; e >= 1; e--) drawAlien(c, x + e * 4, y, al.kind, al.seed, pulse, 0.09 * k, e * 0.22);
         drawAlien(c, x, y, al.kind, al.seed, pulse, k);
         if (k < 1) { c.globalAlpha = 1 - k; c.fillStyle = '#fff'; c.fillRect(x - 12, y - 60, 24, 60); c.globalAlpha = 1; }
       });
@@ -223,15 +225,12 @@
       const [who, txt] = LINES[line];
       const hue = t * 80;
       const col = who === 'ORU' ? '#f2b88c' : hsl(hue, 100, 70);
-      c.fillStyle = 'rgba(0,0,0,0.8)'; c.fillRect(8, 6, 304, 46);
-      c.strokeStyle = who === 'ORU' ? '#f2b88c' : hsl(hue, 100, 60); c.strokeRect(8.5, 6.5, 303, 45);
-      if (who) G.fx.text(c, who, 14, 10, col);
-      const shown = G.fx.wrap(txt.slice(0, Math.floor(chars)), 72);
-      shown.forEach((l, i) => {
-        if (who !== 'ORU' && speak > 0.4) { G.fx.text(c, l, 13, 19 + i * 8, 'rgba(255,60,140,0.8)'); G.fx.text(c, l, 15, 19 + i * 8, 'rgba(60,240,255,0.8)'); }
-        G.fx.text(c, l, 14, 19 + i * 8, '#fff6dc');
-      });
-      if (chars >= txt.length && Math.floor(t * 2) % 2) G.fx.text(c, '+', 300, 44, '#fff');
+      c.fillStyle = 'rgba(6,3,14,0.9)'; c.fillRect(6, 4, 308, 54);
+      c.strokeStyle = who === 'ORU' ? '#f2b88c' : hsl(hue, 100, 60); c.strokeRect(6.5, 4.5, 307, 53);
+      if (who) G.fx.text(c, who, 12, 8, col);
+      const shown = G.fx.wrap(txt.slice(0, Math.floor(chars)), 48);
+      shown.forEach((l, i) => G.fx.text(c, l, 12, 19 + i * G.fx.LH, '#fff6dc'));
+      if (chars >= txt.length && Math.floor(t * 2) % 2) G.fx.text(c, '+', 302, 48, '#fff');
     },
   };
 })();

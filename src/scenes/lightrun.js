@@ -8,16 +8,16 @@
   const { clamp, hash, rng } = G.fx;
   const W = 320, H = 180;
   const TRACK_Y = 132, UNIT = 40; // 1 world unit = 40px in the side view
-  const T_RUN = 12, T_RIFT = 14, T_FALL = 2.8, T_TUNNEL = 20;
+  const T_RUN = 12, T_RIFT = 28, T_FALL = 2.8, T_TUNNEL = 20;
   const TOTAL = T_RUN + T_RIFT + T_FALL + T_TUNNEL;
   const sfx = (n) => G.audio && G.audio.sfx(n);
   const lerp = (a, b, s) => a + (b - a) * s;
   const ease = (s) => s * s * (3 - 2 * s);
-  const CELL = 5;
+  const TILE = 16;
 
   let t, phase, gx, oy, vy, onGround, coyote, platforms, photons, got, flash, shake, stars;
   let px, camZ, obstacles, orbs, nextSpawn, signal, endT, spawnRand, shown;
-  let yO, vyO, fallT, layers, V;
+  let yO, vyO, fallT, comp, V;
 
   const gammaAt = (tt) => 1 + Math.pow(clamp(tt / TOTAL, 0, 1), 3) * 600;
 
@@ -34,10 +34,8 @@
       x += w;
     }
     stars = Array.from({ length: 130 }, (_, i) => ({ x: hash(i) * 640, y: hash(i + 50) * H, f: 0.06 + hash(i + 3) * 0.55 }));
-    layers = [0, 1, 2, 3].map(() => {
-      const c = document.createElement('canvas'); c.width = W; c.height = H;
-      return { c, x: c.getContext('2d') };
-    });
+    const cc = document.createElement('canvas'); cc.width = W; cc.height = H;
+    comp = { c: cc, x: cc.getContext('2d') };
   }
 
   // ---- camera ---------------------------------------------------------------
@@ -46,7 +44,7 @@
     let s = 0;
     if (phase === 'rift') {
       const k = (t - T_RUN) / T_RIFT;
-      s = ease(clamp((k - 0.3) / 0.55, 0, 1));
+      s = ease(clamp((k - 0.42) / 0.5, 0, 1));
     } else if (phase !== 'run') s = 1;
     const th = (s * Math.PI) / 2;
     V = {
@@ -111,7 +109,7 @@
       const under = !this.crumbled(0) && platforms.some((p) => gx > p.x - 2 && gx < p.x + p.w + 2);
       if (onGround && !under) { onGround = false; coyote = 0.1; }
       coyote -= dt;
-      if (I.jumpPressed && (onGround || coyote > 0) && k < 0.8) { vy = 230; onGround = false; coyote = 0; sfx('jump'); }
+      if (I.jumpPressed && (onGround || coyote > 0) && k < 0.82) { vy = 230; onGround = false; coyote = 0; sfx('jump'); }
       vy -= 700 * dt;
       oy += vy * dt;
       if (under && vy <= 0 && oy <= 0 && oy > -12) { oy = 0; vy = 0; onGround = true; }
@@ -129,9 +127,10 @@
         G.caption('THE BACKGROUND IS COMING APART.', 3.4);
       }
       if (phase === 'rift') {
-        if (k > 0.5 && !shown.o) { shown.o = true; G.caption('ORU DID NOT CHOOSE THIS.', 3); }
-        if (k > 0.78 && !shown.f) { shown.f = true; G.caption('EVEN THE GROUND IS LEAVING.', 2.6); }
-        if (k >= 1 || (k > 0.8 && !onGround && oy < -4)) {
+        if (k > 0.2 && !shown.t) { shown.t = true; G.caption('REALITY IS BREAKING INTO TILES.', 3.4); }
+        if (k > 0.55 && !shown.o) { shown.o = true; G.caption('ORU DID NOT CHOOSE THIS.', 3); }
+        if (k > 0.8 && !shown.f) { shown.f = true; G.caption('EVEN THE GROUND IS LEAVING.', 2.6); }
+        if (k >= 1 || (k > 0.82 && !onGround && oy < -4)) {
           phase = 'fall'; fallT = 0; yO = oy / UNIT; vyO = vy / UNIT; shake = 1; flash = 1; sfx('fall');
           G.caption('A THIRD DIRECTION. HE FALLS INTO IT.', 3.4);
         }
@@ -143,7 +142,7 @@
       if (phase !== 'rift' && phase !== 'fall') return false;
       if (phase === 'fall') return true;
       const k = this.riftK();
-      const edge = lerp(26, -1.2, clamp((k - 0.62) / 0.36, 0, 1));
+      const edge = lerp(26, -1.2, clamp((k - 0.76) / 0.22, 0, 1));
       return a + noise * 3.5 > edge;
     },
 
@@ -187,64 +186,73 @@
     tunnelT() { return t - T_RUN - T_RIFT - T_FALL; },
 
     // ---- drawing ------------------------------------------------------------
-    // Backdrop split into depth layers so they can be erased independently, far first.
-    paintLayers(speed) {
-      const [L0, L1, L2, L3] = layers.map((l) => l.x);
-      layers.forEach((l) => l.x.clearRect(0, 0, W, H));
-      L0.fillStyle = '#04030c'; L0.fillRect(0, 0, W, H);
-      // nebula bands and a ringed planet: the deepest layer
+    // The backdrop is painted once to `comp`, then it breaks into glass tiles: cracks spread, each tile pops
+    // loose carrying its own piece of the picture, and tumbles away toward the vanishing point. Tiles behind
+    // Oru (left) go first, so the break sweeps toward and past him.
+    paintBackdrop(speed) {
+      const L = comp.x;
+      L.fillStyle = '#04030c'; L.fillRect(0, 0, W, H);
       for (let i = 0; i < 6; i++) {
-        L0.globalAlpha = 0.07;
-        G.world.ellFill(L0, 70 + i * 50 - gx * 0.01, 100 + Math.sin(i * 2) * 30, 80, 24, i % 2 ? '#3a1a7a' : '#7a1a6a');
+        L.globalAlpha = 0.09;
+        G.world.ellFill(L, 70 + i * 50 - gx * 0.01, 100 + Math.sin(i * 2) * 30, 80, 24, i % 2 ? '#3a1a7a' : '#7a1a6a');
       }
-      L0.globalAlpha = 1;
+      L.globalAlpha = 1;
       const pxp = 230 - gx * 0.03;
-      G.world.ellFill(L0, pxp, 60, 28, 28, '#2a1850');
-      for (let yy = -26; yy <= -6; yy += 4) G.world.ellFill(L0, pxp - 4, 60 + yy, Math.sqrt(784 - yy * yy) * 0.9, 1, '#4a2c80');
-      L0.fillStyle = '#c8a0ff'; L0.fillRect(pxp - 44, 66, 88, 1);
+      G.world.ellFill(L, pxp, 60, 28, 28, '#2a1850');
+      for (let yy = -26; yy <= -6; yy += 4) G.world.ellFill(L, pxp - 4, 60 + yy, Math.sqrt(784 - yy * yy) * 0.9, 1, '#4a2c80');
+      L.fillStyle = '#c8a0ff'; L.fillRect(pxp - 44, 66, 88, 1);
       for (const s of stars) {
         const sx = ((((s.x - gx * s.f) % 640) + 640) % 640) - 160;
         if (sx < -10 || sx > W) continue;
         const len = Math.max(1, Math.floor(speed * s.f * 0.05));
-        const L = s.f < 0.2 ? L1 : s.f < 0.4 ? L2 : L3;
         L.fillStyle = s.f > 0.35 ? '#ffffff' : '#8a90c0';
         L.fillRect(Math.floor(sx), Math.floor(s.y), len, 1);
       }
     },
 
     drawBackdrop(ctx, k) {
-      const speed = (90 + t * 6) * (1 + k * 2.5);
-      this.paintLayers(speed);
-      const front = clamp(k / 0.62, 0, 1);
-      layers.forEach((l, i) => {
-        const d = i / 3; // 0 = deepest
-        const prog = clamp((front - d * 0.55) / 0.42, 0, 1);
-        if (prog >= 1) return;
-        if (prog > 0) {
-          for (let cy = 0; cy < H / CELL; cy++) {
-            for (let cx = 0; cx < W / CELL; cx++) {
-              if (hash(cx + cy * 97 + i * 7919) < prog) l.x.clearRect(cx * CELL, cy * CELL, CELL, CELL);
+      const speed = (90 + t * 6) * (1 + k * 1.5);
+      this.paintBackdrop(speed);
+      ctx.drawImage(comp.c, 0, 0);
+      if (k <= 0) return;
+      const f = clamp(k / 0.72, 0, 1), cols = W / TILE, rows = Math.ceil(H / TILE);
+      const CRACK = 0.07, FLIGHT = 0.3;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const key = 0.6 * hash(c + r * 31 + 5) + 0.4 * (c / cols);
+          const d = f - key * 0.62;
+          if (d <= 0) continue;
+          const tx = c * TILE, ty = r * TILE, hv = hash(c * 7 + r * 13);
+          if (d < CRACK) {
+            // hairline cracks spread across the tile before it lets go
+            const g = d / CRACK;
+            ctx.strokeStyle = `rgba(200,255,255,${0.5 + 0.5 * g})`;
+            ctx.lineWidth = 1;
+            for (let n = 0; n < 3; n++) {
+              const a = hv * 6 + n * 2.1, len = TILE * 0.55 * g;
+              ctx.beginPath(); ctx.moveTo(tx + TILE / 2 + 0.5, ty + TILE / 2 + 0.5);
+              ctx.lineTo(R(tx + TILE / 2 + Math.cos(a) * len) + 0.5, R(ty + TILE / 2 + Math.sin(a) * len) + 0.5); ctx.stroke();
             }
+            continue;
+          }
+          const u = clamp((d - CRACK) / FLIGHT, 0, 1);
+          ctx.fillStyle = '#04030c'; ctx.fillRect(tx, ty, TILE, TILE);
+          ctx.strokeStyle = `rgba(58,255,208,${0.1 + 0.3 * (1 - u)})`;
+          ctx.strokeRect(tx + 0.5, ty + 0.5, TILE - 1, TILE - 1);
+          if (u < 1) {
+            const e = u * u, size = Math.max(2, TILE * (1 - e * 0.94));
+            const px = lerp(tx + TILE / 2, V.cx, e * 0.92), py = lerp(ty + TILE / 2, V.HY, e * 0.92);
+            ctx.save();
+            ctx.translate(R(px), R(py));
+            ctx.rotate(u * (hv - 0.5) * 7);
+            ctx.globalAlpha = 1 - u * 0.7;
+            ctx.fillStyle = 'rgba(110,190,255,0.28)'; ctx.fillRect(-size / 2, -size / 2, size, size);
+            ctx.drawImage(comp.c, tx, ty, TILE, TILE, -size / 2, -size / 2, size, size);
+            ctx.strokeStyle = 'rgba(190,250,255,0.9)';
+            ctx.strokeRect(-size / 2 + 0.5, -size / 2 + 0.5, size - 1, size - 1);
+            ctx.restore();
           }
         }
-        ctx.drawImage(l.c, 0, 0);
-      });
-      // erased pixels stream toward the vanishing point, shrinking as they fall into depth
-      if (front > 0 && front < 1.01) {
-        for (let n = 0; n < 190; n++) {
-          const cxn = Math.floor(hash(n * 3.1) * (W / CELL)), cyn = Math.floor(hash(n * 5.7) * (H / CELL));
-          const li = n % 4, d = li / 3, prog = clamp((front - d * 0.55) / 0.42, 0, 1);
-          const h = hash(cxn + cyn * 97 + li * 7919);
-          if (h > prog || h < prog - 0.35) continue;
-          const u = (t * 1.4 + hash(n)) % 1;
-          const x0 = cxn * CELL, y0 = cyn * CELL, vpx = V.cx, vpy = V.HY;
-          const x = lerp(x0, vpx, u * u), y = lerp(y0, vpy, u * u);
-          ctx.globalAlpha = (1 - u) * 0.9;
-          ctx.fillStyle = li === 0 ? '#c8a0ff' : '#9ff4ff';
-          const sz = Math.max(1, Math.round(CELL * (1 - u)));
-          ctx.fillRect(R(x), R(y), sz, sz);
-        }
-        ctx.globalAlpha = 1;
       }
     },
 
@@ -399,22 +407,23 @@
       const gm = gammaAt(tt);
       const beta = Math.sqrt(1 - 1 / (gm * gm));
       const home = Math.round(0.5 * tt * gm);
-      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(4, 4, 112, 26);
-      G.fx.text(ctx, 'BETA ' + beta.toFixed(5), 8, 8, '#7ee8ff');
-      G.fx.text(ctx, 'GAMMA ' + gm.toFixed(1), 8, 15, '#ff9ac0');
-      G.fx.text(ctx, 'HOME +' + home + ' YRS', 8, 22, '#ffe08a');
-      G.fx.text(ctx, 'PHOTONS ' + got, 250, 8, '#fff');
+      ctx.fillStyle = 'rgba(8,4,16,0.7)'; ctx.fillRect(4, 4, 108, 35);
+      G.fx.text(ctx, 'BETA ' + beta.toFixed(5), 8, 7, '#7ee8ff');
+      G.fx.text(ctx, 'GAMMA ' + gm.toFixed(1), 8, 17, '#ff9ac0');
+      G.fx.text(ctx, 'HOME +' + home + ' YRS', 8, 27, '#ffe08a');
+      ctx.fillStyle = 'rgba(8,4,16,0.7)'; ctx.fillRect(244, 4, 72, phase === 'tunnel' ? 38 : 15);
+      G.fx.text(ctx, 'PHOTONS ' + got, 248, 7, '#fff');
       if (phase === 'tunnel') {
-        ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(250, 16, 66, 8);
-        ctx.fillStyle = '#7ee8ff'; ctx.fillRect(252, 18, Math.round(62 * signal / 100), 4);
-        G.fx.text(ctx, 'SIGNAL', 252, 26, '#7ee8ff');
+        ctx.fillStyle = '#1a1030'; ctx.fillRect(248, 19, 64, 6);
+        ctx.fillStyle = '#7ee8ff'; ctx.fillRect(249, 20, Math.round(62 * signal / 100), 4);
+        G.fx.text(ctx, 'SIGNAL', 248, 29, '#7ee8ff');
       }
     },
 
     drawEnd(ctx) {
       ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, W, H);
-      this.paintLayers(60);
-      layers.forEach((l) => ctx.drawImage(l.c, 0, 0));
+      this.paintBackdrop(60);
+      ctx.drawImage(comp.c, 0, 0);
       const a = clamp(endT / 2, 0, 1);
       // Ember, rebuilt from light, scanning in line by line
       const img = G.spr.ember.idle.r, s = 4;
@@ -431,10 +440,10 @@
       ctx.restore();
       void ch;
       const home = Math.round(0.5 * TOTAL * gammaAt(TOTAL));
-      if (endT > 3) G.fx.textC(ctx, 'THE LIGHT REMEMBERS EMBER.', 128, '#fff6dc', 1);
-      if (endT > 4.2) G.fx.textC(ctx, 'THE VALLEY HAS AGED ' + home + ' YEARS.', 139, '#ffe08a', 1);
-      if (endT > 5.4) G.fx.textC(ctx, 'TO BE CONTINUED', 154, '#7ee8ff', 2);
-      if (endT > 7 && Math.floor(t * 2) % 2) G.fx.textC(ctx, 'PRESS SPACE', 172, '#aaa', 1);
+      if (endT > 3) G.fx.textC(ctx, 'THE LIGHT REMEMBERS EMBER.', 122, '#fff6dc', 1);
+      if (endT > 4.2) G.fx.textC(ctx, 'THE VALLEY HAS AGED ' + home + ' YEARS.', 134, '#ffe08a', 1);
+      if (endT > 5.4) G.fx.textC(ctx, 'TO BE CONTINUED', 150, '#7ee8ff', 2);
+      if (endT > 7 && Math.floor(t * 2) % 2) G.fx.textC(ctx, 'PRESS SPACE', 171, '#ccc', 1);
     },
 
     draw(ctx) {
