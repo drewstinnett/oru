@@ -1,83 +1,283 @@
-// Palette-indexed pixel sprites, baked once to offscreen canvases (right-facing + mirrored).
+// Character sprites, painted from shaded primitives (see art.js) and baked once per pose.
 (function () {
   const G = (window.G = window.G || {});
+  const { Painter, ramp, OUTLINE } = G.art;
 
-  const PAL = {
-    h: '#3a2214', s: '#e3a46f', S: '#b9774a', e: '#140c08', f: '#a8642c', t: '#6e3b1b',
-    b: '#4a3a2a', w: '#f4ead0', o: '#e8892b', O: '#9c4e12', k: '#2a1a10', r: '#e8456a',
-    c: '#7ee8ff', d: '#1a2a4a', W: '#dfe9f2',
+  // ---- palettes -----------------------------------------------------------
+  const C = {
+    skin: ramp('#f2b88c'), skinFar: ramp('#c48660'),
+    hair: ramp('#5a3018', { hi: 0.3 }), fur: ramp('#8f4a2a', { hi: 0.3 }), pale: ramp('#ecd6a0'),
+    boot: ramp('#74502e'), club: ramp('#8e5c30'), rope: '#5a3a22',
+    bone: '#f6eed8', boneSh: '#cdbf9c',
+    cat: ramp('#f08f2e', { hi: 0.3 }), catFar: ramp('#c8681c'), cream: ramp('#fde6b8', { hi: 0.2 }),
+    stripe: '#9a3e0c', pink: '#e8648a', eye: '#2a1236',
   };
 
-  function bake(rows, pal = PAL) {
-    const h = rows.length, w = Math.max(...rows.map((r) => r.length));
-    const mk = () => {
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      return c;
-    };
-    const a = mk(), b = mk();
-    const ca = a.getContext('2d'), cb = b.getContext('2d');
-    rows.forEach((row, y) => {
-      for (let x = 0; x < row.length; x++) {
-        const ch = row[x];
-        if (ch === '.' || !pal[ch]) continue;
-        ca.fillStyle = cb.fillStyle = pal[ch];
-        ca.fillRect(x, y, 1, 1);
-        cb.fillRect(w - 1 - x, y, 1, 1);
+  // ---- Oru ----------------------------------------------------------------
+  // Pose: dy (upper body offset), hd (extra head drop), crouch (pelvis drop), sit,
+  // legs [far, near] = {dx, lift, kf}, arms [far, near] = {x, y} hand offset from shoulder.
+  function paintOru(P) {
+    const p = new Painter(28, 36);
+    const dy = P.dy || 0, hd = P.hd || 0, cr = P.crouch || 0;
+    const hipY = 26 + cr, footY = 34;
+    const hy = dy + hd;
+
+    // club slung on the back
+    p.cap(6, 27 + dy, 9.5, 12 + dy, 1.7, C.club);
+    p.ell(9.5, 10.5 + dy, 2.7, 3, C.club);
+    p.px(8, 9 + dy, C.club.hi); p.px(10, 12 + dy, C.club.dk);
+
+    const leg = (hx, L, rp, wrap) => {
+      if (P.sit) {
+        p.cap(hx, hipY + 3, hx + 6, 28, 2.3, rp);
+        p.cap(hx + 6, 28, hx + 9, 33, 2, rp);
+        p.ell(hx + 10.5, 33.6, 3.4, 1.6, C.boot);
+        return;
       }
+      const fx = hx + L.dx, fy = footY - L.lift;
+      const kx = (hx + fx) / 2 + (L.kf ?? 1.5), ky = (hipY + fy) / 2;
+      p.cap(hx, hipY, kx, ky, 2.5, rp);
+      p.cap(kx, ky, fx, fy - 2.5, 2.1, rp);
+      p.cap(fx - 0.5, fy - 3.2, fx, fy - 1.6, 2.6, wrap);
+      p.ell(fx + 1.6, fy - 0.2, 3.3, 1.6, C.boot);
+    };
+    const arm = (sx, A, rp, hand) => {
+      const hx = sx + A.x, hyy = 18 + dy + A.y;
+      const ex = sx + A.x * 0.45, ey = 18 + dy + A.y * 0.5 + 1.5;
+      p.cap(sx, 18 + dy, ex, ey, 2.2, rp);
+      p.cap(ex, ey, hx, hyy, 1.9, rp);
+      p.cap(hx - 0.3, hyy - 1.4, hx, hyy - 0.6, 2.4, C.pale);
+      p.ell(hx + 0.4, hyy + 0.6, 2, 1.9, hand);
+    };
+
+    leg(11.5, P.legs[0], C.skinFar, C.boot);
+    arm(11.5, P.arms[0], C.skinFar, C.skinFar);
+    leg(16.5, P.legs[1], C.skin, C.pale);
+
+    // tunic: fur torso with ragged hem, rope belt, shoulder fur
+    const tb = 25 + dy + cr * 0.6;
+    p.cap(14, 18.5 + dy, 14, tb, 5.7, C.fur);
+    p.cap(9.2, tb + 0.8, 19, tb + 0.8, 1.3, C.pale);
+    for (let x = 8; x <= 20; x += 2) { p.px(x, tb + 2.5, C.pale.base); p.px(x + 1, tb + 2, C.fur.sh); p.px(x, tb + 3, C.fur.dk); }
+    p.cap(9, 23 + dy + cr * 0.3, 19, 23 + dy + cr * 0.3, 0.9, C.rope);
+    for (let i = 0; i < 6; i++) p.px(9 + i * 2, 18 + dy + (i % 2), i % 2 ? C.fur.dk : C.fur.sh);
+    p.ell(14, 17.3 + dy, 6.8, 2.5, C.pale);
+    for (let x = 8; x <= 19; x += 2) p.px(x, 19.4 + dy, C.pale.sh);
+
+    // bone necklace + fang pendant
+    [[11, 19.6], [12.3, 20.6], [14, 21], [15.7, 20.6], [17, 19.6]].forEach(([x, y], i) => {
+      p.px(x, y + dy, C.bone);
+      if (i % 2 === 0) p.px(x, y + dy + 1 - 1, C.bone);
     });
-    return { r: a, l: b, w, h };
+    p.px(14, 22 + dy, C.bone); p.px(14, 23 + dy, C.boneSh);
+
+    // head
+    p.ell(12.6, 7.6 + hy, 6.6, 6.2, C.hair);
+    p.cap(8.6, 9 + hy, 7.6, 14.5 + hy, 1.7, C.hair);
+    p.cap(10.6, 12 + hy, 10, 16 + hy, 1.4, C.hair);
+    p.ell(16.2, 10.6 + hy, 5.8, 6, C.skin);
+    p.ell(11.6, 10.6 + hy, 1.4, 1.8, C.skinFar);
+    p.ell(14.6, 5 + hy, 6.6, 3.3, C.hair);
+    p.px(20, 6 + hy, C.hair.base); p.px(21, 7 + hy, C.hair.sh); p.px(11, 5 + hy, C.hair.hi);
+    p.ell(17.4, 15.6 + hy, 3.9, 2.6, C.hair);
+    p.ell(22.2, 10.6 + hy, 1.6, 1.5, C.skin);
+    p.cap(18.2, 7 + hy, 23, 6.4 + hy, 1, C.hair.dk);
+    p.rect(19, 8 + hy, 3, 2, '#ffffff');
+    p.px(21, 8 + hy, OUTLINE); p.px(21, 9 + hy, OUTLINE); p.px(20, 9 + hy, '#c9a58a');
+    p.line(19.5, 12.4 + hy, 21.5, 12.4 + hy, P.mouth ? '#5a1a1a' : '#9a4a3a');
+    p.px(19, 11.2 + hy, C.skin.sh);
+
+    arm(16.5, P.arms[1], C.skin, C.skin);
+    return p.outlined(OUTLINE).bake();
   }
 
-  const body = [
-    '...hhhhhh...',
-    '..hhhhhhhh..',
-    '..hhsssshh..',
-    '..hssseesh..',
-    '..hsssssss..',
-    '...hhhhhhs..',
-    '..tffffffft.',
-    '.sstffffttss',
-    '.ss.ffff.ss.',
-    '.s..tttt..s.',
-    '...tttttttt.',
-  ];
-  const legs = {
-    idle: ['...ss..ss...', '...ss..ss...', '...ss..ss...', '..bbb..bbb..'],
-    walkA: ['...ss...ss..', '..ss.....ss.', '..ss.....ss.', '.bbb.....bbb'],
-    walkB: ['....ss.ss...', '....ss.ss...', '...ss...ss..', '..bbb..bbb..'],
-    jump: ['..ss....ss..', '.ss......ss.', '.ss......ss.', '.bb......bb.'],
+  const W0 = { dx: -3, lift: 0 }, W1 = { dx: 4, lift: 0 };
+  const POSES = {
+    idle: { legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 8 }, { x: 1, y: 8 }] },
+    idle2: { dy: 1, crouch: 1, legs: [{ dx: -1.5, lift: 0, kf: 2.2 }, { dx: 1.5, lift: 0, kf: 2.2 }], arms: [{ x: -1, y: 8 }, { x: 1, y: 8 }] },
+    walk0: { legs: [W0, W1], arms: [{ x: 3, y: 7 }, { x: -3, y: 7 }] },
+    walk1: { dy: -1, legs: [{ dx: 0, lift: 0 }, { dx: 1, lift: 4, kf: 3 }], arms: [{ x: 0, y: 8 }, { x: 0, y: 8 }] },
+    walk2: { legs: [W1, W0], arms: [{ x: -3, y: 7 }, { x: 3, y: 7 }] },
+    walk3: { dy: -1, legs: [{ dx: 1, lift: 4, kf: 3 }, { dx: 0, lift: 0 }], arms: [{ x: 0, y: 8 }, { x: 0, y: 8 }] },
+    jump: { dy: -1, mouth: 1, legs: [{ dx: -2, lift: 3, kf: 3 }, { dx: 3, lift: 5, kf: 3 }], arms: [{ x: -5, y: 1 }, { x: 5, y: -1 }] },
+    crouch: { dy: 7, hd: 1, crouch: 7, legs: [{ dx: -2, lift: 0, kf: 5 }, { dx: 3, lift: 0, kf: 5 }], arms: [{ x: 5, y: 7 }, { x: 8, y: 6 }] },
+    sit: { dy: 8, crouch: 8, sit: true, legs: [{}, {}], arms: [{ x: 4, y: 7 }, { x: 5, y: 7 }] },
+    slump: { dy: 2, hd: 3, legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 9 }, { x: 0, y: 9 }] },
+    carry: { legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
+    carryWalk0: { legs: [W0, W1], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
+    carryWalk1: { dy: -1, legs: [{ dx: 1, lift: 4, kf: 3 }, { dx: 0, lift: 0 }], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
+    carryWalk2: { legs: [W1, W0], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
+    carryWalk3: { dy: -1, legs: [{ dx: 0, lift: 0 }, { dx: 1, lift: 4, kf: 3 }], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
+    wave: { legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 8 }, { x: 6, y: -6 }], mouth: 1 },
   };
   const oru = {};
-  for (const k in legs) oru[k] = bake(body.concat(legs[k]));
+  for (const k in POSES) oru[k] = paintOru(POSES[k]);
+  oru.walk = [oru.walk0, oru.walk1, oru.walk2, oru.walk3];
+  oru.carryWalk = [oru.carryWalk0, oru.carryWalk1, oru.carryWalk2, oru.carryWalk3];
 
-  const cubBody = [
-    '..........o.o.',
-    '.........ooooo',
-    '..oooooooooeoo',
-    '.oOoOooooooowo',
-    '.oooooooooooo.',
-    '.oOoOoooooooo.',
-    '..oooooooooo..',
-  ];
-  const cub = {
-    idle: bake(cubBody.concat(['..oo.oo.oo.oo.', '..kk.kk.kk.kk.'])),
-    walk: bake(cubBody.concat(['...oo.oo.oo.oo', '...kk.kk.kk.kk'])),
+  // ---- Ember ---------------------------------------------------------------
+  const GY = 26; // ground row; paws centred at GY - 1.5
+  const STAND = {
+    rear: [9, GY - 10], front: [20, GY - 10], head: [26, GY - 13],
+    legs: {
+      fh: [9, GY - 8, 8, GY - 1.5], ff: [19, GY - 8, 20, GY - 1.5],
+      nh: [11, GY - 8, 11, GY - 1.5], nf: [17, GY - 8, 17, GY - 1.5],
+    },
+    tail: [[4, GY - 13], [1.5, GY - 17], [1.5, GY - 21]], eyes: 'open', ears: 0, mouth: 0, bodyR: 5,
   };
 
-  const traveler = bake([
-    '..cccc..', '.cWWWWc.', '.cWddWc.', '.cWWWWc.', '..cccc..', '...WW...',
-    '..WWWW..', '.WWWWWW.', '.W.WW.W.', '.W.WW.W.', '...WW...', '...WW...',
-    '...WW...', '..W..W..', '..W..W..', '..W..W..',
-  ]);
+  function paintEmber(o) {
+    const P = Object.assign({}, STAND, o);
+    P.legs = Object.assign({}, STAND.legs, o.legs || {});
+    const p = new Painter(34, 28);
+    const [rx, ry] = P.rear, [fx, fy] = P.front, [hx, hy] = P.head;
 
-  const heart = bake(['.r.r.', 'rrrrr', '.rrr.', '..r..']);
+    // tail: ringed, dark tip
+    const t = P.tail;
+    for (let i = 0; i < t.length - 1; i++) p.cap(t[i][0], t[i][1], t[i + 1][0], t[i + 1][1], 1.6, C.cat);
+    const tip = t[t.length - 1];
+    p.ell(tip[0], tip[1], 1.7, 1.7, C.stripe);
+    for (let i = 0; i < t.length - 1; i++) {
+      const mx = (t[i][0] + t[i + 1][0]) / 2, my = (t[i][1] + t[i + 1][1]) / 2;
+      p.px(mx, my, C.stripe); p.px(mx + 1, my, C.stripe);
+    }
 
-  G.spr = { oru, cub, traveler, heart, bake, PAL };
+    const leg = (L, rp, pawRp) => {
+      const [x0, y0, x1, y1] = L;
+      p.cap(x0, y0, (x0 + x1) / 2 + 0.5, (y0 + y1) / 2, 2.1, rp);
+      p.cap((x0 + x1) / 2 + 0.5, (y0 + y1) / 2, x1, y1 - 1, 1.8, rp);
+      p.ell(x1 + 1, y1, 2.6, 1.4, pawRp);
+      p.px(x1 + 2, y1 + 0.5, C.stripe);
+    };
+    leg(P.legs.fh, C.catFar, C.cream);
+    leg(P.legs.ff, C.catFar, C.cream);
 
-  // draw(ctx, sprite, x, y, dir, scale): x = centre, y = feet.
+    // far ear then body
+    p.tri(hx + 1.5, hy - 5, hx + 4, hy - 11, hx + 5, hy - 4.5, C.catFar);
+    p.cap(rx, ry, fx, fy, P.bodyR, C.cat);
+    p.ell(rx + 0.8, ry - 0.3, P.bodyR + 0.3, P.bodyR + 0.3, C.cat);
+    // cream belly (only where fur exists)
+    const bx = (rx + fx) / 2, by = Math.max(ry, fy) + P.bodyR - 2.5;
+    for (let y = Math.floor(by - 3); y <= by + 3; y++) {
+      for (let x = Math.floor(bx - 7); x <= bx + 7; x++) {
+        const nx = (x - bx) / 7, ny = (y - by) / 3;
+        if (nx * nx + ny * ny < 1 && p.at(x, y)) p.px(x, y, (x + y) & 1 && ny < -0.4 ? C.cat.base : C.cream.base);
+      }
+    }
+    // tiger stripes
+    const n = 4, sx0 = Math.min(rx, fx) + 1;
+    for (let i = 0; i < n; i++) {
+      const x = sx0 + i * ((Math.abs(fx - rx) + 1) / n) + 1;
+      const ytop = Math.min(ry, fy) - P.bodyR + 0.5, h = 5.5 - (i % 2);
+      p.overLine(x, ytop, x + 1, ytop + h, C.stripe);
+      p.overLine(x + 1, ytop, x + 1.6, ytop + h - 1, C.stripe);
+    }
+
+    leg(P.legs.nh, C.cat, C.cream);
+    leg(P.legs.nf, C.cat, C.cream);
+
+    // head
+    p.ell(hx, hy, 5.9, 5.3, C.cat);
+    p.tri(hx - 5, hy - 2, hx - 3.5, hy + 3.5, hx - 0.5, hy + 4.5, C.cat); // cheek fluff
+    // near ear, inner pink
+    const ed = P.ears ? 3 : 0;
+    p.tri(hx - 4, hy - 4, hx - 3 + ed, hy - 11 + ed * 2, hx + 0.5, hy - 5, C.cat);
+    p.tri(hx - 3, hy - 5, hx - 2.5 + ed, hy - 8.8 + ed * 2, hx - 0.8, hy - 5.3, C.pink);
+    // forehead stripes
+    p.overLine(hx - 1, hy - 5, hx - 1, hy - 2.5, C.stripe);
+    p.overLine(hx + 1.5, hy - 5, hx + 1.5, hy - 3, C.stripe);
+    p.overLine(hx - 3, hy - 4, hx - 3, hy - 2, C.stripe);
+    p.overLine(hx - 5, hy - 0.5, hx - 3.2, hy + 0.5, C.stripe);
+    // muzzle, nose, mouth, saber fangs
+    p.ell(hx + 3.6, hy + 1.7, 3.1, 2.4, C.cream);
+    p.rect(hx + 5.5, hy + 0.2, 2, 1, C.pink);
+    p.px(hx + 5.5, hy + 0.2, '#ff9ab4');
+    p.line(hx + 4, hy + 2.7, hx + 6, hy + 2.7, '#7a3a30');
+    if (P.mouth) p.rect(hx + 3.5, hy + 3, 3, 1, '#7a2030');
+    p.rect(hx + 5, hy + 3, 1, 3, '#ffffff'); p.px(hx + 5, hy + 5, '#d8cfc0');
+    p.rect(hx + 2.5, hy + 3, 1, 2, '#ffffff');
+    // eye
+    const ex = hx + 1.5, ey = hy - 2;
+    if (P.eyes === 'closed') p.line(ex, ey + 1, ex + 2, ey + 1, C.eye);
+    else if (P.eyes === 'happy') { p.px(ex, ey + 1, C.eye); p.px(ex + 1, ey, C.eye); p.px(ex + 2, ey + 1, C.eye); }
+    else {
+      p.rect(ex, ey, 3, 4, C.eye);
+      p.rect(ex + 1, ey + 1, 1, 2, '#8a4a18');
+      p.px(ex, ey, '#ffffff'); p.px(ex + 1, ey + 3, '#ffd89a');
+    }
+    // whiskers
+    p.px(hx + 8, hy + 1, '#fff1cf'); p.px(hx + 8, hy + 3, '#fff1cf');
+
+    return p.outlined(OUTLINE).bake();
+  }
+
+  const lg = (fh, ff, nh, nf) => ({ fh, ff, nh, nf });
+  const EP = {
+    idle: {},
+    idle2: { head: [26, GY - 12.3], tail: [[4, GY - 13], [1, GY - 16], [2.5, GY - 20]] },
+    walk0: { legs: lg([9, GY - 8, 6, GY - 1.5], [19, GY - 8, 22, GY - 1.5], [11, GY - 8, 12, GY - 4], [17, GY - 8, 15, GY - 4]) },
+    walk1: { legs: lg([9, GY - 8, 9, GY - 1.5], [19, GY - 8, 19, GY - 1.5], [11, GY - 8, 11, GY - 1.5], [17, GY - 8, 17, GY - 1.5]) },
+    walk2: { legs: lg([9, GY - 8, 12, GY - 4], [19, GY - 8, 15, GY - 4], [11, GY - 8, 8, GY - 1.5], [17, GY - 8, 21, GY - 1.5]) },
+    walk3: { legs: lg([9, GY - 8, 10, GY - 1.5], [19, GY - 8, 18, GY - 1.5], [11, GY - 8, 10, GY - 1.5], [17, GY - 8, 18, GY - 1.5]) },
+    sleep: {
+      rear: [8, GY - 6], front: [19, GY - 6], head: [25, GY - 5.5], bodyR: 5.3, eyes: 'closed', ears: 1,
+      legs: lg([9, GY - 5, 10, GY - 1.5], [19, GY - 5, 21, GY - 1.5], [11, GY - 5, 12, GY - 1.5], [17, GY - 5, 18, GY - 1.5]),
+      tail: [[4, GY - 4], [6, GY - 1.2], [14, GY - 1.2]],
+    },
+    sleep2: {
+      rear: [8, GY - 6.6], front: [19, GY - 6.6], head: [25, GY - 5.5], bodyR: 5.6, eyes: 'closed', ears: 1,
+      legs: lg([9, GY - 5, 10, GY - 1.5], [19, GY - 5, 21, GY - 1.5], [11, GY - 5, 12, GY - 1.5], [17, GY - 5, 18, GY - 1.5]),
+      tail: [[4, GY - 4], [6, GY - 1.2], [14, GY - 1.2]],
+    },
+    sit: {
+      rear: [9, GY - 6], front: [16, GY - 12], head: [21, GY - 16], bodyR: 5, mouth: 0,
+      legs: lg([10, GY - 5, 8, GY - 1.5], [16, GY - 9, 18, GY - 1.5], [12, GY - 5, 12, GY - 1.5], [15, GY - 9, 15, GY - 1.5]),
+      tail: [[5, GY - 5], [2.5, GY - 3], [6, GY - 1.2]],
+    },
+    sadSit: {
+      rear: [9, GY - 6], front: [16, GY - 11], head: [21, GY - 13.5], bodyR: 5, eyes: 'closed', ears: 1,
+      legs: lg([10, GY - 5, 8, GY - 1.5], [16, GY - 9, 18, GY - 1.5], [12, GY - 5, 12, GY - 1.5], [15, GY - 9, 15, GY - 1.5]),
+      tail: [[5, GY - 5], [2.5, GY - 3], [6, GY - 1.2]],
+    },
+    happy: { eyes: 'happy', mouth: 1, head: [26, GY - 13.5], tail: [[4, GY - 13], [1, GY - 18], [3, GY - 22]] },
+    pounce: {
+      rear: [7, GY - 14], front: [19, GY - 7], head: [26, GY - 7], bodyR: 4.6, mouth: 1,
+      legs: lg([8, GY - 12, 5, GY - 2], [20, GY - 6, 28, GY - 1.5], [10, GY - 12, 8, GY - 1.5], [18, GY - 6, 26, GY - 3]),
+      tail: [[3, GY - 15], [0.5, GY - 19], [2.5, GY - 23]],
+    },
+    hop: {
+      rear: [9, GY - 12], front: [20, GY - 13], head: [26, GY - 16], mouth: 1,
+      legs: lg([9, GY - 10, 5, GY - 6], [19, GY - 10, 24, GY - 6], [11, GY - 10, 8, GY - 5], [17, GY - 10, 22, GY - 5]),
+      tail: [[4, GY - 15], [1, GY - 18], [1.5, GY - 22]],
+    },
+  };
+  const ember = {};
+  for (const k in EP) ember[k] = paintEmber(EP[k]);
+  ember.walk = [ember.walk0, ember.walk1, ember.walk2, ember.walk3];
+
+  // ---- small props ----------------------------------------------------------
+  const heart = (() => {
+    const p = new Painter(9, 8);
+    const rows = ['.rr...rr.', 'rRRr.rRRr', 'rRRRrRRRr', 'rRRRRRRRr', '.rRRRRRr.', '..rRRRr..', '...rRr...', '....r....'];
+    const m = { r: '#c8284e', R: '#ff6a8c' };
+    rows.forEach((row, y) => [...row].forEach((ch, x) => m[ch] && p.px(x, y, m[ch])));
+    return p.outlined(OUTLINE).bake();
+  })();
+
+  const meat = (() => {
+    const p = new Painter(12, 8);
+    p.ell(5, 4, 4.5, 3, ramp('#c83c3c'));
+    p.px(3, 3, '#ffb0a0'); p.px(4, 3, '#ffb0a0');
+    p.cap(8, 4, 11, 4, 1, C.bone); p.px(11, 3, C.bone); p.px(11, 5, C.bone);
+    return p.outlined(OUTLINE).bake();
+  })();
+
+  G.spr = { oru, ember, heart, meat };
+  G.spr.cub = ember; // legacy alias
+
+  // draw(ctx, sprite, x, y, dir, scale): x = centre, y = ground contact.
   G.drawSpr = (ctx, s, x, y, dir = 1, sc = 1) => {
     const img = dir >= 0 ? s.r : s.l;
-    ctx.drawImage(img, Math.round(x - (s.w * sc) / 2), Math.round(y - s.h * sc), s.w * sc, s.h * sc);
+    ctx.drawImage(img, Math.round(x - (s.w * sc) / 2), Math.round(y - (s.h - s.foot) * sc), s.w * sc, s.h * sc);
   };
 })();

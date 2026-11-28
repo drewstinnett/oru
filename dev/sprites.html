@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sprite sheet</title>
+<style>body{background:#6b8a52;margin:8px}canvas{image-rendering:pixelated}</style>
+<canvas id="c" width="1280" height="1400"></canvas>
+<script src="../src/fx.js"></script>
+<script src="../src/art.js"></script>
+<script src="../src/sprites.js"></script>
+<script>
+  const ctx = document.getElementById('c').getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const S = +(new URLSearchParams(location.search).get("s") || 4);
+  let x = 4, y = 4;
+  const show = (spr, label) => {
+    if (x + spr.w * S > 1270) { x = 4; y += 36 * S + 28; }
+    ctx.drawImage(spr.r, x, y, spr.w * S, spr.h * S);
+    ctx.fillStyle = '#000'; ctx.font = '10px monospace'; ctx.fillText(label, x, y + spr.h * S + 10);
+    x += spr.w * S + 8;
+  };
+  for (const k in G.spr.oru) if (!Array.isArray(G.spr.oru[k])) show(G.spr.oru[k], k);
+  x = 4; y += 36 * S + 28;
+  for (const k in G.spr.ember) if (!Array.isArray(G.spr.ember[k])) show(G.spr.ember[k], k);
+  show(G.spr.heart, 'heart'); show(G.spr.meat, 'meat');
+</script>
