@@ -30,7 +30,7 @@
     const S = G.spr.ember;
     if (em.sprite) return S[em.sprite];
     if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? S.sleep2 : S.sleep;
-    if (em.carried) return S.sit;
+    if (em.carried) return S.drape;
     if (em.happy > 0) return S.happy;
     if (!em.onGround) return em.pounce ? S.pounce : S.hop;
     if (Math.abs(em.vx) > 8) return S.walk[Math.floor(em.anim) % 4];
@@ -279,8 +279,9 @@
         G.drawSpr(ctx, emberFrame(), em.x - cam, y, em.dir);
         if (em.state === 'sleep' && Math.floor(t * 1.5) % 2 === 0) G.fx.text(ctx, 'Z', em.x - cam + 6, em.y - 26, '#fff');
       }
+      // carried: she lies across the back of his shoulders, so she is drawn first and his head and arms stay in front
+      if (em.carried) G.drawSpr(ctx, emberFrame(), g.x - cam + g.dir, g.y - 9, g.dir);
       G.drawSpr(ctx, oruFrame(), g.x - cam, g.y + 1, g.dir);
-      if (em.carried) G.drawSpr(ctx, emberFrame(), em.x - cam + 3 * g.dir, em.y + 1, g.dir);
 
       // river water in front of wading legs
       ctx.save();

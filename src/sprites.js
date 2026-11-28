@@ -72,15 +72,15 @@
     });
     p.part((t) => t.ell(16.2, 10.8 + hy, 5.9, 6.1, C.skin));
     p.part((t) => t.ell(11.8, 11 + hy, 1.5, 1.9, C.skinFar));
-    p.part((t) => t.ell(14.8, 5 + hy, 6.7, 3.4, C.hair));
+    p.part((t) => t.ell(14.8, 3.9 + hy, 6.7, 2.7, C.hair)); // fringe stops above the brow so the eye reads clean
     p.part((t) => t.ell(17.6, 15.8 + hy, 4, 2.7, C.beard));
     p.part((t) => t.ell(22.4, 10.8 + hy, 1.7, 1.6, C.skin));
-    p.cap(18.4, 7.2 + hy, 23.4, 6.6 + hy, 1.15, C.hair.base);
-    p.rect(19, 8 + hy, 3, 3, '#ffffff');
-    p.rect(20, 9 + hy, 2, 2, OUTLINE);
-    p.px(20, 9 + hy, '#ffffff');
-    p.line(19.5, 12.6 + hy, 22, 12.6 + hy, P.mouth ? '#5a1010' : '#a04a3a');
-    p.px(19, 11.4 + hy, C.skin.sh);
+    p.cap(18.2, 7.6 + hy, 23.2, 7 + hy, 0.9, C.hair.base); // brow, set apart from the hair by a row of forehead
+    p.rect(19, 8.6 + hy, 3, 3, '#ffffff'); // eye: white, dark iris toward the front, one catchlight
+    p.rect(20, 8.6 + hy, 2, 3, OUTLINE);
+    p.px(20, 8.6 + hy, '#ffffff');
+    p.px(18, 12 + hy, '#e8806a'); // cheek
+    p.line(19.5, 13.2 + hy, 22, 13.2 + hy, P.mouth ? '#5a1010' : '#a04a3a');
 
     arm(16.5, P.arms[1], C.skin);
     return p.outlined(OUTLINE).bake();
@@ -243,6 +243,12 @@
       rear: [9, GY - 6], front: [16, GY - 11], head: [21, GY - 13.5], bodyR: 5, eyes: 'closed', ears: 1,
       legs: lg([10, GY - 5, 8, GY - 1.5], [16, GY - 9, 18, GY - 1.5], [12, GY - 5, 12, GY - 1.5], [15, GY - 9, 15, GY - 1.5]),
       tail: [[5, GY - 5], [2.5, GY - 3], [6, GY - 1.2]],
+    },
+    // lying across Oru's shoulders: body level, legs and tail hanging, head resting forward
+    drape: {
+      rear: [8, GY - 12], front: [20, GY - 12], head: [27, GY - 9], bodyR: 4.6, eyes: 'closed', ears: 1,
+      legs: lg([9, GY - 10, 8, GY - 4], [19, GY - 10, 21, GY - 4], [11, GY - 10, 11, GY - 3.5], [17, GY - 10, 18, GY - 3.5]),
+      tail: [[4, GY - 12], [1.5, GY - 8], [2.5, GY - 4]],
     },
     happy: { eyes: 'happy', mouth: 1, head: [26, GY - 13.5], tail: [[4, GY - 13], [1, GY - 18], [3, GY - 22]] },
     pounce: {
