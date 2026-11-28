@@ -113,7 +113,7 @@
       vy -= 700 * dt;
       oy += vy * dt;
       if (under && vy <= 0 && oy <= 0 && oy > -12) { oy = 0; vy = 0; onGround = true; }
-      if (oy < -170 && phase === 'run') {
+      if (oy < -170 && (phase === 'run' || k < 0.82)) {
         const prev = [...platforms].reverse().find((p) => p.x + p.w < gx);
         if (prev) gx = prev.x + prev.w - 30;
         oy = 24; vy = 0; flash = 0.35; shake = 0.4; sfx('hit');
