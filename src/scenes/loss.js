@@ -35,6 +35,22 @@
         if (flags.endT > 9 && !flags.out) { flags.out = true; G.go('travelers'); }
       }
     },
+    // Her tuft of fur, hand-pixelled so it reads as hair and not a block: ragged top, three oranges, a dark stripe,
+    // and the loose strands flutter in the wind. Only this is saturated against the grey world.
+    drawTuft(ctx, x, y) {
+      const rows = ['...o..o..', '.oOhoOo.o', 'oOOohOoOo', 'odOdsoOd.', '..dod.d..'];
+      const col = { o: '#ff9422', O: '#ffb85a', h: '#ffe48a', d: '#c8561a', s: '#3a0e04' };
+      const sway = Math.sin(t * 3.1) > 0.35 ? 1 : 0;
+      const px = [];
+      rows.forEach((row, ry) => [...row].forEach((ch, rx) => {
+        if (ch === '.') return;
+        px.push([x + rx + (ry === 0 ? sway : 0), y + ry, col[ch]]); // the stray hairs on top move; the clump stays put
+      }));
+      G.world.glow(ctx, x + 4, y + 2, 8, '#ff9422', 0.22);
+      ctx.fillStyle = '#1c0f1e';
+      px.forEach(([px_, py]) => { ctx.fillRect(px_ - 1, py, 3, 1); ctx.fillRect(px_, py - 1, 1, 3); });
+      px.forEach(([px_, py, c]) => { ctx.fillStyle = c; ctx.fillRect(px_, py, 1, 1); });
+    },
     draw(ctx) {
       const pal = G.world.storm;
       G.world.draw(ctx, cam, pal, GROUND, { sun: false, t, flowers: false });
@@ -61,14 +77,7 @@
       ctx.fillRect(0, 0, G.W, G.H);
 
       // her fur: drawn after the world loses its colour, so it is the only saturated thing left
-      {
-        const x = Math.round(424 - cam), y = GROUND - 15;
-        G.world.glow(ctx, x + 3, y + 1, 7, '#ff9422', 0.22);
-        ctx.fillStyle = '#1c0f1e'; ctx.fillRect(x - 1, y - 1, 8, 5);
-        ctx.fillStyle = '#ff9422'; ctx.fillRect(x, y, 6, 3);
-        ctx.fillStyle = '#ffe48a'; ctx.fillRect(x, y, 3, 1);
-        ctx.fillStyle = '#3a0e04'; ctx.fillRect(x + 4, y, 1, 3);
-      }
+      this.drawTuft(ctx, Math.round(424 - cam), GROUND - 17);
 
       // one faint star in the grey daylight: he looks up at the place the fire taught him to look
       if ((flags.endT || 0) > 1.5) {

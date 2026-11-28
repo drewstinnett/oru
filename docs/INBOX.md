@@ -6,8 +6,8 @@ in a shell. Nothing here is curated; fold the keepers into `STORY.md` or `NARRAT
 - 2026-11-28 17:01  let people name their own animal. Also let them upload a picture and pixilate it or match our art style
 - 2026-11-28 17:01  make art style customizable. Could be pixels, or maybe we want cell shaded, in fact, start with those 2
 - 2026-11-28 17:01  maybe even customizable meat
-- 2026-11-28 17:01  make the orange hair more textured when he sees in in the dimness
 - 2026-11-28 17:04  when he goes 3d, he should also be a bit more 3d
 - 2026-11-28 17:24  we need oru to have more of a connection to home to make the choice to persue the light more meaningful
 - 2026-11-28 17:24  ember should be isolated at the beginning, and harder to coax out
 - 2026-11-28 17:24  ember has had it hard
+- 2026-11-28 18:16  i don't like the "a story about light", leave that out
