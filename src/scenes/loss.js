@@ -1,4 +1,4 @@
-// Scene 2: the cold, grey morning after. Follow the cub's tracks until they stop.
+// Scene 2: the cold, grey morning after. Follow Ember's tracks until they stop.
 (function () {
   const G = (window.G = window.G || {});
   G.scenes = G.scenes || {};
@@ -31,7 +31,7 @@
       cam = clamp(g.x - 130, 0, WORLD - G.W);
 
       if (t > 4) say('hint', 'FOLLOW THE TRACKS.', 3);
-      if (g.x > 190) say('call', 'GRONK CALLS. ONLY THE WIND ANSWERS.', 3.5);
+      if (g.x > 190) say('call', 'ORU CALLS. ONLY THE WIND ANSWERS.', 3.5);
       if (frozen) {
         say('end', 'THE TRACKS END HERE. A TUFT OF ORANGE FUR.', 4);
         flags.endT = (flags.endT || 0) + dt;
@@ -56,7 +56,7 @@
       ctx.fillRect(425 - cam, GROUND - 14, 3, 2);
       ctx.fillRect(427 - cam, GROUND - 15, 2, 1);
 
-      const gf = Math.abs(g.vx) > 1 ? (Math.floor(g.anim) % 2 ? G.spr.gronk.walkA : G.spr.gronk.walkB) : G.spr.gronk.idle;
+      const gf = Math.abs(g.vx) > 1 ? (Math.floor(g.anim) % 2 ? G.spr.oru.walkA : G.spr.oru.walkB) : G.spr.oru.idle;
       G.drawSpr(ctx, gf, g.x - cam, g.y + (g.x >= END_X ? 1 : 0), g.dir);
 
       G.world.rain(ctx, t, 0.5);

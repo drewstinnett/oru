@@ -8,12 +8,12 @@
   const LINES = [
     ['', 'A NEW STAR FALLS INTO THE VALLEY AND DOES NOT GO OUT.'],
     ['TRAVELER', 'SMALL FIRE-MAKER. WE COME FROM VERY FAR. WE ARE NOT GODS.'],
-    ['TRAVELER', 'YOUR CUB IS GONE. BUT LIGHT REMEMBERS. THE LIGHT OF HER LAST MORNING IS STILL TRAVELLING OUTWARD.'],
+    ['TRAVELER', 'EMBER IS GONE. BUT LIGHT REMEMBERS. THE LIGHT OF HER LAST MORNING IS STILL TRAVELLING OUTWARD.'],
     ['TRAVELER', 'OUTRUN THAT LIGHT, TURN AROUND, AND YOU WILL SEE HER AGAIN. AS SHE WAS.'],
-    ['GRONK', '...CUB.'],
+    ['ORU', '...EMBER.'],
     ['TRAVELER', 'OUR CRAFT CAN DO IT. IT NEEDS A PILOT WHO WILL NOT TURN BACK. WE ARE TOO OLD TO WANT ANYTHING THAT MUCH.'],
     ['TRAVELER', 'THE COST: NEAR LIGHT SPEED YOUR TIME SLOWS. THE VALLEY\'S DOES NOT. EVERYONE YOU KNOW WILL BE DUST.'],
-    ['GRONK', 'GRONK WILL GO. CUB IS WORTH THE WORLD.'],
+    ['ORU', 'ORU WILL GO. EMBER IS WORTH THE WORLD.'],
     ['TRAVELER', 'THEN HOLD ON. THE WORLD WILL GO FLAT, AND THEN NOT FLAT. THE UNIVERSE HAS MORE SIDES THAN YOU WERE SHOWN.'],
   ];
 
@@ -78,14 +78,14 @@
       drawShip(ctx, bx, Math.round(shipY), t);
 
       if (t > 2.5) G.drawSpr(ctx, G.spr.traveler, bx - 6, GROUND, -1, 1);
-      G.drawSpr(ctx, state === 'board' ? G.spr.gronk.walkA : G.spr.gronk.idle, gx, GROUND, 1);
+      G.drawSpr(ctx, state === 'board' ? G.spr.oru.walkA : G.spr.oru.idle, gx, GROUND, 1);
 
       if (state === 'talk' && t > 2) {
         const [who, txt] = LINES[line];
         ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(8, 6, 304, 46);
-        ctx.strokeStyle = who === 'GRONK' ? '#e3a46f' : '#7ee8ff';
+        ctx.strokeStyle = who === 'ORU' ? '#e3a46f' : '#7ee8ff';
         ctx.strokeRect(8.5, 6.5, 303, 45);
-        if (who) G.fx.text(ctx, who, 14, 10, who === 'GRONK' ? '#e3a46f' : '#7ee8ff');
+        if (who) G.fx.text(ctx, who, 14, 10, who === 'ORU' ? '#e3a46f' : '#7ee8ff');
         const shown = txt.slice(0, Math.floor(chars));
         G.fx.wrap(shown, 72).forEach((l, i) => G.fx.text(ctx, l, 14, 19 + i * 8, '#fff6dc'));
         if (chars >= txt.length && Math.floor(t * 2) % 2) G.fx.text(ctx, '+', 300, 44, '#fff');

@@ -48,8 +48,8 @@
     walkB: ['....ss.ss...', '....ss.ss...', '...ss...ss..', '..bbb..bbb..'],
     jump: ['..ss....ss..', '.ss......ss.', '.ss......ss.', '.bb......bb.'],
   };
-  const gronk = {};
-  for (const k in legs) gronk[k] = bake(body.concat(legs[k]));
+  const oru = {};
+  for (const k in legs) oru[k] = bake(body.concat(legs[k]));
 
   const cubBody = [
     '..........o.o.',
@@ -73,7 +73,7 @@
 
   const heart = bake(['.r.r.', 'rrrrr', '.rrr.', '..r..']);
 
-  G.spr = { gronk, cub, traveler, heart, bake, PAL };
+  G.spr = { oru, cub, traveler, heart, bake, PAL };
 
   // draw(ctx, sprite, x, y, dir, scale): x = centre, y = feet.
   G.drawSpr = (ctx, s, x, y, dir = 1, sc = 1) => {

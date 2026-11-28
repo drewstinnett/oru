@@ -1,4 +1,4 @@
-// Scene 1: the peaceful valley. Gronk meets the cub; a storm rolls in and the cub runs off.
+// Scene 1: the peaceful valley. Oru meets the cub; a storm rolls in and the cub runs off.
 (function () {
   const G = (window.G = window.G || {});
   G.scenes = G.scenes || {};
@@ -71,14 +71,14 @@
         if (Math.abs(dx) < 36) {
           cub.state = 'follow';
           burstHearts(cub.x, cub.y - 12);
-          G.caption('THE CUB WAKES. IT SMELLS GRONK\'S MEAT.', 3.5);
+          G.caption('EMBER WAKES. IT SMELLS ORU\'S MEAT.', 3.5);
           flags.met = t;
         }
         return;
       }
       if (flags.met && !flags.friends && t - flags.met > 3.6) {
         flags.friends = true;
-        G.caption('GRONK AND THE CUB. FRIENDS.', 3);
+        G.caption('ORU AND EMBER. FRIENDS.', 3);
         burstHearts(cub.x, cub.y - 12);
       }
       if (cub.state === 'follow') {
@@ -95,7 +95,7 @@
           flags.run = true;
           cub.state = 'run';
           flash = 1;
-          G.caption('A STRANGE LIGHT ON THE RIDGE. THE CUB BOLTS.', 4);
+          G.caption('A STRANGE LIGHT ON THE RIDGE. EMBER BOLTS.', 4);
         }
       } else if (cub.state === 'play') {
         cub.pt += dt;
@@ -138,9 +138,9 @@
         if (cub.state === 'sleep' && Math.floor(t * 1.5) % 2 === 0) G.fx.text(ctx, 'Z', cub.x - cam + 4, cub.y - 18, '#fff');
       }
 
-      let gf = G.spr.gronk.idle;
-      if (!g.onGround) gf = G.spr.gronk.jump;
-      else if (Math.abs(g.vx) > 1) gf = Math.floor(g.anim) % 2 ? G.spr.gronk.walkA : G.spr.gronk.walkB;
+      let gf = G.spr.oru.idle;
+      if (!g.onGround) gf = G.spr.oru.jump;
+      else if (Math.abs(g.vx) > 1) gf = Math.floor(g.anim) % 2 ? G.spr.oru.walkA : G.spr.oru.walkB;
       G.drawSpr(ctx, gf, g.x - cam, g.y, g.dir);
 
       for (const h of hearts) {
@@ -161,9 +161,9 @@
       if (cub.state === 'gone' && leaving > 1.5) {
         ctx.save();
         ctx.globalAlpha = clamp((leaving - 1.5) / 2, 0, 1);
-        G.fx.textC(ctx, 'GRONK!', 70, '#fff', 3);
+        G.fx.textC(ctx, 'ORU!', 70, '#fff', 3);
         ctx.restore();
-        say('call', 'GRONK CALLS. THE CUB DOES NOT COME BACK.', 3.5);
+        say('call', 'ORU CALLS. EMBER DOES NOT COME BACK.', 3.5);
       }
     },
   };

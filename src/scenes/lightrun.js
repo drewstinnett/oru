@@ -1,4 +1,4 @@
-// Scene 4: the light run. 2D platform track -> the background dissolves -> Gronk is pulled into a 3D tunnel.
+// Scene 4: the light run. 2D platform track -> the background dissolves -> Oru is pulled into a 3D tunnel.
 (function () {
   const G = (window.G = window.G || {});
   G.scenes = G.scenes || {};
@@ -79,7 +79,7 @@
       }
       if (phase === 'rift') {
         const k = (t - T_RUN) / T_RIFT;
-        if (k > 0.45 && !shown.o) { shown.o = true; G.caption('GRONK DID NOT CHOOSE THIS.', 2.6); }
+        if (k > 0.45 && !shown.o) { shown.o = true; G.caption('ORU DID NOT CHOOSE THIS.', 2.6); }
         if (k >= 1) { phase = 'tunnel'; shake = 1; flash = 1; G.caption('A THIRD DIRECTION. STEER WITH < >.', 4); }
       }
     },
@@ -179,14 +179,14 @@
         ctx.fillRect(sx - 1, Math.round(p.y) - 1, 3, 3);
       }
 
-      // gronk, lifted into the screen during the rift
+      // oru, lifted into the screen during the rift
       const lift = clamp((k - 0.6) / 0.4, 0, 1);
       const sc = 1 + lift * 0.0;
       const x = GX + (W / 2 - GX) * lift;
       const yy = y + (120 - y) * lift;
-      let frame = G.spr.gronk.walkA;
-      if (!onGround || lift > 0) frame = G.spr.gronk.jump;
-      else frame = Math.floor(t * 9) % 2 ? G.spr.gronk.walkA : G.spr.gronk.walkB;
+      let frame = G.spr.oru.walkA;
+      if (!onGround || lift > 0) frame = G.spr.oru.jump;
+      else frame = Math.floor(t * 9) % 2 ? G.spr.oru.walkA : G.spr.oru.walkB;
       if (lift > 0) {
         ctx.save();
         ctx.translate(x, yy - 8);
@@ -223,7 +223,7 @@
       for (let n = Math.ceil(camZ / sp); n * sp - camZ + 1 < 14; n++) items.push({ d: n * sp - camZ + 1, ring: n });
       obstacles.forEach((o) => items.push({ d: o.z - camZ + 1, o, kind: 'obs' }));
       orbs.forEach((o) => items.push({ d: o.z - camZ + 1, o, kind: 'orb' }));
-      items.push({ d: 1.2 + 1, gronk: true });
+      items.push({ d: 1.2 + 1, oru: true });
       items.sort((a, b) => b.d - a.d);
       for (const it of items) {
         const d = it.d;
@@ -243,14 +243,14 @@
           const r = Math.max(1, Math.round(5 / d));
           ctx.fillStyle = '#7ee8ff'; ctx.fillRect(c[0] - r, c[1] - r, r * 2, r * 2);
           ctx.fillStyle = '#fff'; ctx.fillRect(c[0] - (r >> 1), c[1] - (r >> 1), Math.max(1, r), Math.max(1, r));
-        } else if (it.gronk) {
+        } else if (it.oru) {
           const gxs = Math.round(cx + (0 * K) / 1.0);
           const lean = clamp(((G.input.right ? 1 : 0) - (G.input.left ? 1 : 0)), -1, 1);
-          const f = Math.floor(t * 10) % 2 ? G.spr.gronk.walkA : G.spr.gronk.walkB;
+          const f = Math.floor(t * 10) % 2 ? G.spr.oru.walkA : G.spr.oru.walkB;
           G.drawSpr(ctx, f, cx + lean * 3, HY + K / 1.2 + 6, 1, 2);
         }
       }
-      // sides: Gronk stays centred, the world slides with px; show lateral marker
+      // sides: Oru stays centred, the world slides with px; show lateral marker
       ctx.fillStyle = 'rgba(126,232,255,0.5)';
       ctx.fillRect(Math.round(cx + px * 12) - 1, 168, 3, 2);
       void tt;
