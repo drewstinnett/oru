@@ -24,6 +24,7 @@
     const dy = P.dy || 0, hd = P.hd || 0, cr = P.crouch || 0;
     const hipY = 26 + cr, footY = 34;
     const hy = dy + hd;
+    const bd = 1.5; // the shoulder line sits this far below the chin, so he has a neck and the shoulders stay off his face
 
     // club slung on the back
     p.part((t) => { t.cap(6, 27 + dy, 9.5, 12 + dy, 1.7, C.club); t.ell(9.5, 10.5 + dy, 2.8, 3.1, C.club); });
@@ -41,9 +42,9 @@
       p.part((t) => t.ell(fx + 1.6, fy - 0.2, 3.4, 1.7, C.boot));
     };
     const arm = (sx, A, rp) => {
-      const hx = sx + A.x, hyy = 18 + dy + A.y;
-      const ex = sx + A.x * 0.45, ey = 18 + dy + A.y * 0.5 + 1.5;
-      p.part((t) => { t.cap(sx, 18 + dy, ex, ey, 2.3, rp); t.cap(ex, ey, hx, hyy, 2, rp); });
+      const hx = sx + A.x, hyy = 18 + bd + dy + A.y;
+      const ex = sx + A.x * 0.45, ey = 18 + bd + dy + A.y * 0.5 + 1.5;
+      p.part((t) => { t.cap(sx, 18 + bd + dy, ex, ey, 2.3, rp); t.cap(ex, ey, hx, hyy, 2, rp); });
       p.part((t) => t.cap(hx - 0.3, hyy - 1.2, hx, hyy - 0.6, 2.3, C.pale));
       p.part((t) => t.ell(hx + 0.4, hyy + 0.8, 2.1, 2, rp));
     };
@@ -54,15 +55,15 @@
 
     // tunic: spotted fur, cream hem and collar, dark belt with a bone buckle
     const tb = 25 + dy + cr * 0.6;
-    p.part((t) => t.cap(14, 18.5 + dy, 14, tb, 5.7, C.fur));
+    p.part((t) => t.cap(14, 18.5 + bd + dy, 14, tb, 5.7, C.fur));
     [[11, 21], [16, 20], [13, 24], [17, 24], [10, 25]].forEach(([x, y]) => {
       p.over(x, y + dy, C.spot); p.over(x + 1, y + dy, C.spot); p.over(x, y + dy + 1, C.spot);
     });
     p.part((t) => { t.cap(9.2, tb + 1, 19, tb + 1, 1.2, C.pale); for (let x = 8; x <= 20; x += 2) t.px(x, tb + 3, C.pale.sh); });
     p.part((t) => t.cap(8.8, 23 + dy + cr * 0.3, 19.2, 23 + dy + cr * 0.3, 1, C.rope), C.rope);
     p.rect(13, 22 + dy + Math.floor(cr * 0.3), 3, 2, C.bone);
-    p.part((t) => t.ell(14, 16.6 + dy, 6.6, 1.8, C.pale));
-    [[11, 19.2], [12.4, 20.2], [14, 20.6], [15.6, 20.2], [17, 19.2]].forEach(([x, y]) => { p.px(x, y + dy, C.bone); });
+    p.part((t) => t.ell(14, 16.6 + bd + dy, 6.6, 1.8, C.pale));
+    [[11, 19.2], [12.4, 20.2], [14, 20.6], [15.6, 20.2], [17, 19.2]].forEach(([x, y]) => { p.px(x, y + bd + dy, C.bone); });
 
     // head: near-black hair, bright face, ginger beard, big readable eye
     p.part((t) => {
@@ -73,7 +74,7 @@
     p.part((t) => t.ell(16.2, 10.8 + hy, 5.9, 6.1, C.skin));
     p.part((t) => t.ell(11.8, 11 + hy, 1.5, 1.9, C.skinFar));
     p.part((t) => t.ell(14.8, 3.9 + hy, 6.7, 2.7, C.hair)); // fringe stops above the brow so the eye reads clean
-    p.part((t) => t.ell(17.6, 15.8 + hy, 4, 2.7, C.beard));
+    p.part((t) => t.ell(17.6, 15.4 + hy, 3.9, 2.4, C.beard));
     p.part((t) => t.ell(22.4, 10.8 + hy, 1.7, 1.6, C.skin));
     p.cap(18.2, 7.6 + hy, 23.2, 7 + hy, 0.9, C.hair.base); // brow, set apart from the hair by a row of forehead
     p.rect(19, 8.6 + hy, 3, 3, '#ffffff'); // eye: white, dark iris toward the front, one catchlight
@@ -95,7 +96,7 @@
     walk2: { legs: [W1, W0], arms: [{ x: -3, y: 7 }, { x: 3, y: 7 }] },
     walk3: { dy: -1, legs: [{ dx: 1, lift: 4, kf: 3 }, { dx: 0, lift: 0 }], arms: [{ x: 0, y: 8 }, { x: 0, y: 8 }] },
     jump: { dy: -1, mouth: 1, legs: [{ dx: -2, lift: 3, kf: 3 }, { dx: 3, lift: 5, kf: 3 }], arms: [{ x: -5, y: 1 }, { x: 5, y: -1 }] },
-    crouch: { dy: 7, hd: 1, crouch: 7, legs: [{ dx: -2, lift: 0, kf: 5 }, { dx: 3, lift: 0, kf: 5 }], arms: [{ x: 5, y: 7 }, { x: 8, y: 6 }] },
+    crouch: { dy: 6, hd: -1, crouch: 6, legs: [{ dx: -3, lift: 0, kf: 6 }, { dx: 4, lift: 0, kf: 6 }], arms: [{ x: 3, y: 5 }, { x: 8, y: 6 }] },
     sit: { dy: 5, crouch: 4, sit: true, legs: [{}, {}], arms: [{ x: 4, y: 6 }, { x: 6, y: 6 }] },
     slump: { dy: 2, hd: 3, legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 9 }, { x: 0, y: 9 }] },
     carry: { legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: 3, y: -5 }, { x: 5, y: -5 }] },
