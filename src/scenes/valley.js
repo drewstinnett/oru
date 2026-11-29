@@ -34,6 +34,8 @@
     if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? S.sleep2 : S.sleep;
     if (em.state === 'startle') return em.st < 0.5 ? S.flinch : S.wary;
     if (em.swipe > 0) return S.swipe;
+    if (em.joy > 0) return em.onGround ? S.happy : S.hop;
+    if (em.backoff > 0) return S.wary;
     if (em.state === 'creep') return Math.abs(em.vx) > 8 ? S.walk[Math.floor(em.anim) % 4] : em.x > FIRE_X - 60 ? S.sit : S.wary;
     if (em.state === 'wary') return em.flinch > 0 ? S.flinch : em.trust > 0.45 ? S.sit : S.wary;
     if (em.carried) return S.drape;
@@ -135,6 +137,7 @@
       if (erupt > 0) erupt = Math.min(1, erupt + dt * 0.55); // once it starts, the mountain keeps getting worse
       em.happy = Math.max(0, em.happy - dt);
       em.swipe = Math.max(0, (em.swipe || 0) - dt); em.swipeCd = Math.max(0, (em.swipeCd || 0) - dt);
+      em.backoff = Math.max(0, (em.backoff || 0) - dt); em.joy = Math.max(0, (em.joy || 0) - dt); em.lookCd = Math.max(0, (em.lookCd || 0) - dt);
       homeFlare = Math.max(0, homeFlare - dt / 1.4);
       // tending his own fire: a press near it feeds it for a moment. No prompt; it is just there to be done.
       if (I.actPressed && !cs && !em.carried && g.onGround && Math.abs(g.x - HOME_X) < 40) { homeFlare = 1; sfx('blip'); }
@@ -260,6 +263,14 @@
       }
 
       if (em.state === 'follow') {
+        // Being looked at. When Oru stops and looks straight at them, they are shy and usually back off a step or two; now and
+        // then it is too much happiness at once and they explode out with joy: hopping circles round him, hearts, a purr.
+        const looking = bond >= 1 && !cs && g.onGround && Math.abs(g.vx) < 1 && Math.abs(dx) < 46 && dx * g.dir < 0;
+        em.lookT = looking ? (em.lookT || 0) + dt : 0;
+        if (em.lookT > 1.1 && em.lookCd <= 0) {
+          em.lookCd = 5; em.lookT = 0;
+          if (Math.random() < 0.28) { em.joy = 1.8; em.joyHop = 0; heartsAt(em.x, em.y - 22, 4); sfx('purr'); } else em.backoff = 0.7;
+        }
         // Once they are his friend, if he just stands there they bat at his boot with their claws out, then purr. Spicy, and loved.
         if (bond >= 2 && Math.abs(g.vx) < 1 && g.onGround && Math.abs(dx) < 60 && !cs) {
           em.idle = (em.idle || 0) + dt;
@@ -268,10 +279,18 @@
         if (em.batLove > 0) { em.batLove -= dt; if (em.batLove <= 0) { heartsAt(em.x, em.y - 22, 3); sfx('purr'); } }
         let tx = g.x - g.dir * leash();
         if (bond < 3 && dx * g.dir < 0) tx = em.x; // ahead of him: they hold their ground and let him pass
+        if (Math.abs(g.vx) < 1 && Math.abs(dx) < 60 && Math.abs(dx) > 14) tx = em.x; // he has stopped: they stay where they are, not shuffle round to his back
         if (!flags.crossed && tx > RX0 - 14) tx = RX0 - 14;
         // they run to catch up, faster the further behind they are; they never snap to him (only if long offscreen)
         const cap = 110 + clamp(Math.abs(dx) - 60, 0, 220) * 1.1;
         em.vx = clamp((tx - em.x) * 3, -cap, cap);
+        if (em.backoff > 0) em.vx = (dx < 0 ? 1 : -1) * 48; // shy: a few steps away from him
+        if (em.joy > 0) { // joy: hop in circles round him
+          em.joyHop -= dt;
+          if (em.joyHop <= 0 && em.onGround) { em.vy = -175; em.joyHop = 0.36; }
+          em.vx = clamp((g.x + Math.sin(em.joy * 6) * 46 - em.x) * 4, -130, 130);
+          if (em.joy < 0.9 && em.joy + dt >= 0.9) heartsAt(em.x, em.y - 22, 3);
+        }
         if (Math.abs(dx) > 700 && (flags.crossed || g.x < RX0)) { em.x = g.x - g.dir * 40; }
         if (g.x > 520 && !flags.fly) {
           flags.fly = true;

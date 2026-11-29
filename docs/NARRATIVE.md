@@ -45,6 +45,9 @@ turned, and trail far behind until bond grows.
 Ember is spicy and still loved. Crowd them early and they hiss and swipe with the claws out; once they are his
 friend, if he just stands there they bat at his boot, claws out, and then purr.
 
+Being looked at: once they are his friend, if Oru stops and faces them they are shy and usually back off a step or two; about
+one time in four it is too much happiness at once and they explode out with joy, hopping in circles round him, hearts and a purr.
+
 At the campfire they still will not rush: they creep in from the dark in stops and starts (longer if they trust him
 less), sit close, and only then curl against him. The camera then rises to look straight down on the two of them
 at the fire, which is where the second line of the scene lands.
