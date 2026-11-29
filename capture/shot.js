@@ -1,4 +1,4 @@
-// Usage: node shot.js <page relative to repo root, may include ?query> <out.png> [waitMs] [width] [height] [keys]
+// Usage: node shot.js <page relative to repo root (e.g. play.html?scene=valley), may include ?query> <out.png> [waitMs] [width] [height] [keys]
 // keys: optional "right:3000" style holds, comma separated (e.g. "ArrowRight:3000,Space:100").
 const { chromium } = require('playwright');
 const path = require('path');

@@ -46,7 +46,7 @@
     return p;
   }
   function urlFor(extra) {
-    const u = new URL('index.html', location.href);
+    const u = new URL('play.html', location.href);
     const p = params();
     if (extra) for (const k in extra) p.set(k, extra[k]);
     u.search = p.toString();

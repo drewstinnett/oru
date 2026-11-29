@@ -24,7 +24,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const tVideo0 = Date.now();
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.error('pageerror:', e.message));
-  await page.goto('file://' + root + '/index.html');
+  await page.goto('file://' + root + '/play.html');
 
   // Audio: start the context, then record the master bus from the page.
   await page.keyboard.press('Shift'); // any key gestures the AudioContext awake

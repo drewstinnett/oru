@@ -15,7 +15,7 @@ fs.mkdirSync(out, { recursive: true });
   page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
 
   for (const scene of ['title', 'valley', 'loss', 'travelers', 'lightrun']) {
-    await page.goto('file://' + root + '/index.html?scene=' + scene);
+    await page.goto('file://' + root + '/play.html?scene=' + scene);
     await page.waitForTimeout(scene === 'travelers' ? 3500 : 1500);
     if (scene === 'valley') {
       await page.keyboard.down('ArrowRight');
@@ -25,7 +25,7 @@ fs.mkdirSync(out, { recursive: true });
     await page.screenshot({ path: path.join(out, scene + '.png') });
   }
   // lightrun phases by fast-forwarding the scene clock is not exposed; wait through run phase
-  await page.goto('file://' + root + '/index.html?scene=lightrun');
+  await page.goto('file://' + root + '/play.html?scene=lightrun');
   await page.waitForTimeout(16500);
   await page.screenshot({ path: path.join(out, 'lightrun-rift.png') });
   await page.waitForTimeout(6000);
@@ -35,4 +35,5 @@ fs.mkdirSync(out, { recursive: true });
 
   console.log(errors.length ? errors.join('\n') : 'no errors');
   await browser.close();
+  process.exitCode = errors.length ? 1 : 0; // a failing smoke run must fail CI
 })();

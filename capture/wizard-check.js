@@ -27,7 +27,7 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
 
   await page.goto('file://' + root + '/setup.html');
   check(await page.locator('#styles input').count() === 2 && await page.locator('#foods input').count() === 4, 'wizard offers 2 styles and 4 foods from the game spec');
-  check((await page.inputValue('#link')).endsWith('index.html'), 'untouched wizard links to the plain default game');
+  check((await page.inputValue('#link')).endsWith('play.html'), 'untouched wizard links to the plain default game');
 
   await page.fill('#name', 'biscuit the brave!!<>');
   check((await page.textContent('#name-echo')).includes('BISCUIT TH'), 'name is cleaned and capped (BISCUIT TH)');
@@ -68,13 +68,13 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   game.on('pageerror', (e) => errors.push('game pageerror: ' + e.message));
   await game.goto(url); await game.waitForTimeout(1200);
   const def = await browser.newPage();
-  await def.goto('file://' + root + '/index.html'); await def.waitForTimeout(600);
+  await def.goto('file://' + root + '/play.html'); await def.waitForTimeout(600);
   const [a, b] = [await game.evaluate(() => G.spr.ember.idle.r.toDataURL()), await def.evaluate(() => G.spr.ember.idle.r.toDataURL())];
   check(a !== b, 'launch link plays the game with the custom Ember');
   check(await game.evaluate(() => G.opts.style === 'cel' && G.opts.name === 'BISCUIT TH' && G.opts.meat === 'fish'), 'game reads the same options back');
 
   await page.click('#reset');
-  check((await page.inputValue('#link')).endsWith('index.html'), 'Start over returns to the default link');
+  check((await page.inputValue('#link')).endsWith('play.html'), 'Start over returns to the default link');
 
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();

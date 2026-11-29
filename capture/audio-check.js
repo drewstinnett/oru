@@ -38,7 +38,7 @@ const statsOf = (file) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
-  await page.goto('file://' + root + '/index.html');
+  await page.goto('file://' + root + '/play.html');
   await page.keyboard.press(' ');
   await page.waitForFunction(() => G.audio && G.audio.ready);
 

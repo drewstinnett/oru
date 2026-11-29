@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('file://' + root + '/index.html?scene=valley');
+  await page.goto('file://' + root + '/play.html?scene=valley');
   const rows = await page.evaluate(() => [0, 0.1, 0.25, 0.4, 0.6, 0.75, 0.85, 0.9, 0.95, 1].map((f) => ({ f, ...G.reveal.lit(f) })));
   await browser.close();
   const fails = [];
