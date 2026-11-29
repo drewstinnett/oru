@@ -82,6 +82,15 @@
     }
     return c;
   }
+  // The image of Ember that a photon carries: their real sprite (so it is the cat that was picked) with a gold glow around it, so it
+  // still reads as light, and a black cat stays visible on a black sky.
+  function glowSprite(ctx, spr, x, y, w, h, a) {
+    const gold = tintOf(spr, 'rgba(255,214,120,0.95)');
+    ctx.globalAlpha = a * 0.6;
+    [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1]].forEach(([dx, dy]) => ctx.drawImage(gold, x + dx, y + dy, w, h));
+    ctx.globalAlpha = a;
+    ctx.drawImage(spr.r, x, y, w, h);
+  }
   const darkOf = (spr) => tintOf(spr, 'rgba(120,80,255,0.6)');
   function quad(ctx, pts, fill, stroke) {
     ctx.beginPath();
@@ -376,8 +385,8 @@
       for (const r of arrivals) {
         const u = clamp((t - r.at) / (r.first ? 2 : 1), 0, 1), g = AGES[r.age], k = g.k * (r.first ? 1.7 : 1);
         const w = R(g.spr.w * k), h = R(g.spr.h * k);
-        ctx.globalAlpha = Math.sin(Math.min(1, u * 1.4) * Math.PI) * 0.8 * (u > 0.7 ? (1 - u) / 0.3 : 1);
-        ctx.drawImage(tintOf(g.spr, 'rgba(255,200,110,0.85)'), R(sx + 24 - w / 2 + u * 10), R(sy - 40 - h - u * 22), w, h);
+        const a = Math.sin(Math.min(1, u * 1.4) * Math.PI) * 0.9 * (u > 0.7 ? (1 - u) / 0.3 : 1);
+        glowSprite(ctx, g.spr, R(sx + 24 - w / 2 + u * 10), R(sy - 40 - h - u * 22), w, h, a);
       }
       ctx.globalAlpha = 1;
     },
@@ -502,8 +511,7 @@
       for (const r of arrivals) {
         const u = clamp((t - r.at) / 1, 0, 1), g = AGES[r.age];
         const x = lerp(V.cx, V.cx - 40, u * u) - (g.spr.w * g.k) / 2, y = lerp(V.HY + 6, 96, u * u) - g.spr.h * g.k;
-        ctx.globalAlpha = Math.sin(u * Math.PI) * 0.7;
-        ctx.drawImage(tintOf(g.spr, 'rgba(255,200,110,0.85)'), R(x), R(y), R(g.spr.w * g.k * (0.25 + 0.75 * u)), R(g.spr.h * g.k * (0.25 + 0.75 * u)));
+        glowSprite(ctx, g.spr, R(x), R(y), R(g.spr.w * g.k * (0.25 + 0.75 * u)), R(g.spr.h * g.k * (0.25 + 0.75 * u)), Math.sin(u * Math.PI) * 0.85);
       }
       ctx.globalAlpha = 1;
     },
