@@ -15,7 +15,7 @@
     ['ORU', '...STARS.'],
     ['TRAVELERS', 'WE CAN TAKE YOU TO IT.'],
     ['TRAVELERS', 'THE VALLEY WILL NOT WAIT FOR YOU.'],
-  ];
+  ].map(([who, text]) => [who, G.pn(text)]); // THEIR becomes HER / HIS if the player chose other pronouns for Ember
   const BEAM_X = 232;
   const ALIENS = [{ kind: 0, dx: -24, seed: 0.1, at: 2.6 }, { kind: 1, dx: 0, seed: 0.45, at: 3.4 }, { kind: 2, dx: 24, seed: 0.8, at: 4.2 }];
 

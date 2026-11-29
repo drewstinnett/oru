@@ -7,11 +7,12 @@
   const $ = (id) => document.getElementById(id);
   const PET_MAX = 96;          // longest side of the picture we hand to the game
   const URL_WARN = 100000;     // characters; browsers cope with far more, but links this long are awkward to share
-  const LABEL = { ember: ['Ember', ''], tabby: ['Tabby', ''], black: ['Black', ''], white: ['White', ''], grey: ['Grey', ''], calico: ['Calico', ''], siamese: ['Siamese', ''],
+  const SUBJ = { they: 'They', she: 'She', he: 'He' };
+  const LABEL = { they: ['They / them', ''], she: ['She / her', ''], he: ['He / him', ''], ember: ['Ember', ''], tabby: ['Tabby', ''], black: ['Black', ''], white: ['White', ''], grey: ['Grey', ''], calico: ['Calico', ''], siamese: ['Siamese', ''],
     cel: ['Cel', 'Flat two-tone with inky lines. The default.'], pixel: ['Pixel', 'The shaded, dithered original look.'],
     meat: ['Meat', ''], fish: ['Fish', ''], berries: ['Berries', ''], egg: ['Egg', ''] };
 
-  const fresh = () => ({ name: '', style: SPEC.styleDefault, look: 'ember', meat: 'meat', img: null, crop: null, bg: 'auto', pick: null, tol: 60, flip: false, pet: '', scene: 'title' });
+  const fresh = () => ({ name: '', pronouns: SPEC.pronounDefault, style: SPEC.styleDefault, look: 'ember', meat: 'meat', img: null, crop: null, bg: 'auto', pick: null, tol: 60, flip: false, pet: '', scene: 'title' });
   let st = fresh();
 
   // ---- radio groups ---------------------------------------------------------
@@ -34,6 +35,7 @@
     });
   }
   const checkRadio = (group, v) => { const el = document.querySelector(`input[name=${group}][value=${v}]`); if (el) el.checked = true; };
+  choices($('pronouns'), 'pronouns', SPEC.pronouns, null);
   // each style card shows a real still of the valley in that style (assets/style-*.png, from capture/style-stills.js)
   choices($('styles'), 'style', SPEC.styles, (k) => {
     const im = document.createElement('img'); im.src = 'assets/style-' + k + '.png'; im.alt = ''; im.className = 'still'; im.loading = 'lazy';
@@ -56,6 +58,7 @@
     const p = new URLSearchParams();
     const name = G.optsCleanName(st.name);
     if (name && name !== SPEC.nameDefault) p.set('name', name);
+    if (st.pronouns !== SPEC.pronounDefault) p.set('pronouns', st.pronouns);
     if (st.style !== SPEC.styleDefault) p.set('style', st.style);
     if (st.look !== 'ember' && !st.pet) p.set('look', st.look);
     if (st.meat !== 'meat') p.set('meat', st.meat);
@@ -196,7 +199,7 @@
     }
     $('looks').classList.toggle('dim', !!st.pet); // a picture overrides the coat (st.pet is current by now)
     const cleaned = G.optsCleanName(st.name);
-    $('name-echo').innerHTML = cleaned ? `They will be called <b></b>.` : 'They will be called EMBER, as in the original.';
+    $('name-echo').innerHTML = cleaned ? `${SUBJ[st.pronouns]} will be called <b></b>.` : `${SUBJ[st.pronouns]} will be called EMBER, as in the original.`;
     if (cleaned) $('name-echo').querySelector('b').textContent = cleaned;
     const url = urlFor();
     $('link').value = url; $('play').href = url;
@@ -222,11 +225,11 @@
   $('reset').addEventListener('click', () => {
     st = fresh();
     $('name').value = ''; $('file').value = ''; $('editor').hidden = true; $('bg').value = 'auto'; $('tol').value = 60; $('tol-v').textContent = '60'; $('flip').checked = false;
-    checkRadio('style', SPEC.styleDefault); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
+    checkRadio('pronouns', SPEC.pronounDefault); checkRadio('style', SPEC.styleDefault); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
     ['title', 'valley'].forEach((o) => $('tab-' + o).setAttribute('aria-pressed', String(o === 'title')));
     refresh();
   });
 
-  checkRadio('style', SPEC.styleDefault); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
+  checkRadio('pronouns', SPEC.pronounDefault); checkRadio('style', SPEC.styleDefault); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
   refresh();
 })();

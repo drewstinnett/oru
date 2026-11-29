@@ -34,6 +34,8 @@
   .looks .choice canvas { height: 52px; }
   .looks.dim { opacity: 0.45; }
   .choice .still { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; image-rendering: pixelated; border: 1px solid var(--line); }
+  h3.sub { margin: 16px 0 2px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  .choices.pronouns .choice { flex: 1 1 90px; padding: 8px; }
   .echo { margin: 8px 0 0; font-size: 13px; color: var(--dim); }
   .echo b { color: var(--ink); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
@@ -75,6 +77,9 @@
       <p class="hint">What Oru calls them. Letters, numbers and a little punctuation, up to 10.</p>
       <input type="text" id="name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="EMBER" aria-describedby="name-echo">
       <p class="echo" id="name-echo" aria-live="polite"></p>
+      <h3 id="h-pn" class="sub">Pronouns</h3>
+      <p class="hint">Ember is non-gendered unless you say otherwise. This changes the one line in the game that refers to them.</p>
+      <div class="choices pronouns" id="pronouns" role="radiogroup" aria-labelledby="h-pn"></div>
     </section>
 
     <section aria-labelledby="h-style">

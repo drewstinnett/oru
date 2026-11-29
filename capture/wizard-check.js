@@ -36,6 +36,10 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   check(await page.evaluate(() => [...document.querySelectorAll('#styles img.still')].length === 2 && [...document.querySelectorAll('#styles img.still')].every((i) => i.complete && i.naturalWidth > 0)),
     'each style card shows a real still of that style');
   await page.locator('#foods label', { hasText: 'Fish' }).click();
+  check((await page.textContent('#name-echo')).startsWith('They will'), 'pronouns default to they/them');
+  await page.locator('#pronouns label', { hasText: 'She / her' }).click();
+  check((await page.textContent('#name-echo')).startsWith('She will'), 'choosing pronouns changes the wizard\'s own wording');
+  check((await page.inputValue('#link')).includes('pronouns=she'), 'chosen pronouns go in the link');
   await page.locator('#looks label', { hasText: 'Siamese' }).click();
   check((await page.inputValue('#link')).includes('look=siamese'), 'choosing a coat puts it in the link');
   await page.setInputFiles('#file', { name: 'pet.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
@@ -78,6 +82,7 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   await def.goto('file://' + root + '/play.html'); await def.waitForTimeout(600);
   const [a, b] = [await game.evaluate(() => G.spr.ember.idle.r.toDataURL()), await def.evaluate(() => G.spr.ember.idle.r.toDataURL())];
   check(a !== b, 'launch link plays the game with the custom Ember');
+  check(await game.evaluate(() => G.opts.pronouns === 'she' && G.pn('THEIR LIGHT') === 'HER LIGHT'), 'game uses the chosen pronouns for its in-game text');
   check(await game.evaluate(() => G.opts.style === 'pixel' && G.opts.name === 'BISCUIT TH' && G.opts.meat === 'fish'), 'game reads the same options back');
 
   // a coat on its own: the link plays the game with that coat
