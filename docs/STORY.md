@@ -14,6 +14,15 @@ they blink and purr). Above about 90% a faint hint of depth appears. That is the
 - **Hard-sci-fi footing.** Light cones (you can only receive light from their past), block-universe spacetime,
   and time dilation as the price: the valley ages while Oru does not.
 
+## Where the chase leads
+The chase is not a rescue that fails: it is the cause of everything. Going after Ember's light, back along the light cone and
+then through the third and fourth dimension, Oru is carried toward the earliest light there is, and the earliest light is the
+beginning. The pursuit and the creation are the same event. "Every star is a little old" is the plant; the oldest light is where
+it ends. Never stated; the player is left to put it together.
+- Seed already in the demo: the ending leaves one warm gold star among the cold ones, and the photons are moments of Ember.
+- Open: is Ember the first light, or only what the first light left behind? Does Oru's arrival cause it (a loop), or witness it?
+- Where to land it in the full game: the fourth-dimension levels walk Ember's life backward, and the last of them has no ground.
+
 ## Science anchors (researched 2026-11-28)
 Real physics the story can lean on. Nothing here is explained on screen (see NARRATIVE.md); it decides what the
 fall and the ending *look* like so that it is true, not just neon.
@@ -37,5 +46,5 @@ fall and the ending *look* like so that it is true, not just neon.
 
 ## Open questions
 - Does Oru ever choose to stay in the fourth dimension?
-- What is on the other side of the vehicle the travelers could not drive themselves ("too old to want
+- What is on the other side of the vehicle the travelers could not drive themselves (see "Where the chase leads") ("too old to want
   anything that much")?

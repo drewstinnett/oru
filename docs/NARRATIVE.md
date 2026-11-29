@@ -27,6 +27,8 @@ This game aims for **medium-to-high subtext compared to most games**. Everything
   reconstruction does.
 - *Inversion* (ending): at the fire he understood nothing and remembered everything; at the end he
   understands everything and has only what the light kept.
+- *Seed* (ending, for the full game): the one warm gold star is the first of the oldest light. The chase for Ember leads to the beginning of
+  everything (STORY.md, "Where the chase leads"); the demo only plants it and never says so.
 - *Close* (ending): the picture is held, then comes apart the way it was built (eyes first). What the light kept is one warm
   gold star among the cold ones, then the dark, and the title returns on its own. No prompt, no caption.
 
