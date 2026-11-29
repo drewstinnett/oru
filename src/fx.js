@@ -69,26 +69,36 @@
   fx.textWidth = (s, sc = 1) => String(s).length * 6 * sc - sc;
 
   // Glyphs get a 1px dark outline (sc px when scaled) so text stays legible over any background.
-  fx.text = (ctx, str, x, y, col = '#fff', sc = 1, outline = '#0e0818') => {
-    const draw = (ox, oy, c) => {
-      ctx.fillStyle = c;
-      let cx = Math.round(x) + ox;
-      for (const ch of String(str).toUpperCase()) {
-        const g = FONT[ch];
-        if (g) {
-          for (let r = 0; r < 7; r++) {
-            for (let c2 = 0; c2 < 5; c2++) {
-              if ((g[r] >> (4 - c2)) & 1) ctx.fillRect(cx + c2 * sc, Math.round(y) + oy + r * sc, sc, sc);
-            }
-          }
-        }
-        cx += 6 * sc;
-      }
+  // Each glyph, with its outline, is painted once per colour and scale into its own tiny canvas and then blitted. Painting
+  // text pixel by pixel, nine passes a frame, was the single biggest cost of the title scene.
+  const glyphCache = new Map();
+  const glyphFor = (ch, col, sc, outline) => {
+    const key = ch + col + sc + outline;
+    let cv = glyphCache.get(key);
+    if (cv !== undefined) return cv;
+    if (glyphCache.size > 700) glyphCache.clear(); // text whose colour changes constantly must not grow this without bound
+    const g = FONT[ch];
+    if (!g) { glyphCache.set(key, null); return null; }
+    const pad = outline ? sc : 0;
+    cv = document.createElement('canvas'); cv.width = 5 * sc + 2 * pad; cv.height = 7 * sc + 2 * pad;
+    const c = cv.getContext('2d');
+    const paint = (ox, oy, color) => {
+      c.fillStyle = color;
+      for (let r = 0; r < 7; r++) for (let c2 = 0; c2 < 5; c2++) if ((g[r] >> (4 - c2)) & 1) c.fillRect(pad + ox + c2 * sc, pad + oy + r * sc, sc, sc);
     };
-    if (outline) {
-      for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) draw(ox * sc, oy * sc, outline);
+    if (outline) for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) paint(ox * sc, oy * sc, outline);
+    paint(0, 0, col);
+    glyphCache.set(key, cv);
+    return cv;
+  };
+  fx.text = (ctx, str, x, y, col = '#fff', sc = 1, outline = '#0e0818') => {
+    const pad = outline ? sc : 0, cy = Math.round(y) - pad;
+    let cx = Math.round(x) - pad;
+    for (const ch of String(str).toUpperCase()) {
+      const cv = glyphFor(ch, col, sc, outline);
+      if (cv) ctx.drawImage(cv, cx, cy);
+      cx += 6 * sc;
     }
-    draw(0, 0, col);
   };
 
   fx.textC = (ctx, str, y, col, sc = 1) => fx.text(ctx, str, (G.W - fx.textWidth(str, sc)) / 2, y, col, sc);
@@ -130,6 +140,13 @@
   };
 
   // Horizontal colour bands with a 2-row checker dither on each seam.
+  // One row of alternating pixels starting at x0, in one stroke (a 1px dash pattern) instead of a fillRect per pixel.
+  fx.ditherRow = (ctx, y, x0, color) => {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash([1, 1]);
+    ctx.beginPath(); ctx.moveTo(x0, y + 0.5); ctx.lineTo(G.W, y + 0.5); ctx.stroke();
+    ctx.restore();
+  };
   fx.skyBands = (ctx, cols, y0, y1) => {
     const bh = (y1 - y0) / cols.length;
     cols.forEach((c, i) => {
@@ -139,9 +156,7 @@
     if (G.opts.style === 'cel') return; // cel: hard bands, no dithered seams
     for (let i = 1; i < cols.length; i++) {
       const y = Math.floor(y0 + i * bh);
-      ctx.fillStyle = cols[i - 1];
-      for (let x = 0; x < G.W; x += 2) ctx.fillRect(x, y, 1, 1);
-      for (let x = 1; x < G.W; x += 2) ctx.fillRect(x, y + 1, 1, 1);
+      fx.ditherRow(ctx, y, 0, cols[i - 1]); fx.ditherRow(ctx, y + 1, 1, cols[i - 1]);
     }
   };
 

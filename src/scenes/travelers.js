@@ -19,7 +19,7 @@
   const BEAM_X = 232;
   const ALIENS = [{ kind: 0, dx: -24, seed: 0.1, at: 2.6 }, { kind: 1, dx: 0, seed: 0.45, at: 3.4 }, { kind: 2, dx: 24, seed: 0.8, at: 4.2 }];
 
-  let t, line, chars, state, gx, shipY, stars, off, octx, speak;
+  let t, line, chars, state, gx, shipY, stars, off, octx, speak, frameN = 0;
 
   // ---- ship -------------------------------------------------------------------
   function drawShip(ctx, x, y) {
@@ -52,12 +52,13 @@
   }
 
   function drawBeam(ctx, x, y0, a) {
-    for (let yy = y0; yy < GROUND; yy += 2) {
+    const st = G.lowFx ? 5 : 3;
+    for (let yy = y0; yy < GROUND; yy += st) {
       const u = (yy - y0) / (GROUND - y0), hw = 6 + u * 34;
-      for (let xx = -hw; xx < hw; xx += 2) {
+      for (let xx = -hw; xx < hw; xx += st) {
         const v = Math.sin(yy * 0.2 - t * 5 + xx * 0.25) * 0.5 + 0.5;
         ctx.fillStyle = hsl(190 + v * 150 + t * 30, 100, 62, (0.1 + 0.22 * v) * a);
-        ctx.fillRect(R(x + xx), yy, 2, 2);
+        ctx.fillRect(R(x + xx), yy, st, st);
       }
     }
   }
@@ -132,7 +133,7 @@
     for (let i = 0; i < 15; i++) {
       ctx.fillStyle = hsl(t * 14 + 230 + i * 12, 70, 5 + i * 1.3);
       ctx.fillRect(0, i * 10, W, 10);
-      if (i) { ctx.fillStyle = hsl(t * 14 + 230 + (i - 1) * 12, 70, 5 + (i - 1) * 1.3); for (let x = i % 2; x < W; x += 2) ctx.fillRect(x, i * 10, 1, 1); }
+      if (i) G.fx.ditherRow(ctx, i * 10, i % 2, hsl(t * 14 + 230 + (i - 1) * 12, 70, 5 + (i - 1) * 1.3));
     }
     // kaleidoscopic rays and moire rings from the ship
     for (let k = 0; k < 14; k++) {
@@ -190,6 +191,17 @@
     },
     draw(ctx) {
       const c = octx;
+      // On a slow machine the scene underneath is repainted every other frame; the wave below still runs every frame.
+      if (!G.lowFx || (frameN++ & 1) === 0) this.paint(c);
+      // raster wave: scanline x-offsets grow while the travelers speak. Drawn in bands of a few rows, not one drawImage per row.
+      const amp = 0.7 + speak * 2.6, band = G.lowFx ? 8 : 4;
+      for (let y = 0; y < H; y += band) {
+        const m = y + band / 2, h = Math.min(band, H - y);
+        const dx = Math.round(Math.sin(m * 0.09 + t * 3) * amp + Math.sin(m * 0.31 - t * 5) * amp * 0.4);
+        ctx.drawImage(off, 0, y, W, h, dx, y, W, h);
+      }
+    },
+    paint(c) {
       drawSky(c);
       drawGround(c);
       const beamA = clamp((shipY - 30) / 32, 0, 1);
@@ -213,17 +225,10 @@
       G.drawSpr(c, state === 'board' ? G.spr.oru.walk[Math.floor(t * 8) % 4] : (Math.floor(t * 1.6) % 2 ? G.spr.oru.idle2 : G.spr.oru.idle), gx, GROUND + 2, lookBack ? -1 : 1);
 
       if (state === 'talk' && t > 3) this.drawDialogue(c);
-
-      // raster wave: scanline x-offsets grow while the travelers speak
-      const amp = 0.7 + speak * 2.6;
-      for (let y = 0; y < H; y++) {
-        const dx = Math.round(Math.sin(y * 0.09 + t * 3) * amp + Math.sin(y * 0.31 - t * 5) * amp * 0.4);
-        ctx.drawImage(off, 0, y, W, 1, dx, y, W, 1);
-      }
     },
     drawDialogue(c) {
       const [who, txt] = LINES[line];
-      const hue = t * 80;
+      const hue = Math.floor((t * 80) / 15) * 15; // in 15 degree steps, so the label's glyphs are cached (a new colour every frame was a new canvas every frame)
       const col = who === G.opts.oru ? '#f2b88c' : hsl(hue, 100, 70);
       c.fillStyle = 'rgba(6,3,14,0.9)'; c.fillRect(6, 4, 308, 54);
       c.strokeStyle = who === G.opts.oru ? '#f2b88c' : hsl(hue, 100, 60); c.strokeRect(6.5, 4.5, 307, 53);

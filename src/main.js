@@ -85,7 +85,14 @@
 
   // ---- loop --------------------------------------------------------------
   let last = performance.now();
+  // Self-measured quality. If the game cannot keep up (under about 36 fps) for three seconds running, it quietly drops the
+  // expensive extras (G.lowFx: the scanline wave, the rift's ghost tiles, the extra stars) instead of lagging. Sticky for the
+  // session so it never flaps. ?lowfx=1 forces it, for testing.
+  G.lowFx = new URLSearchParams(location.search).get('lowfx') === '1';
+  let avgMs = 16.7, slowMs = 0;
   function frame(now) {
+    const raw = Math.min(100, now - last); // a hidden tab's one long frame must not count
+    if (!G.lowFx && G.time > 1) { avgMs += (raw - avgMs) * 0.05; slowMs = avgMs > 28 ? slowMs + raw : 0; if (slowMs > 3000) G.lowFx = true; }
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // first rAF timestamp can predate `last`
     last = now;
     G.time += dt;
