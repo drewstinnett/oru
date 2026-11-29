@@ -8,7 +8,7 @@
   const PET_MAX = 96;          // longest side of the picture we hand to the game
   const URL_WARN = 100000;     // characters; browsers cope with far more, but links this long are awkward to share
   const SUBJ = { they: 'They', she: 'She', he: 'He' };
-  const LABEL = { they: ['They / them', ''], she: ['She / her', ''], he: ['He / him', ''], ember: ['Ember', ''], tabby: ['Tabby', ''], black: ['Black', ''], white: ['White', ''], grey: ['Grey', ''], calico: ['Calico', ''], siamese: ['Siamese', ''],
+  const LABEL = { they: ['They / them', ''], she: ['She / her', ''], he: ['He / him', ''], ember: ['Ember', ''], tabby: ['Tabby', ''], black: ['Black', ''], white: ['White', ''], dapple: ['Dapple', ''], grey: ['Grey', ''], calico: ['Calico', ''], siamese: ['Siamese', ''],
     cel: ['Cel', 'Flat two-tone with inky lines. The default.'], pixel: ['Pixel', 'The shaded, dithered original look.'],
     meat: ['Meat', ''], fish: ['Fish', ''], berries: ['Berries', ''], egg: ['Egg', ''] };
 

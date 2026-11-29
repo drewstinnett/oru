@@ -199,10 +199,15 @@
   const LOOKS = {
     ember: look({ cat: C.cat, catFar: C.catFar, cream: C.cream, stripe: C.stripe, rim: C.rim, fangs: true, rimAll: false, tuft: { o: '#ff9422', O: '#ffb85a', h: '#ffe48a', d: '#c8561a', s: '#3a0e04', e: '#a82a0c', g: '#ff9422' }, label: 'Ember' }),
     tabby: look({ cat: coat('#b08a56'), catFar: coat('#8c6c40'), cream: coat('#f0e4cc', { hi: 0.2 }), stripe: '#3a2818', rim: '#ffe9b0', iris: '#7aa840', label: 'Tabby' }),
-    black: look({ cat: coat('#35303f', { hi: 0.5, hiTo: '#9a96b4', sh: 0.4, shTo: '#0e0c18' }), catFar: coat('#2a2634', { hi: 0.5, hiTo: '#8a86a4', shTo: '#0a0812' }), cream: coat('#4a4558', { hi: 0.25 }),
-      stripe: '#1a1722', rim: '#b4c0ff', iris: '#e8d048', pink: '#a06078', label: 'Black' }),
+    // completely black: one dark coat from nose to tail (belly and legs the same), no stripes, a cool rim so it still reads at night
+    black: look({ cat: coat('#1c1a26', { hi: 0.55, hiTo: '#7a76a0', sh: 0.35, shTo: '#06050c' }), catFar: coat('#16141f', { hi: 0.55, hiTo: '#6a6690', shTo: '#04040a' }), cream: coat('#1c1a26', { hi: 0.4, hiTo: '#6a6690', sh: 0.35, shTo: '#06050c' }),
+      rim: '#9aa8ff', iris: '#e8d048', pink: '#7a4458', label: 'Black' }),
     white: look({ cat: coat('#f6f2ec', { hi: 0.15, hiTo: '#ffffff', sh: 0.3, shTo: '#7a78a8' }), catFar: coat('#dcd6d0', { sh: 0.3, shTo: '#7a78a8' }), cream: coat('#ffffff', { hi: 0, sh: 0.15, shTo: '#a8a4c0' }),
       rim: '#ffffff', iris: '#5aa0e0', label: 'White' }),
+    // mostly white with grey splotches
+    dapple: look({ cat: coat('#f6f2ec', { hi: 0.15, hiTo: '#ffffff', sh: 0.3, shTo: '#7a78a8' }), catFar: coat('#dcd6d0', { sh: 0.3, shTo: '#7a78a8' }), cream: coat('#ffffff', { hi: 0, sh: 0.15, shTo: '#a8a4c0' }),
+      patches: [{ at: 'rear', dx: 2, dy: -1.5, rx: 4.6, ry: 3.6, c: '#9a9fb0' }, { at: 'front', dx: -3.5, dy: -2, rx: 3, ry: 2.6, c: '#7e8496' },
+        { at: 'head', dx: -2.5, dy: -3, rx: 3.2, ry: 2.4, c: '#9a9fb0' }, { at: 'head', dx: 3.5, dy: -3.6, rx: 1.6, ry: 1.5, c: '#7e8496' }], rim: '#ffffff', iris: '#7ab870', label: 'Dapple' }),
     grey: look({ cat: coat('#8f96a8', { hiTo: '#e8ecff' }), catFar: coat('#707688', { hiTo: '#c8d0e8' }), cream: coat('#d8dce8', { hi: 0.2 }), stripe: '#464a5c', rim: '#e4ecff', iris: '#d8c040', label: 'Grey' }),
     calico: look({ cat: coat('#f4efe6', { hi: 0.15, hiTo: '#ffffff', sh: 0.3, shTo: '#8a78a0' }), catFar: coat('#e0d8cc', { sh: 0.3, shTo: '#8a78a0' }), cream: coat('#ffffff', { hi: 0, sh: 0.15 }),
       patches: [{ at: 'rear', dx: 2, dy: -1, rx: 4.8, ry: 3.8, c: '#e8892a' }, { at: 'front', dx: -4, dy: -2, rx: 3.4, ry: 3, c: '#2a2630' },

@@ -54,7 +54,7 @@ or send. Nothing is stored; the link is the whole setup, and plain `play.html` i
 - `?name=Biscuit` what Ember is called where their name is shown (default `EMBER`; up to 10 of `A-Z 0-9 . ' ! ? -`)
 - `?meat=meat|fish|berries|egg` the food in the feeding scene (default `meat`)
 - `?pronouns=they|she|he` which pronouns the game uses for Ember (default `they`; it changes the one in-game line that refers to them)
-- `?look=ember|tabby|black|white|grey|calico|siamese` a premade coat for Ember. `ember` is the original saber-tooth cub; the others are
+- `?look=ember|tabby|black|white|dapple|grey|calico|siamese` a premade coat for Ember. `ember` is the original saber-tooth cub; the others are
   ordinary cats (same body and poses, no saber fangs). A `?pet=` picture overrides it
 - `?pet=<image url or data url>` use a picture as Ember's look: shrunk to the sprite grid, background cleared, posterised
   into the active style, outlined, and reused for every pose (squashed, bobbed or tilted). The game starts with the default

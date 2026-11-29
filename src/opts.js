@@ -4,7 +4,7 @@
 //   ?name=Biscuit                  what Ember is called where their name is shown (default EMBER; max 10 of A-Z 0-9 .'!?-)
 //   ?meat=meat|fish|berries|egg    the food in the feeding scene (default meat)
 //   ?pronouns=they|she|he          which pronouns the game uses for Ember (default they: Ember is non-gendered unless you say otherwise)
-//   ?look=ember|tabby|black|white|grey|calico|siamese   a premade coat for Ember (default ember, the saber-tooth)
+//   ?look=ember|tabby|black|white|dapple|grey|calico|siamese   a premade coat for Ember (default ember, the saber-tooth)
 //   ?pet=<image url or data url>   use this picture, pixelated into the active style, as Ember's look
 //   &petflip=1                     the picture faces left, so mirror it
 (function () {
@@ -14,7 +14,7 @@
     styles: Object.freeze(['cel', 'pixel']),
     styleDefault: 'cel',
     meats: Object.freeze(['meat', 'fish', 'berries', 'egg']),
-    looks: Object.freeze(['ember', 'tabby', 'black', 'white', 'grey', 'calico', 'siamese']),
+    looks: Object.freeze(['ember', 'tabby', 'black', 'white', 'dapple', 'grey', 'calico', 'siamese']),
     pronouns: Object.freeze(['they', 'she', 'he']),
     pronounDefault: 'they',
     nameMax: 10,
