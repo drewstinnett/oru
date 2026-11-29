@@ -15,7 +15,7 @@
   const ease = (s) => s * s * (3 - 2 * s);
   const TILE = 16;
 
-  let t, phase, gx, oy, vy, onGround, coyote, grace, lean, platforms, photons, got, flash, shake, stars;
+  let arrivals, t, phase, gx, oy, vy, onGround, coyote, grace, lean, platforms, photons, got, flash, shake, stars;
   let px, camZ, obstacles, orbs, nextSpawn, signal, endT, spawnRand, shown;
   let yO, vyO, fallT, comp, V, purred;
 
@@ -60,20 +60,29 @@
     return [V.cx + (V.K * (a * V.cos - l * V.sin)) / f, V.HY + (V.K * (V.camY - y)) / f, f];
   }
   const R = Math.round;
-  // A sprite tinted with the tunnel's violet light, baked once, used for the slices behind Oru.
-  const darkCache = new Map();
-  function darkOf(spr) {
-    let c = darkCache.get(spr.r);
+  // Doppler colour for depth u (0 = passing behind, 1 = far ahead): dim red, through near-white, to bright blue.
+  const shift = (u) => {
+    if (u < 0.5) { const k = u * 2; return [lerp(8, 40, k), lerp(85, 12, k), lerp(42, 78, k)]; }
+    const k = (u - 0.5) * 2;
+    return [210, lerp(12, 75, k), lerp(78, 84, k)];
+  };
+  // A sprite tinted into one colour, baked once per sprite and colour (the slices behind Oru, the gold echoes of Ember).
+  const tintCache = new Map();
+  function tintOf(spr, col) {
+    let m = tintCache.get(spr.r);
+    if (!m) tintCache.set(spr.r, (m = new Map()));
+    let c = m.get(col);
     if (!c) {
       c = document.createElement('canvas'); c.width = spr.r.width; c.height = spr.r.height;
       const g = c.getContext('2d');
       g.drawImage(spr.r, 0, 0);
       g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = 'rgba(120,80,255,0.6)'; g.fillRect(0, 0, c.width, c.height);
-      darkCache.set(spr.r, c);
+      g.fillStyle = col; g.fillRect(0, 0, c.width, c.height);
+      m.set(col, c);
     }
     return c;
   }
+  const darkOf = (spr) => tintOf(spr, 'rgba(120,80,255,0.6)');
   function quad(ctx, pts, fill, stroke) {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(R(p[0]), R(p[1])) : ctx.moveTo(R(p[0]), R(p[1]))));
@@ -88,7 +97,7 @@
 
   const scene = {
     enter() {
-      t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; grace = 0; lean = 0; got = 0;
+      t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; grace = 0; lean = 0; arrivals = []; got = 0;
       flash = 0; shake = 0; px = 0; camZ = 0; obstacles = []; orbs = []; nextSpawn = 8; signal = 0; endT = 0;
       shown = {}; spawnRand = rng(31); yO = 0; vyO = 0; fallT = 0; purred = false;
       G.endReached = false;
@@ -191,8 +200,9 @@
       }
       for (const o of orbs) {
         const a = o.z - camZ;
-        if (o.on && a < 0.3 && a > -0.4 && Math.abs(o.wx - px) < 0.8) { o.on = false; got++; signal += 5; sfx('photon', got); }
+        if (o.on && a < 0.3 && a > -0.4 && Math.abs(o.wx - px) < 0.8) { o.on = false; got++; signal += 5; sfx('photon', got); arrivals.push({ at: t, age: got % 3 }); }
       }
+      arrivals = arrivals.filter((r) => t - r.at < 1);
       obstacles = obstacles.filter((o) => o.z - camZ > -1.2);
       orbs = orbs.filter((o) => o.z - camZ > -1.2);
       signal = clamp(signal, 0, 100);
@@ -365,11 +375,49 @@
       this.drawWorld3D(ctx);
     },
 
+    // Headlight effect: at speed the whole sky bunches into a cone ahead, blue and bright; what is behind goes dim
+    // and red. A bloom at the vanishing point, and stars that stream out of it and redden as they pass.
+    drawStreams(ctx, ringA) {
+      const vx = V.cx, vy = V.HY;
+      ctx.globalAlpha = ringA;
+      G.world.glow(ctx, vx, vy, 22, '#b8d4ff', 0.3);
+      ctx.globalAlpha = ringA;
+      for (let i = 0; i < 90; i++) {
+        const ang = hash(i * 3.1) * Math.PI * 2, rad0 = 0.25 + hash(i * 7.7 + 1) * 1.6;
+        const d = (((hash(i * 5.3 + 2) - camZ * 0.05) % 1) + 1) % 1; // 0 = passing us, 1 = far ahead
+        const r = rad0 * 150 * Math.pow(1 - d, 1.8);
+        const x = R(vx + Math.cos(ang) * r), y = R(vy + Math.sin(ang) * r * 0.7);
+        if (x < 0 || x >= W || y < 0 || y >= H) continue;
+        { const [h, sa, l] = shift(d); ctx.fillStyle = `hsl(${h},${sa}%,${l + 8}%)`; }
+        ctx.globalAlpha = ringA * (0.25 + 0.75 * d);
+        const sz = d < 0.22 ? 2 : 1;
+        ctx.fillRect(x, y, sz, sz);
+        if (d < 0.5) ctx.fillRect(R(vx + (x - vx) * 0.94), R(vy + (y - vy) * 0.94), 1, 1); // short streak
+      }
+      ctx.globalAlpha = 1;
+    },
+
+    // The valley he left, redshifted and dimming behind him; the home smoke is the last thing in it.
+    drawLeftBehind(ctx) {
+      const e = phase === 'fall' ? fallT : T_FALL + this.tunnelT();
+      const u = clamp(e / (T_FALL + T_TUNNEL), 0, 1);
+      const r = lerp(64, 4, Math.pow(u, 0.55)), cx = 160, cy = lerp(8, 20, u);
+      const a = 0.85 * (1 - u * 0.5);
+      ctx.globalAlpha = a * 0.5; G.world.ellFill(ctx, cx, cy, r * 1.35, r * 1.2, '#3a0e10');
+      ctx.globalAlpha = a; G.world.ellFill(ctx, cx, cy, r, r * 0.92, '#7a2418');
+      ctx.globalAlpha = a * 0.8; G.world.ellFill(ctx, cx - r * 0.2, cy - r * 0.18, r * 0.62, r * 0.5, '#a63826');
+      ctx.fillStyle = '#d9867a'; ctx.globalAlpha = a; // one thin thread of smoke
+      ctx.fillRect(R(cx + r * 0.1), R(cy - r * 0.9 - Math.max(3, r * 0.7)), 1, Math.max(3, R(r * 0.7)));
+      ctx.globalAlpha = 1;
+    },
+
     drawTunnelGeometry(ctx, ringA) {
-      const hueBase = t * 90;
+      this.drawStreams(ctx, ringA);
       const dy = yO; // geometry follows Oru as he falls
       // rings, far to near; each is a rectangle in the lateral/vertical plane at distance a
       const sp = 0.7, items = [];
+      // later images of the same light: a photon is seen again, fainter, farther along and off to one side, like a lens
+      orbs.forEach((o) => { if (o.on) [[0.9, 0.6, 0.5], [1.8, -0.5, 0.3]].forEach(([da, dx, al]) => items.push({ a: o.z - camZ + da, o, kind: 'ghost', dx, al })); });
       for (let n = Math.ceil((camZ - 1) / sp); n * sp - camZ < 14; n++) items.push({ a: n * sp - camZ, ring: n });
       obstacles.forEach((o) => items.push({ a: o.z - camZ, o, kind: 'obs' }));
       orbs.forEach((o) => items.push({ a: o.z - camZ, o, kind: 'orb' }));
@@ -389,7 +437,8 @@
         if (it.ring !== undefined) {
           const tl = P(a, -(-2.2 - px), dy + 2.4), br = P(a, -(2.2 - px), dy);
           ctx.globalAlpha = ringA;
-          ctx.strokeStyle = `hsla(${(it.ring * 22 + hueBase) % 360},100%,62%,${fade})`;
+          const u = clamp(a / 12, 0, 1); // near = passing behind us = red and dim; far = ahead = blue-white and bright
+          { const [h, sa, l] = shift(u); ctx.strokeStyle = `hsla(${h},${sa}%,${l}%,${fade * (0.45 + 0.55 * u)})`; }
           ctx.strokeRect(R(Math.min(tl[0], br[0])) + 0.5, R(tl[1]) + 0.5, R(Math.abs(br[0] - tl[0])), R(br[1] - tl[1]));
           ctx.globalAlpha = 1;
         } else if (it.kind === 'obs') {
@@ -397,6 +446,9 @@
           ctx.fillStyle = it.o.hit ? '#552' : `hsl(340,90%,${30 + fade * 25}%)`;
           ctx.fillRect(R(Math.min(p0[0], p1[0])), R(p0[1]), R(Math.abs(p1[0] - p0[0])), R(p1[1] - p0[1]));
           ctx.fillStyle = '#ff9ac0'; ctx.fillRect(R(Math.min(p0[0], p1[0])), R(p0[1]), R(Math.abs(p1[0] - p0[0])), 1);
+        } else if (it.kind === 'ghost') {
+          const c = P(a, -(it.o.wx + it.dx - px), dy + 0.5), gr = Math.max(1, R(4 / f));
+          ctx.globalAlpha = it.al; ctx.fillStyle = '#ffd89a'; ctx.fillRect(R(c[0]) - gr, R(c[1]) - gr, gr * 2, gr * 2); ctx.globalAlpha = 1;
         } else if (it.kind === 'orb' && it.o.on) {
           const c = P(a, -(it.o.wx - px), dy + 0.5);
           const r = Math.max(1, R(5 / f));
@@ -410,6 +462,7 @@
       ctx.fillStyle = '#05030f'; ctx.fillRect(0, 0, W, H);
       const ringA = clamp(fallT / 2, 0, 1);
       // remnants of the track recede overhead while the tunnel assembles around him
+      this.drawLeftBehind(ctx);
       this.drawWorld3DRemnants(ctx);
       this.drawTunnelGeometry(ctx, ringA);
     },
@@ -426,9 +479,23 @@
       }
       ctx.globalAlpha = 1;
     },
+    // Each photon he catches is a moment of her: a gold image of Ember at one age (cub, young, grown) arrives out of the
+    // light ahead, grows toward him and fades. Different ages stand for different arrival times of the same light.
+    drawArrivals(ctx) {
+      const S = G.spr.ember, AGES = [{ spr: S.sit, k: 0.7 }, { spr: S.hop, k: 0.9 }, { spr: S.idle, k: 1 }];
+      for (const r of arrivals) {
+        const u = clamp((t - r.at) / 1, 0, 1), g = AGES[r.age];
+        const x = lerp(V.cx, V.cx - 40, u * u) - (g.spr.w * g.k) / 2, y = lerp(V.HY + 6, 96, u * u) - g.spr.h * g.k;
+        ctx.globalAlpha = Math.sin(u * Math.PI) * 0.7;
+        ctx.drawImage(tintOf(g.spr, 'rgba(255,200,110,0.85)'), R(x), R(y), R(g.spr.w * g.k * (0.25 + 0.75 * u)), R(g.spr.h * g.k * (0.25 + 0.75 * u)));
+      }
+      ctx.globalAlpha = 1;
+    },
     drawTunnelPhase(ctx) {
       ctx.fillStyle = '#05030f'; ctx.fillRect(0, 0, W, H);
+      this.drawLeftBehind(ctx);
       this.drawTunnelGeometry(ctx, 1);
+      this.drawArrivals(ctx);
       ctx.fillStyle = 'rgba(126,232,255,0.5)';
       ctx.fillRect(R(160 + px * 12) - 1, 172, 3, 2);
     },

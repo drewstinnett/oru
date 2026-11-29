@@ -18,6 +18,10 @@ This game aims for **medium-to-high subtext compared to most games**. Everything
 - *Echo* (loss): at the end of her tracks he looks up, in the same pose. No words.
 - *Echo* (travelers): told the light is still travelling, his one word is "...stars."
 - *Echo* (light run): photons are her light, warm gold. Each one caught warms Oru's silhouette.
+- *Echo* (the fall): the valley he left hangs overhead as a dim red sphere that shrinks (the smoke thread is its last
+  pixel); ahead the sky bunches into a cone and goes from red to blue-white; each photon he catches brings an image of
+  her at another age (cub, young, grown), and uncaught photons are seen again, fainter, farther along: the same light
+  arriving by more than one path. Real physics (see STORY.md), no captions.
 - *Echo* (audio): her theme in the loss track stops one note short. At the end it resolves only as far as the
   reconstruction does.
 - *Inversion* (ending): at the fire he understood nothing and remembered everything; at the end he
