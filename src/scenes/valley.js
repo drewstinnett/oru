@@ -32,6 +32,7 @@
     const S = G.spr.ember;
     if (em.sprite) return S[em.sprite];
     if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? S.sleep2 : S.sleep;
+    if (em.swipe > 0) return S.swipe;
     if (em.state === 'creep') return Math.abs(em.vx) > 8 ? S.walk[Math.floor(em.anim) % 4] : em.x > FIRE_X - 60 ? S.sit : S.wary;
     if (em.state === 'wary') return em.flinch > 0 ? S.flinch : em.trust > 0.45 ? S.sit : S.wary;
     if (em.carried) return S.drape;
@@ -121,6 +122,7 @@
       nameShow = Math.max(0, nameShow - dt);
       flash = Math.max(0, flash - dt * 2);
       em.happy = Math.max(0, em.happy - dt);
+      em.swipe = Math.max(0, (em.swipe || 0) - dt); em.swipeCd = Math.max(0, (em.swipeCd || 0) - dt);
       homeFlare = Math.max(0, homeFlare - dt / 1.4);
       // tending his own fire: a press near it feeds it for a moment. No prompt; it is just there to be done.
       if (I.actPressed && !cs && !em.carried && g.onGround && Math.abs(g.x - HOME_X) < 40) { homeFlare = 1; sfx('blip'); }
@@ -200,6 +202,7 @@
       const d = Math.abs(dx), moving = Math.abs(g.vx) > 1 || !g.onGround;
       em.flinch = Math.max(0, em.flinch - dt);
       em.dir = dx >= 0 ? 1 : -1;
+      if (d < 52 && moving && em.swipeCd <= 0) { em.swipe = 0.5; em.swipeCd = 3; sfx('hiss'); } // too close: claws out
       if (d < 105 && moving) {
         em.trust = 0; em.flinch = 0.35;
         em.x = clamp(em.x + (dx < 0 ? 1 : -1) * 36 * dt, ROCK0, ROCK1); // she is on her rock, so there is little room to go
@@ -245,6 +248,12 @@
       }
 
       if (em.state === 'follow') {
+        // Once she is his friend, if he just stands there she bats at his boot with her claws out, then purrs. Spicy, and loved.
+        if (bond >= 2 && Math.abs(g.vx) < 1 && g.onGround && Math.abs(dx) < 60 && !cs) {
+          em.idle = (em.idle || 0) + dt;
+          if (em.idle > 4 && em.swipeCd <= 0) { em.swipe = 0.45; em.swipeCd = 9; em.idle = 0; em.batLove = 0.55; em.dir = dx >= 0 ? 1 : -1; }
+        } else em.idle = 0;
+        if (em.batLove > 0) { em.batLove -= dt; if (em.batLove <= 0) { heartsAt(em.x, em.y - 22, 3); sfx('purr'); } }
         let tx = g.x - g.dir * leash();
         if (bond < 3 && dx * g.dir < 0) tx = em.x; // ahead of him: she holds her ground and lets him pass
         if (!flags.crossed && tx > RX0 - 14) tx = RX0 - 14;

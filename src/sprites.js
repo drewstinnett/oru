@@ -192,16 +192,21 @@
       p.px(mx, my, C.stripe); p.px(mx + 1, my, C.stripe);
     }
 
-    const leg = (L, rp, pawRp) => {
+    const leg = (L, rp, pawRp, claws) => {
       const [x0, y0, x1, y1] = L;
       p.part((q) => {
         q.cap(x0, y0, (x0 + x1) / 2 + 0.5, (y0 + y1) / 2, 2.1, rp);
         q.cap((x0 + x1) / 2 + 0.5, (y0 + y1) / 2, x1, y1 - 1, 1.8, rp);
       });
       p.part((q) => q.ell(x1 + 1, y1, 2.7, 1.5, pawRp));
+      if (claws === 'out') { // a swipe: three claws fanned out past the paw
+        [[3.6, -1.4, 6.4, -2.6], [4, 0, 7.4, 0], [3.6, 1.4, 6.4, 2.6]].forEach(([a, b, c, d]) => p.line(x1 + a, y1 + b, x1 + c, y1 + d, '#ffffff'));
+      } else if (claws) { // at rest: two small white ticks just past the paw, so she is known to have them
+        p.px(x1 + 4.2, y1 - 0.6, '#ffffff'); p.px(x1 + 4.2, y1 + 0.4, '#ffffff');
+      }
     };
     leg(P.legs.fh, C.catFar, C.cream);
-    leg(P.legs.ff, C.catFar, C.cream);
+    leg(P.legs.ff, C.catFar, C.cream, P.claws || true);
 
     // far ear then body
     p.part((q) => q.tri(hx + 1.5, hy - 5, hx + 4, hy - 11, hx + 5, hy - 4.5, C.catFar));
@@ -227,7 +232,7 @@
     }
 
     leg(P.legs.nh, C.cat, C.cream);
-    leg(P.legs.nf, C.cat, C.cream);
+    leg(P.legs.nf, C.cat, C.cream, P.claws || true);
 
     // head
     p.part((q) => {
@@ -307,6 +312,12 @@
       rear: [9, GY - 6], front: [17, GY - 7.5], head: [23, GY - 8.5], bodyR: 4.2, ears: 1, mouth: 0,
       legs: lg([10, GY - 5, 9, GY - 1.5], [17, GY - 6, 19, GY - 1.5], [12, GY - 5, 12, GY - 1.5], [15, GY - 6, 16, GY - 1.5]),
       tail: [[4, GY - 6], [2, GY - 3], [6, GY - 1.2]],
+    },
+    // a swat at him: the near front paw thrown forward with the claws out, ears back, mouth open
+    swipe: {
+      rear: [9, GY - 8], front: [18, GY - 9], head: [25, GY - 11], bodyR: 4.4, ears: 1, mouth: 1, claws: 'out',
+      legs: lg([10, GY - 7, 9, GY - 1.5], [19, GY - 8, 21, GY - 1.5], [12, GY - 7, 12, GY - 1.5], [17, GY - 9, 26, GY - 13]),
+      tail: [[4, GY - 8], [1, GY - 12], [3, GY - 16]],
     },
     // bolting away: stretched low
     flinch: {
