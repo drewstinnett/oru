@@ -323,9 +323,11 @@
       return p;
     },
   };
-  const food = FOODS[G.opts.meat]().outlined(OUTLINE).bake();
+  const foods = {};
+  for (const k in FOODS) foods[k] = FOODS[k]().outlined(OUTLINE).bake(); // all four, so setup.html can show them
+  const food = foods[G.opts.meat];
 
-  G.spr = { oru, ember, emberBare, heart, food, meat: food };
+  G.spr = { oru, ember, emberBare, heart, food, foods, meat: food };
   G.spr.cub = ember; // legacy alias
 
   // draw(ctx, sprite, x, y, dir, scale): x = centre, y = ground contact.

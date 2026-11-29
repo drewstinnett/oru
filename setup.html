@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oru & Ember: set up your game</title>
+<style>
+  :root {
+    --bg: #12101e; --panel: #1c182e; --line: #3a3358; --ink: #fff6dc; --dim: #b8aed0; --accent: #ffb43a; --ok: #8de08a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--mono); }
+  body { margin: 0; padding: 24px 16px 64px; }
+  main { max-width: 1060px; margin: 0 auto; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  header { grid-column: 1 / -1; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: 0.04em; }
+  header p { margin: 0; color: var(--dim); max-width: 60ch; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  h2 { margin: 0 0 4px; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  h2 span { color: var(--dim); margin-right: 8px; }
+  .hint { margin: 0 0 12px; color: var(--dim); font-size: 13px; }
+  label { cursor: pointer; }
+  input[type=text] { width: 100%; padding: 10px 12px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  input:focus-visible, button:focus-visible, select:focus-visible, .choice:has(input:focus-visible), canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+  .choice { flex: 1 1 110px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); text-align: center; }
+  .choice:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .choice canvas { image-rendering: pixelated; height: 48px; width: auto; }
+  .echo { margin: 8px 0 0; font-size: 13px; color: var(--dim); }
+  .echo b { color: var(--ink); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
+  button, .btn { font: inherit; color: var(--ink); background: #2a2442; border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  .primary { background: var(--accent); color: #1a1020; border-color: var(--accent); font-weight: 700; }
+  .drop { display: block; padding: 22px; text-align: center; border: 2px dashed var(--line); border-radius: 8px; color: var(--dim); }
+  .drop.over { border-color: var(--accent); color: var(--ink); }
+  .drop input { display: none; }
+  #editor[hidden] { display: none; }
+  #crop { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; cursor: crosshair; touch-action: none;
+          background: repeating-conic-gradient(#2a2442 0 25%, #1c182e 0 50%) 0 0 / 14px 14px; }
+  #result { image-rendering: pixelated; border: 1px solid var(--line); border-radius: 6px;
+            background: repeating-conic-gradient(#2a2442 0 25%, #1c182e 0 50%) 0 0 / 14px 14px; }
+  .swatch { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; border: 1px solid var(--ink); border-radius: 3px; }
+  .tools { display: grid; gap: 8px; margin-top: 12px; }
+  .tools label { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  select, input[type=range] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  input[type=range] { padding: 0; accent-color: var(--accent); }
+  .preview { position: sticky; top: 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tabs button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+  .frame { width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); border-radius: 8px; display: block; }
+  #link { width: 100%; padding: 8px 10px; font: 12px var(--mono); color: var(--dim); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  #status { min-height: 1.5em; margin: 8px 0 0; font-size: 13px; color: var(--ok); }
+  #status.warn { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Set up your game</h1>
+    <p>Everything here is optional. Leave a step alone and that part of the game stays as it is. Your choices become a link, so you can play it, bookmark it, or send it to someone.</p>
+  </header>
+
+  <div class="steps">
+    <section aria-labelledby="h-name">
+      <h2 id="h-name"><span>1</span>Her name</h2>
+      <p class="hint">What Oru calls her. Letters, numbers and a little punctuation, up to 10.</p>
+      <input type="text" id="name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="EMBER" aria-describedby="name-echo">
+      <p class="echo" id="name-echo" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="h-style">
+      <h2 id="h-style"><span>2</span>The look</h2>
+      <p class="hint">How everything in the game is drawn.</p>
+      <div class="choices" id="styles" role="radiogroup" aria-labelledby="h-style"></div>
+    </section>
+
+    <section aria-labelledby="h-pic">
+      <h2 id="h-pic"><span>3</span>Her picture</h2>
+      <p class="hint">Use your own animal. It is shrunk to a sprite and drawn in the style above. Facing right works best.</p>
+      <label class="drop" id="drop">Drop a picture here, or click to choose one<input type="file" id="file" accept="image/*"></label>
+      <div id="editor" hidden>
+        <p class="hint" style="margin-top:12px">Drag on the picture to crop it.</p>
+        <canvas id="crop" tabindex="0" aria-label="Picture. Drag to choose the part to keep."></canvas>
+        <div class="tools">
+          <label>Background
+            <select id="bg">
+              <option value="auto">Remove it (use the corners)</option>
+              <option value="pick">Remove a colour I pick</option>
+              <option value="none">Keep everything</option>
+            </select>
+            <span id="bg-pick" hidden>click the picture to pick: <span class="swatch" id="swatch"></span></span>
+          </label>
+          <label>Tolerance <input type="range" id="tol" min="10" max="140" value="60"> <span id="tol-v">60</span></label>
+          <label><input type="checkbox" id="flip"> Mirror it (the animal faces left)</label>
+        </div>
+        <div class="row">
+          <canvas id="result" aria-label="How the picture will be used"></canvas>
+          <button type="button" id="reset-crop">Reset crop</button>
+          <button type="button" id="clear-pic">Remove picture</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-food">
+      <h2 id="h-food"><span>4</span>Her first meal</h2>
+      <p class="hint">What Oru leaves out for her.</p>
+      <div class="choices" id="foods" role="radiogroup" aria-labelledby="h-food"></div>
+    </section>
+  </div>
+
+  <aside class="preview" aria-label="Preview and launch">
+    <section>
+      <h2 id="h-prev">Preview</h2>
+      <div class="tabs" role="group" aria-label="Preview scene">
+        <button type="button" id="tab-title" aria-pressed="true">Title</button>
+        <button type="button" id="tab-valley" aria-pressed="false">Valley</button>
+      </div>
+      <iframe class="frame" id="frame" title="Preview of your game" tabindex="-1"></iframe>
+    </section>
+    <section aria-labelledby="h-go">
+      <h2 id="h-go">Play it</h2>
+      <p class="row" style="margin-top:0"><a class="btn primary" id="play" href="index.html">Play</a><button type="button" id="copy">Copy link</button><button type="button" id="reset">Start over</button></p>
+      <input type="text" id="link" readonly aria-label="Link to your game" value="">
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+  </aside>
+</main>
+
+<script src="src/opts.js"></script>
+<script src="src/fx.js"></script>
+<script src="src/art.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/setup.js"></script>
+</body>
+</html>

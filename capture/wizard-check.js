@@ -1,0 +1,82 @@
+// Drives setup.html like a person would, then proves the launch link it builds really gives that game.
+// Fails (exit 1) on any broken step. Usage: node wizard-check.js
+const { chromium } = require('playwright');
+const path = require('path');
+
+const root = path.resolve(__dirname, '..');
+const bad = [];
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) bad.push(msg); };
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
+
+  // a picture with a coloured background, to be cleared
+  await page.goto('about:blank');
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = 240; c.height = 160;
+    const x = c.getContext('2d');
+    x.fillStyle = '#4a7ad0'; x.fillRect(0, 0, 240, 160);
+    x.fillStyle = '#e07a2a'; x.beginPath(); x.ellipse(110, 95, 80, 40, 0, 0, 7); x.fill();
+    x.beginPath(); x.ellipse(185, 60, 30, 26, 0, 0, 7); x.fill();
+    return c.toDataURL('image/png').split(',')[1];
+  });
+
+  await page.goto('file://' + root + '/setup.html');
+  check(await page.locator('#styles input').count() === 2 && await page.locator('#foods input').count() === 4, 'wizard offers 2 styles and 4 foods from the game spec');
+  check((await page.inputValue('#link')).endsWith('index.html'), 'untouched wizard links to the plain default game');
+
+  await page.fill('#name', 'biscuit the brave!!<>');
+  check((await page.textContent('#name-echo')).includes('BISCUIT TH'), 'name is cleaned and capped (BISCUIT TH)');
+  await page.locator('#styles label', { hasText: 'Cel' }).click();
+  await page.locator('#foods label', { hasText: 'Fish' }).click();
+  await page.setInputFiles('#file', { name: 'pet.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await page.waitForSelector('#editor:not([hidden])');
+
+  // crop to the animal, then pick the background colour by clicking a corner
+  const box = await page.locator('#crop').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.2);
+  await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.95, box.y + box.height * 0.9, { steps: 5 }); await page.mouse.up();
+  await page.selectOption('#bg', 'pick');
+  await page.mouse.click(box.x + 3, box.y + 3);
+  check(await page.locator('#bg-pick').isVisible(), 'colour-pick mode shows its swatch');
+
+  const url = await page.inputValue('#link');
+  const info = await page.evaluate(async (u) => {
+    const o = G.optsParse(new URL(u).search);
+    const img = new Image(); img.src = o.pet; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const a = (px, py) => x.getImageData(px, py, 1, 1).data[3];
+    return { o: { ...o, pet: o.pet.slice(0, 22) }, w: c.width, h: c.height, corners: [a(0, 0), a(c.width - 1, 0), a(0, c.height - 1), a(c.width - 1, c.height - 1)], len: u.length };
+  }, url);
+  check(info.o.name === 'BISCUIT TH' && info.o.style === 'cel' && info.o.meat === 'fish', 'link parses (via the game\'s own parser) to the chosen name, style and food');
+  check(info.o.pet.startsWith('data:image/png'), 'link carries the picture as a PNG data URL');
+  check(Math.max(info.w, info.h) <= 96, `picture is shrunk for the sprite grid (${info.w}x${info.h})`);
+  check(info.corners.every((v) => v === 0), 'background was cleared (all four corners transparent)');
+
+  await page.waitForTimeout(900);
+  check((await page.getAttribute('#frame', 'src')).includes('style=cel'), 'live preview points at the real game with the chosen options');
+  await page.click('#tab-valley'); await page.waitForTimeout(900);
+  check((await page.getAttribute('#frame', 'src')).includes('scene=valley'), 'valley preview tab works');
+
+  // the launch link gives that game: the picture is applied
+  const game = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  game.on('pageerror', (e) => errors.push('game pageerror: ' + e.message));
+  await game.goto(url); await game.waitForTimeout(1200);
+  const def = await browser.newPage();
+  await def.goto('file://' + root + '/index.html'); await def.waitForTimeout(600);
+  const [a, b] = [await game.evaluate(() => G.spr.ember.idle.r.toDataURL()), await def.evaluate(() => G.spr.ember.idle.r.toDataURL())];
+  check(a !== b, 'launch link plays the game with the custom Ember');
+  check(await game.evaluate(() => G.opts.style === 'cel' && G.opts.name === 'BISCUIT TH' && G.opts.meat === 'fish'), 'game reads the same options back');
+
+  await page.click('#reset');
+  check((await page.inputValue('#link')).endsWith('index.html'), 'Start over returns to the default link');
+
+  check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await browser.close();
+  process.exit(bad.length ? 1 : 0);
+})();

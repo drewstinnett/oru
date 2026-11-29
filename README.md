@@ -16,6 +16,7 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 ## Layout
 - `src/opts.js` build-time options read from the URL (see below); loads first
 - `src/pet.js` turns `?pet=` into Ember's sprites
+- `setup.html` + `src/setup.js` the customisation wizard; it builds the URL options and never touches the game
 - `src/art.js` sprite painter: lit primitives, hue-shifted ramps, auto-outline
 - `src/sprites.js` Oru and Ember poses, baked once
 - `src/world.js` parallax valley, river, campfire, palettes (day / dusk / storm)
@@ -24,6 +25,12 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 - `src/scenes/` title, valley, loss, travelers, lightrun
 - `docs/NARRATIVE.md` the subtext rules; `docs/STORY.md` notes for the full game
 - `dev/sprites.html` sprite sheet viewer (`?s=6` for scale)
+
+## Customise
+Open `setup.html` for a short wizard: her name, the art style, your own animal from a picture (crop it, clear its
+background, mirror it), and what she is fed. It previews the real game as you go and ends in a link you can play, bookmark
+or send. Nothing is stored; the link is the whole setup, and plain `index.html` is always the original game.
+`capture/wizard-check.js` drives the wizard end to end.
 
 ## Debug URL params
 - `?scene=valley|loss|travelers|lightrun`
