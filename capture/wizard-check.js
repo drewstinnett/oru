@@ -31,7 +31,7 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
 
   await page.fill('#name', 'biscuit the brave!!<>');
   check((await page.textContent('#name-echo')).includes('BISCUIT TH'), 'name is cleaned and capped (BISCUIT TH)');
-  await page.locator('#styles label', { hasText: 'Cel' }).click();
+  await page.locator('#styles label', { hasText: 'Pixel' }).click();
   check(await page.getAttribute('#tab-valley', 'aria-pressed') === 'true', 'choosing a style switches the preview to the valley');
   check(await page.evaluate(() => [...document.querySelectorAll('#styles img.still')].length === 2 && [...document.querySelectorAll('#styles img.still')].every((i) => i.complete && i.naturalWidth > 0)),
     'each style card shows a real still of that style');
@@ -60,13 +60,13 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
     const a = (px, py) => x.getImageData(px, py, 1, 1).data[3];
     return { o: { ...o, pet: o.pet.slice(0, 22) }, w: c.width, h: c.height, corners: [a(0, 0), a(c.width - 1, 0), a(0, c.height - 1), a(c.width - 1, c.height - 1)], len: u.length };
   }, url);
-  check(info.o.name === 'BISCUIT TH' && info.o.style === 'cel' && info.o.meat === 'fish', 'link parses (via the game\'s own parser) to the chosen name, style and food');
+  check(info.o.name === 'BISCUIT TH' && info.o.style === 'pixel' && info.o.meat === 'fish', 'link parses (via the game\'s own parser) to the chosen name, style and food');
   check(info.o.pet.startsWith('data:image/png'), 'link carries the picture as a PNG data URL');
   check(Math.max(info.w, info.h) <= 96, `picture is shrunk for the sprite grid (${info.w}x${info.h})`);
   check(info.corners.every((v) => v === 0), 'background was cleared (all four corners transparent)');
 
   await page.waitForTimeout(900);
-  check((await page.getAttribute('#frame', 'src')).includes('style=cel'), 'live preview points at the real game with the chosen options');
+  check((await page.getAttribute('#frame', 'src')).includes('style=pixel'), 'live preview points at the real game with the chosen options');
   await page.click('#tab-valley'); await page.waitForTimeout(900);
   check((await page.getAttribute('#frame', 'src')).includes('scene=valley'), 'valley preview tab works');
 
@@ -78,7 +78,7 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   await def.goto('file://' + root + '/play.html'); await def.waitForTimeout(600);
   const [a, b] = [await game.evaluate(() => G.spr.ember.idle.r.toDataURL()), await def.evaluate(() => G.spr.ember.idle.r.toDataURL())];
   check(a !== b, 'launch link plays the game with the custom Ember');
-  check(await game.evaluate(() => G.opts.style === 'cel' && G.opts.name === 'BISCUIT TH' && G.opts.meat === 'fish'), 'game reads the same options back');
+  check(await game.evaluate(() => G.opts.style === 'pixel' && G.opts.name === 'BISCUIT TH' && G.opts.meat === 'fish'), 'game reads the same options back');
 
   // a coat on its own: the link plays the game with that coat
   const cat = await browser.newPage({ viewport: { width: 1200, height: 900 } });

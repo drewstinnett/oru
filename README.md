@@ -50,7 +50,7 @@ or send. Nothing is stored; the link is the whole setup, and plain `play.html` i
 - `?scene=valley|loss|travelers|lightrun`
 - `?scene=valley&x=1440` start partway through the valley
 - `?scene=lightrun&end=9&got=30` jump to the ending as if 30 photons were caught (60 = a complete Ember)
-- `?style=pixel|cel` art style, applied when sprites are baked (default `pixel`; `cel` is flat two-tone with inky lines)
+- `?style=cel|pixel` art style, applied when sprites are baked (default `cel`: flat two-tone with inky lines; `pixel` is the shaded, dithered original)
 - `?name=Biscuit` what Ember is called where her name is shown (default `EMBER`; up to 10 of `A-Z 0-9 . ' ! ? -`)
 - `?meat=meat|fish|berries|egg` the food in the feeding scene (default `meat`)
 - `?look=ember|tabby|black|white|grey|calico|siamese` a premade coat for her. `ember` is the original saber-tooth cub; the others are

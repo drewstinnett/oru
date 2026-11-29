@@ -1,6 +1,6 @@
 // Build-time options, read once from the URL so every later script sees the same constants. The game itself has no UI
-// for them: with no parameters it is exactly the default game. setup.html is a wizard that builds these URLs.
-//   ?style=pixel|cel               art style used when sprites are baked (default pixel)
+// for them: with no parameters it is the default game (cel style, Ember, meat). setup.html is a wizard that builds these URLs.
+//   ?style=cel|pixel               art style used when sprites are baked (default cel: flat two-tone, inky lines; pixel is the shaded, dithered original)
 //   ?name=Biscuit                  what Ember is called where her name is shown (default EMBER; max 10 of A-Z 0-9 .'!?-)
 //   ?meat=meat|fish|berries|egg    the food in the feeding scene (default meat)
 //   ?look=ember|tabby|black|white|grey|calico|siamese   a premade coat for her (default ember, the saber-tooth)
@@ -10,7 +10,8 @@
   const G = (window.G = window.G || {});
   // Allowed values, shared with setup.html so the wizard can never offer something the game would reject.
   G.optsSpec = Object.freeze({
-    styles: Object.freeze(['pixel', 'cel']),
+    styles: Object.freeze(['cel', 'pixel']),
+    styleDefault: 'cel',
     meats: Object.freeze(['meat', 'fish', 'berries', 'egg']),
     looks: Object.freeze(['ember', 'tabby', 'black', 'white', 'grey', 'calico', 'siamese']),
     nameMax: 10,
@@ -24,7 +25,7 @@
     const q = new URLSearchParams(search);
     const pick = (name, allowed, dflt) => (allowed.includes(q.get(name)) ? q.get(name) : dflt);
     return Object.freeze({
-      style: pick('style', S.styles, 'pixel'),
+      style: pick('style', S.styles, S.styleDefault),
       name: cleanName(q.get('name')) || S.nameDefault,
       meat: pick('meat', S.meats, 'meat'),
       look: pick('look', S.looks, 'ember'),
