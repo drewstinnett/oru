@@ -15,7 +15,7 @@
   const ease = (s) => s * s * (3 - 2 * s);
   const TILE = 16;
 
-  let arrivals, t, phase, gx, oy, vy, onGround, coyote, grace, lean, platforms, photons, got, flash, shake, stars;
+  let leavingEnd, arrivals, t, phase, gx, oy, vy, onGround, coyote, grace, lean, platforms, photons, got, flash, shake, stars;
   let px, camZ, obstacles, orbs, nextSpawn, signal, endT, spawnRand, shown;
   let yO, vyO, fallT, comp, V, purred;
 
@@ -97,7 +97,7 @@
 
   const scene = {
     enter() {
-      t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; grace = 0; lean = 0; arrivals = []; got = 0;
+      t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; grace = 0; lean = 0; arrivals = []; leavingEnd = false; got = 0;
       flash = 0; shake = 0; px = 0; camZ = 0; obstacles = []; orbs = []; nextSpawn = 8; signal = 0; endT = 0;
       shown = {}; spawnRand = rng(31); yO = 0; vyO = 0; fallT = 0; purred = false;
       G.endReached = false;
@@ -121,7 +121,7 @@
         endT += dt;
         if (G.audio) G.audio.recon = clamp(got / FULL, 0, 1);
         G.endReached = endT > 2;
-        if (endT > 10 && G.input.jumpPressed) G.go('title');
+        if (((endT > 10 && G.input.jumpPressed) || endT > 19.5) && !leavingEnd) { leavingEnd = true; G.go('title'); } // no prompt: it ends, then the title returns
       }
     },
 
@@ -524,10 +524,23 @@
       // the thread of smoke from his own fire, still burning far behind, goes out while they are rebuilt
       G.world.smoke(ctx, 12, H - 8, t, { h: 70, k: 1.4, a: 0.5 * (1 - clamp((endT - 1.5) / 6.5, 0, 1)) });
       const final = clamp(got / FULL, 0, 1);
-      const shownFrac = Math.min(final, endT / 7); // they assemble over a few seconds, up to what was caught
-      G.reveal.draw(ctx, W / 2, 30, 4, shownFrac, t);
+      // They assemble over a few seconds (up to what was caught), hold, then come apart the way they were built, eyes first.
+      // What the light kept is one warm star among the cold ones; then the dark, and the title comes back on its own.
+      const dissolve = clamp((endT - 9.5) / 3.5, 0, 1);
+      const shownFrac = Math.min(final, endT / 7) * (1 - dissolve);
+      if (dissolve < 1) G.reveal.draw(ctx, W / 2, 30, 4, shownFrac, t); // (its unrevealed-pixel shimmer would read as debris once they are gone)
       if (final >= 0.999 && endT > 8 && !purred) { purred = true; sfx('purr'); }
-      if (endT > 10 && Math.floor(t * 2) % 2) G.fx.textC(ctx, 'PRESS SPACE', 171, '#ccc', 1);
+      const sa = clamp((endT - 11) / 2.5, 0, 1);
+      if (sa > 0) {
+        const sx = W / 2, sy = 86, pl = 0.88 + 0.12 * Math.sin(t * 3);
+        ctx.globalAlpha = sa;
+        G.world.glow(ctx, sx, sy, R(16 * pl), '#ffd27a', 0.3);
+        ctx.fillStyle = '#ffe48a'; ctx.fillRect(sx - 6, sy, 13, 1); ctx.fillRect(sx, sy - 6, 1, 13);
+        ctx.fillStyle = '#fff6d0'; ctx.fillRect(sx - 1, sy - 1, 3, 3);
+        ctx.globalAlpha = 1;
+      }
+      const fade = clamp((endT - 16.5) / 2.2, 0, 1);
+      if (fade > 0) { ctx.fillStyle = `rgba(4,3,12,${fade})`; ctx.fillRect(0, 0, W, H); }
     },
 
     draw(ctx) {
