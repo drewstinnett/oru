@@ -2,46 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Oru & Ember</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oru &amp; Ember</title>
+<meta name="description" content="A pixel side-scroller about an early human, a saber-tooth cub, and a trip at the speed of light. Play in your browser, or set it up your way.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Oru &amp; Ember">
+<meta property="og:description" content="A pixel side-scroller about an early human, a saber-tooth cub, and a trip at the speed of light.">
+<meta property="og:url" content="https://drewstinnett.github.io/oru/">
+<meta property="og:image" content="https://drewstinnett.github.io/oru/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20shape-rendering='crispEdges'%3E%3Crect%20width='16'%20height='16'%20fill='%231c0f1e'/%3E%3Cpath%20d='M3%203h2v2h6V3h2v6h-1v3H4V9H3z'%20fill='%23ff9422'/%3E%3Crect%20x='5'%20y='7'%20width='2'%20height='2'%20fill='%231c0f1e'/%3E%3Crect%20x='9'%20y='7'%20width='2'%20height='2'%20fill='%231c0f1e'/%3E%3C/svg%3E">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; }
-  body { display: flex; align-items: center; justify-content: center; }
-  #game {
-    width: min(100vw, calc(100vh * 16 / 9));
-    aspect-ratio: 16 / 9;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-    background: #000;
+  :root {
+    --bg: #12101e; --panel: #1c182e; --line: #3a3358; --ink: #fff6dc; --dim: #b8aed0; --accent: #ffb43a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-  #pad { display: none; position: fixed; inset: auto 0 0 0; padding: 0 3vmin 3vmin; justify-content: space-between;
-         pointer-events: none; user-select: none; -webkit-user-select: none; }
-  #pad .grp { display: flex; gap: 2vmin; pointer-events: auto; }
-  #pad button { width: 16vmin; height: 16vmin; border-radius: 50%; border: 2px solid #ffffff55; background: #ffffff1a;
-                color: #fff; font: bold 5vmin monospace; touch-action: none; }
-  #pad button:active, #pad button.on { background: #ffffff55; }
-  @media (pointer: coarse) { #pad { display: flex; } }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--mono); }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 16px; }
+  main { width: 100%; max-width: 760px; }
+  h1 { margin: 0 0 8px; font-size: clamp(28px, 6vw, 44px); letter-spacing: 0.04em; }
+  .lede { margin: 0 0 24px; color: var(--dim); max-width: 52ch; }
+  .hero { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000 url(og.png) center / cover no-repeat; }
+  .hero iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .hero iframe { display: none; } }
+  .go { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0 14px; }
+  @media (max-width: 520px) { .go { grid-template-columns: 1fr; } }
+  .btn { display: block; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .btn b { display: block; font-size: 20px; letter-spacing: 0.04em; }
+  .btn span { color: var(--dim); font-size: 13px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1020; }
+  .btn.primary span { color: #4a3416; }
+  .keys { margin: 0; color: var(--dim); font-size: 13px; }
+  footer { margin-top: 28px; font-size: 13px; color: var(--dim); }
+  footer a { color: var(--ink); }
 </style>
 </head>
 <body>
-<canvas id="game" width="320" height="180"></canvas>
-<div id="pad">
-  <div class="grp"><button data-k="left">&lt;</button><button data-k="right">&gt;</button></div>
-  <div class="grp"><button data-k="act">B</button><button data-k="jump">A</button></div>
-</div>
-<script src="src/opts.js"></script>
-<script src="src/fx.js"></script>
-<script src="src/art.js"></script>
-<script src="src/audio.js"></script>
-<script src="src/sprites.js"></script>
-<script src="src/pet.js"></script>
-<script src="src/world.js"></script>
-<script src="src/reveal.js"></script>
-<script src="src/scenes/title.js"></script>
-<script src="src/scenes/valley.js"></script>
-<script src="src/scenes/loss.js"></script>
-<script src="src/scenes/travelers.js"></script>
-<script src="src/scenes/lightrun.js"></script>
-<script src="src/main.js"></script>
+<main>
+  <h1>Oru &amp; Ember</h1>
+  <p class="lede">A pixel side-scroller about an early human, a saber-tooth cub, and a trip at the speed of light.</p>
+  <div class="hero"><iframe src="play.html" title="A live look at the game" tabindex="-1" loading="lazy"></iframe></div>
+  <div class="go">
+    <a class="btn primary" href="play.html"><b>Play</b><span>Jump right in. No install, no sign-up.</span></a>
+    <a class="btn" href="setup.html"><b>Customise</b><span>Name her, pick a look, bring your own animal.</span></a>
+  </div>
+  <p class="keys">Arrows or A / D to move, Space to jump, S to interact, M to mute. Touch buttons appear on phones.</p>
+  <footer>Plain HTML canvas and WebAudio, no assets. <a href="https://github.com/drewstinnett/oru">Source on GitHub</a>.</footer>
+</main>
 </body>
 </html>
