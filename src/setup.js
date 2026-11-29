@@ -19,7 +19,11 @@
     values.forEach((v) => {
       const lab = document.createElement('label'); lab.className = 'choice';
       const inp = document.createElement('input'); inp.type = 'radio'; inp.name = group; inp.value = v;
-      inp.addEventListener('change', () => { st[group] = v; refresh(); });
+      inp.addEventListener('change', () => {
+        st[group] = v;
+        if (group === 'style') setScene('valley'); // the valley is where a style shows most, so show it there
+        refresh();
+      });
       lab.append(inp);
       if (draw) lab.append(draw(v));
       const t = document.createElement('span'); t.textContent = LABEL[v][0]; lab.append(t);
@@ -28,7 +32,11 @@
     });
   }
   const checkRadio = (group, v) => { const el = document.querySelector(`input[name=${group}][value=${v}]`); if (el) el.checked = true; };
-  choices($('styles'), 'style', SPEC.styles, null);
+  // each style card shows a real still of the valley in that style (assets/style-*.png, from capture/style-stills.js)
+  choices($('styles'), 'style', SPEC.styles, (k) => {
+    const im = document.createElement('img'); im.src = 'assets/style-' + k + '.png'; im.alt = ''; im.className = 'still'; im.loading = 'lazy';
+    return im;
+  });
   choices($('foods'), 'meat', SPEC.meats, (k) => {
     const s = G.spr.foods[k], c = document.createElement('canvas');
     c.width = s.w; c.height = s.h; c.getContext('2d').drawImage(s.r, 0, 0);
@@ -189,11 +197,11 @@
     }, 300);
   }
 
-  ['title', 'valley'].forEach((s) => $('tab-' + s).addEventListener('click', () => {
+  function setScene(s) {
     st.scene = s;
     ['title', 'valley'].forEach((o) => $('tab-' + o).setAttribute('aria-pressed', String(o === s)));
-    refresh();
-  }));
+  }
+  ['title', 'valley'].forEach((s) => $('tab-' + s).addEventListener('click', () => { setScene(s); refresh(); }));
 
   $('copy').addEventListener('click', async () => {
     const url = $('link').value;

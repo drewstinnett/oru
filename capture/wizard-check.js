@@ -32,6 +32,9 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   await page.fill('#name', 'biscuit the brave!!<>');
   check((await page.textContent('#name-echo')).includes('BISCUIT TH'), 'name is cleaned and capped (BISCUIT TH)');
   await page.locator('#styles label', { hasText: 'Cel' }).click();
+  check(await page.getAttribute('#tab-valley', 'aria-pressed') === 'true', 'choosing a style switches the preview to the valley');
+  check(await page.evaluate(() => [...document.querySelectorAll('#styles img.still')].length === 2 && [...document.querySelectorAll('#styles img.still')].every((i) => i.complete && i.naturalWidth > 0)),
+    'each style card shows a real still of that style');
   await page.locator('#foods label', { hasText: 'Fish' }).click();
   await page.setInputFiles('#file', { name: 'pet.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await page.waitForSelector('#editor:not([hidden])');

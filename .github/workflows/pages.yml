@@ -55,6 +55,7 @@ jobs:
           mkdir _site
           cp index.html play.html setup.html og.png _site/
           cp -r src _site/src
+          cp -r assets _site/assets
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
