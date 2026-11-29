@@ -22,7 +22,7 @@ Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `
 | --- | --- |
 | Arrows / A D | move (and steer in the tunnel) |
 | Space / Up / W | jump, confirm dialogue |
-| S / Down / E | interact: pet Ember, pick her up at the river |
+| S / Down / E | interact: pet Ember, pick them up at the river |
 | M | mute |
 
 ## Layout
@@ -41,8 +41,8 @@ Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `
 - `dev/sprites.html` sprite sheet viewer (`?s=6` for scale)
 
 ## Customise
-Open `setup.html` for a short wizard: her name, the art style, your own animal from a picture (crop it, clear its
-background, mirror it), and what she is fed. It previews the real game as you go and ends in a link you can play, bookmark
+Open `setup.html` for a short wizard: their name, the art style, your own animal from a picture (crop it, clear its
+background, mirror it), and what they are fed. It previews the real game as you go and ends in a link you can play, bookmark
 or send. Nothing is stored; the link is the whole setup, and plain `play.html` is always the original game.
 `capture/wizard-check.js` drives the wizard end to end.
 
@@ -51,13 +51,13 @@ or send. Nothing is stored; the link is the whole setup, and plain `play.html` i
 - `?scene=valley&x=1440` start partway through the valley
 - `?scene=lightrun&end=9&got=30` jump to the ending as if 30 photons were caught (60 = a complete Ember)
 - `?style=cel|pixel` art style, applied when sprites are baked (default `cel`: flat two-tone with inky lines; `pixel` is the shaded, dithered original)
-- `?name=Biscuit` what Ember is called where her name is shown (default `EMBER`; up to 10 of `A-Z 0-9 . ' ! ? -`)
+- `?name=Biscuit` what Ember is called where their name is shown (default `EMBER`; up to 10 of `A-Z 0-9 . ' ! ? -`)
 - `?meat=meat|fish|berries|egg` the food in the feeding scene (default `meat`)
-- `?look=ember|tabby|black|white|grey|calico|siamese` a premade coat for her. `ember` is the original saber-tooth cub; the others are
+- `?look=ember|tabby|black|white|grey|calico|siamese` a premade coat for Ember. `ember` is the original saber-tooth cub; the others are
   ordinary cats (same body and poses, no saber fangs). A `?pet=` picture overrides it
 - `?pet=<image url or data url>` use a picture as Ember's look: shrunk to the sprite grid, background cleared, posterised
   into the active style, outlined, and reused for every pose (squashed, bobbed or tilted). The game starts with the default
-  Ember and swaps the picture in when it loads; a bad or unreadable image leaves her as she was. Serve over http, or use a data URL, so the canvas may read it
+  Ember and swaps the picture in when it loads; a bad or unreadable image leaves the default Ember in place. Serve over http, or use a data URL, so the canvas may read it
 - `&petflip=1` the picture faces left, so mirror it
 - `?scene=lightrun&t=18` start partway through the light run (rift begins at 12s, fall at 40s)
 

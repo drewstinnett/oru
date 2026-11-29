@@ -1,5 +1,5 @@
-// Rebuilds Ember's picture from light. Each pixel of her sprite gets a threshold; the fraction of photons
-// caught decides which pixels come back. Order: outline, fur, stripes/cream, eyes, and the glint in her eye last.
+// Rebuilds Ember's picture from light. Each pixel of their sprite gets a threshold; the fraction of photons
+// caught decides which pixels come back. Order: outline, fur, stripes/cream, eyes, and the glint in their eye last.
 (function () {
   const G = (window.G = window.G || {});
   const { hash, clamp } = G.fx;

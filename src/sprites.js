@@ -177,7 +177,7 @@
   // ---- Ember's look ----------------------------------------------------------
   // The original is a saber-tooth cub. The premade looks are ordinary cats (?look=): same body and poses, a different coat,
   // no saber fangs. A look is a palette: coat ramps, stripe colour (or none), the eye's iris, optional patches, dark
-  // points (Siamese) and a rim colour that lifts her off the background.
+  // points (Siamese) and a rim colour that lifts them off the background.
   const overEll = (p, cx, cy, rx, ry, c) => {
     for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
       for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
@@ -190,7 +190,7 @@
     const K = Object.assign({ pink: C.pink, eye: C.eye, iris: '#8a4a18', stripe: null, fangs: false, patches: [], mask: null, rimAll: true }, o);
     K.legFar = K.legFar || K.catFar; K.legNear = K.legNear || K.cat; K.pawFar = K.pawFar || K.cream; K.pawNear = K.pawNear || K.cream;
     K.tailCol = K.tailCol || K.cat; K.earFar = K.earFar || K.catFar; K.earNear = K.earNear || K.cat;
-    // the colours the scenes that draw her as a few pixels (her tuft of fur, the overhead shot) use: o base, O light, h glint, d shade, s stripe, e inner ear, g glow
+    // the colours the scenes that draw Ember as a few pixels (the tuft of fur, the overhead shot) use: o base, O light, h glint, d shade, s stripe, e inner ear, g glow
     K.tuft = K.tuft || { o: K.cat.base, O: K.cat.hi, h: K.rim, d: K.cat.sh, s: K.stripe || K.cat.dk, e: K.cat.sh, g: K.rim };
     return K;
   };
@@ -239,7 +239,7 @@
       p.part((q) => q.ell(x1 + 1, y1, 2.7, 1.5, pawRp));
       if (claws === 'out') { // a swipe: three claws fanned out past the paw
         [[3.6, -1.4, 6.4, -2.6], [4, 0, 7.4, 0], [3.6, 1.4, 6.4, 2.6]].forEach(([a, b, c, d]) => p.line(x1 + a, y1 + b, x1 + c, y1 + d, '#ffffff'));
-      } else if (claws) { // at rest: two small white ticks just past the paw, so she is known to have them
+      } else if (claws) { // at rest: two small white ticks just past the paw, so they are known to have them
         p.px(x1 + 4.2, y1 - 0.6, '#ffffff'); p.px(x1 + 4.2, y1 + 0.4, '#ffffff');
       }
     };
@@ -350,7 +350,7 @@
       legs: lg([9, GY - 10, 8, GY - 4], [19, GY - 10, 21, GY - 4], [11, GY - 10, 11, GY - 3.5], [17, GY - 10, 18, GY - 3.5]),
       tail: [[4, GY - 12], [1.5, GY - 8], [2.5, GY - 4]],
     },
-    // before she trusts him: low and tight against the ground, ears flat, thin, eyes on him
+    // before they trust him: low and tight against the ground, ears flat, thin, eyes on him
     wary: {
       rear: [9, GY - 6], front: [17, GY - 7.5], head: [23, GY - 8.5], bodyR: 4.2, ears: 1, mouth: 0,
       legs: lg([10, GY - 5, 9, GY - 1.5], [17, GY - 6, 19, GY - 1.5], [12, GY - 5, 12, GY - 1.5], [15, GY - 6, 16, GY - 1.5]),

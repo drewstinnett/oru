@@ -1,17 +1,17 @@
 # Story notes (for the full game; nothing here is built yet)
 
 ## What the demo is
-Oru recovers Ember's **picture**: a flat image made of light that left her long ago. How much of her he gets
-depends on how many photons he caught (silhouette first, fur and stripes next, her eyes last; at a full catch
-she blinks and purrs). Above about 90% a faint hint of depth appears. That is the teaser.
+Oru recovers Ember's **picture**: a flat image made of light that left them long ago. How much of Ember he gets
+depends on how many photons he caught (silhouette first, fur and stripes next, their eyes last; at a full catch
+they blink and purr). Above about 90% a faint hint of depth appears. That is the teaser.
 
 ## What the full game does with it
-- **Third dimension.** The light-run rebuilds her as a volume, not an image: depth slabs first, then a form you
+- **Third dimension.** The light-run rebuilds Ember as a volume, not an image: depth slabs first, then a form you
   can walk around.
-- **Fourth dimension.** Ember becomes a single object across time: her whole life at once (cub, grown, the day
-  she was lost), because in spacetime the past is not gone, it is elsewhere on an axis. Photons are *moments*.
-  What you collect decides how much of her life you can walk along.
-- **Hard-sci-fi footing.** Light cones (you can only receive light from her past), block-universe spacetime,
+- **Fourth dimension.** Ember becomes a single object across time: their whole life at once (cub, grown, the day
+  they were lost), because in spacetime the past is not gone, it is elsewhere on an axis. Photons are *moments*.
+  What you collect decides how much of their life you can walk along.
+- **Hard-sci-fi footing.** Light cones (you can only receive light from their past), block-universe spacetime,
   and time dilation as the price: the valley ages while Oru does not.
 
 ## Science anchors (researched 2026-11-28)
@@ -21,7 +21,7 @@ fall and the ending *look* like so that it is true, not just neon.
   reaches us along several paths and at different times. SN Ares exploded about 8.8 billion years ago; one image was
   seen in August 2025 and two more are predicted in about 73 and 76 years, the longest delays predicted for a known
   lensed supernova ([phys.org](https://phys.org/news/2026-11-cosmic-magnifying-glass-reveal-supernova.html)).
-  Maps straight onto Ember: her light can come back by several routes, each showing a different time of her.
+  Maps straight onto Ember: their light can come back by several routes, each showing a different time of them.
   This is the honest basis for "photons are moments".
 - **Relativistic aberration and the headlight effect.** Near light speed the whole sky bunches into a cone ahead
   (about 2.6 degrees at 99.9% of c), the light ahead is brighter and blueshifted, and what is behind is dimmer and

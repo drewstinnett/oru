@@ -368,7 +368,7 @@
       ctx.restore();
     },
 
-    // In the side view, catching a photon sends a gold image of her up from him: this is how the game says what the
+    // In the side view, catching a photon sends a gold image of Ember up from him: this is how the game says what the
     // photons are. The first one is slower and larger so it registers; later ones are quick reminders.
     drawArrivalsRun(ctx) {
       const S = G.spr.ember, AGES = [{ spr: S.sit, k: 0.7 }, { spr: S.hop, k: 0.9 }, { spr: S.idle, k: 1 }];
@@ -495,7 +495,7 @@
       }
       ctx.globalAlpha = 1;
     },
-    // Each photon he catches is a moment of her: a gold image of Ember at one age (cub, young, grown) arrives out of the
+    // Each photon he catches is a moment of Ember: a gold image of Ember at one age (cub, young, grown) arrives out of the
     // light ahead, grows toward him and fades. Different ages stand for different arrival times of the same light.
     drawArrivals(ctx) {
       const S = G.spr.ember, AGES = [{ spr: S.sit, k: 0.7 }, { spr: S.hop, k: 0.9 }, { spr: S.idle, k: 1 }];
@@ -521,10 +521,10 @@
       ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, W, H);
       this.paintBackdrop(60);
       ctx.drawImage(comp.c, 0, 0);
-      // the thread of smoke from his own fire, still burning far behind, goes out while she is rebuilt
+      // the thread of smoke from his own fire, still burning far behind, goes out while they are rebuilt
       G.world.smoke(ctx, 12, H - 8, t, { h: 70, k: 1.4, a: 0.5 * (1 - clamp((endT - 1.5) / 6.5, 0, 1)) });
       const final = clamp(got / FULL, 0, 1);
-      const shownFrac = Math.min(final, endT / 7); // she assembles over a few seconds, up to what was caught
+      const shownFrac = Math.min(final, endT / 7); // they assemble over a few seconds, up to what was caught
       G.reveal.draw(ctx, W / 2, 30, 4, shownFrac, t);
       if (final >= 0.999 && endT > 8 && !purred) { purred = true; sfx('purr'); }
       if (endT > 10 && Math.floor(t * 2) % 2) G.fx.textC(ctx, 'PRESS SPACE', 171, '#ccc', 1);

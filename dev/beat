@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Append a quick story note to docs/INBOX.md.  Usage: dev/beat "Ember hums when the light is near"
-# Optional tag prefix: dev/beat "#ending she blinks first"
+# Optional tag prefix: dev/beat "#ending Ember blinks first"
 set -euo pipefail
 [ $# -gt 0 ] || { echo "usage: dev/beat <note>" >&2; exit 1; }
 f="$(cd "$(dirname "$0")/.." && pwd)/docs/INBOX.md"

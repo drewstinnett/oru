@@ -2,14 +2,14 @@
 // posterised into the active style (?style=), outlined like every other sprite, and then used for every pose.
 // A single picture cannot walk or purr, so the other poses are the same pixels squashed, bobbed or tilted on the grid.
 // The game starts with the default Ember and swaps this in when the image has loaded; any failure (bad URL, a
-// cross-origin image the canvas refuses to read) leaves her as she was.
+// cross-origin image the canvas refuses to read) leaves the default Ember in place.
 (function () {
   const G = (window.G = window.G || {});
   if (!G.opts.pet) return;
   const { Painter, OUTLINE } = G.art;
   const CEL = G.opts.style === 'cel';
   const CW = 34, CH = 28;          // same canvas as Ember's own poses (art box before the outline)
-  const BOX_W = 30, BOX_H = 22;    // the picture fits in this, bottom-centred so its feet land on her ground line
+  const BOX_W = 30, BOX_H = 22;    // the picture fits in this, bottom-centred so its feet land on the ground line
 
   // The picture, as a grid of {r,g,b} or null.
   function sample(img) {

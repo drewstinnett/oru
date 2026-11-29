@@ -36,11 +36,11 @@
         if (flags.endT > 14 && !flags.out) { flags.out = true; G.go('travelers'); }
       }
     },
-    // Her tuft of fur, hand-pixelled so it reads as hair and not a block: ragged top, three oranges, a dark stripe,
+    // Ember's tuft of fur, hand-pixelled so it reads as hair and not a block: ragged top, three oranges, a dark stripe,
     // and the loose strands flutter in the wind. Only this is saturated against the grey world.
     drawTuft(ctx, x, y) {
       const rows = ['...o..o..', '.oOhoOo.o', 'oOOohOoOo', 'odOdsoOd.', '..dod.d..'];
-      const col = G.spr.look.tuft; // her coat: orange for Ember, and whatever the chosen look is otherwise
+      const col = G.spr.look.tuft; // Ember's coat: orange by default, and whatever the chosen look is otherwise
       const sway = Math.sin(t * 3.1) > 0.35 ? 1 : 0;
       const px = [];
       rows.forEach((row, ry) => [...row].forEach((ch, rx) => {
@@ -77,7 +77,7 @@
       ctx.fillStyle = 'rgba(10,14,30,0.25)';
       ctx.fillRect(0, 0, G.W, G.H);
 
-      // her fur: drawn after the world loses its colour, so it is the only saturated thing left
+      // their fur: drawn after the world loses its colour, so it is the only saturated thing left
       this.drawTuft(ctx, Math.round(424 - cam), GROUND - 17);
 
       // one faint star in the grey daylight: he looks up at the place the fire taught him to look

@@ -1,9 +1,9 @@
 // Build-time options, read once from the URL so every later script sees the same constants. The game itself has no UI
 // for them: with no parameters it is the default game (cel style, Ember, meat). setup.html is a wizard that builds these URLs.
 //   ?style=cel|pixel               art style used when sprites are baked (default cel: flat two-tone, inky lines; pixel is the shaded, dithered original)
-//   ?name=Biscuit                  what Ember is called where her name is shown (default EMBER; max 10 of A-Z 0-9 .'!?-)
+//   ?name=Biscuit                  what Ember is called where their name is shown (default EMBER; max 10 of A-Z 0-9 .'!?-)
 //   ?meat=meat|fish|berries|egg    the food in the feeding scene (default meat)
-//   ?look=ember|tabby|black|white|grey|calico|siamese   a premade coat for her (default ember, the saber-tooth)
+//   ?look=ember|tabby|black|white|grey|calico|siamese   a premade coat for Ember (default ember, the saber-tooth)
 //   ?pet=<image url or data url>   use this picture, pixelated into the active style, as Ember's look
 //   &petflip=1                     the picture faces left, so mirror it
 (function () {

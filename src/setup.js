@@ -196,7 +196,7 @@
     }
     $('looks').classList.toggle('dim', !!st.pet); // a picture overrides the coat (st.pet is current by now)
     const cleaned = G.optsCleanName(st.name);
-    $('name-echo').innerHTML = cleaned ? `She will be called <b></b>.` : 'She will be called EMBER, as in the original.';
+    $('name-echo').innerHTML = cleaned ? `They will be called <b></b>.` : 'They will be called EMBER, as in the original.';
     if (cleaned) $('name-echo').querySelector('b').textContent = cleaned;
     const url = urlFor();
     $('link').value = url; $('play').href = url;

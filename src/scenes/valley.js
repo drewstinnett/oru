@@ -1,5 +1,5 @@
-// Scene 1: the valley. Oru finds a starving cub, names her Ember, and they become a family:
-// feeding, play, a river she won't cross, a campfire under the stars. Then the storm takes her.
+// Scene 1: the valley. Oru finds a starving cub, names them Ember, and they become a family:
+// feeding, play, a river they won't cross, a campfire under the stars. Then the storm takes them.
 (function () {
   const G = (window.G = window.G || {});
   G.scenes = G.scenes || {};
@@ -8,7 +8,7 @@
   const RX0 = 780, RX1 = 880, BED = 7; // river span and how far its bed sits below the bank
   const FIRE_X = 1520;
   const HOME_X = 30; // Oru's own fire, where he starts
-  const ROCK0 = 240, ROCK1 = 266; // the rock she keeps to at the start
+  const ROCK0 = 240, ROCK1 = 266; // the rock they keep to at the start
   const sfx = (n) => G.audio && G.audio.sfx(n);
 
   const solids = [
@@ -56,9 +56,9 @@
   }
   const startCs = (name, events, len) => { cs = { name, t: 0, done: {}, events, len }; };
 
-  // She has had it hard: nothing here is quick. He stops, crouches, leaves the meat, turns his back and walks off.
-  // Only once he is not looking does she come down and eat, fast, with one eye on him.
-  const leash = () => 25 + (5 - bond) * 8; // how far behind him she trails; closes as she trusts him
+  // Ember has had it hard: nothing here is quick. He stops, crouches, leaves the meat, turns his back and walks off.
+  // Only once he is not looking do they come down and eat, fast, with one eye on him.
+  const leash = () => 25 + (5 - bond) * 8; // how far behind him they trail; closes as they trust him
 
   const FEED = () => [
     { at: 0.1, do: () => { g.dir = 1; em.state = 'wait'; em.sprite = 'wary'; } },
@@ -74,8 +74,8 @@
     { at: 16.2, do: () => { cs = null; } },
   ];
 
-  // She does not rush. Oru sits facing the fire and points at the stars, giving her room; she creeps in out of the dark in
-  // stops and starts, and only when she reaches him does she curl up (settleCamp). Then the camera rises to look straight down.
+  // Ember does not rush. Oru sits facing the fire and points at the stars, giving them room; they creep in out of the dark in
+  // stops and starts, and only when they reach him do they curl up (settleCamp). Then the camera rises to look straight down.
   const CAMP = () => [
     { at: 3, do: () => { g.sprite = 'sit'; g.dir = 1; } },
     { at: 4, do: () => { em.state = 'creep'; em.sprite = null; em.cyc = 0; } },
@@ -83,7 +83,7 @@
     { at: 8.5, do: () => { G.caption('EVERY STAR IS A LITTLE OLD.', 4.2); } },
     { at: 13, do: () => { g.sprite = 'sit'; } },
   ];
-  const CAMP_GOAL = FIRE_X - 24; // where she lies down, against his side
+  const CAMP_GOAL = FIRE_X - 24; // where they lie down, against his side
   function settleCamp() {
     const A = cs.t;
     em.state = 'camp'; em.sprite = 'sleep'; heartsAt(em.x, em.y - 14, 3); sfx('purr');
@@ -160,7 +160,7 @@
     updateOru(dt, I) {
       let move = cs || leaving > 1.5 ? 0 : (I.right ? 1 : 0) - (I.left ? 1 : 0);
       const inRiver = g.x > RX0 && g.x < RX1;
-      // Ember won't cross: the bank is a wall until she is being carried.
+      // Ember won't cross: the bank is a wall until they are being carried.
       if (!em.carried && !flags.crossed && g.x >= RX0 - 8 && move > 0) {
         move = 0;
       }
@@ -196,8 +196,8 @@
       em.anim += Math.abs(em.vx) * dt * 0.12;
     },
 
-    // Before she trusts him. Anything that reads as a threat (walking at her, jumping) sends her back and resets the
-    // calm; standing still at a distance builds it. Nothing on screen says so: only her posture changes.
+    // Before they trust him. Anything that reads as a threat (walking at them, jumping) sends them back and resets the
+    // calm; standing still at a distance builds it. Nothing on screen says so: only their posture changes.
     updateWary(dt, dx) {
       const d = Math.abs(dx), moving = Math.abs(g.vx) > 1 || !g.onGround;
       em.flinch = Math.max(0, em.flinch - dt);
@@ -205,7 +205,7 @@
       if (d < 52 && moving && em.swipeCd <= 0) { em.swipe = 0.5; em.swipeCd = 3; sfx('hiss'); } // too close: claws out
       if (d < 105 && moving) {
         em.trust = 0; em.flinch = 0.35;
-        em.x = clamp(em.x + (dx < 0 ? 1 : -1) * 36 * dt, ROCK0, ROCK1); // she is on her rock, so there is little room to go
+        em.x = clamp(em.x + (dx < 0 ? 1 : -1) * 36 * dt, ROCK0, ROCK1); // they are on their rock, so there is little room to go
       } else if (d > 14 && d < 120) em.trust = Math.min(1, em.trust + dt / 2.2);
       else em.trust = Math.max(0, em.trust - dt * 0.5);
     },
@@ -248,16 +248,16 @@
       }
 
       if (em.state === 'follow') {
-        // Once she is his friend, if he just stands there she bats at his boot with her claws out, then purrs. Spicy, and loved.
+        // Once they are his friend, if he just stands there they bat at his boot with their claws out, then purr. Spicy, and loved.
         if (bond >= 2 && Math.abs(g.vx) < 1 && g.onGround && Math.abs(dx) < 60 && !cs) {
           em.idle = (em.idle || 0) + dt;
           if (em.idle > 4 && em.swipeCd <= 0) { em.swipe = 0.45; em.swipeCd = 9; em.idle = 0; em.batLove = 0.55; em.dir = dx >= 0 ? 1 : -1; }
         } else em.idle = 0;
         if (em.batLove > 0) { em.batLove -= dt; if (em.batLove <= 0) { heartsAt(em.x, em.y - 22, 3); sfx('purr'); } }
         let tx = g.x - g.dir * leash();
-        if (bond < 3 && dx * g.dir < 0) tx = em.x; // ahead of him: she holds her ground and lets him pass
+        if (bond < 3 && dx * g.dir < 0) tx = em.x; // ahead of him: they hold their ground and let him pass
         if (!flags.crossed && tx > RX0 - 14) tx = RX0 - 14;
-        // she runs to catch up, faster the further behind she is; she never snaps to him (only if long offscreen)
+        // they run to catch up, faster the further behind they are; they never snap to him (only if long offscreen)
         const cap = 110 + clamp(Math.abs(dx) - 60, 0, 220) * 1.1;
         em.vx = clamp((tx - em.x) * 3, -cap, cap);
         if (Math.abs(dx) > 700 && (flags.crossed || g.x < RX0)) { em.x = g.x - g.dir * 40; }
@@ -284,7 +284,7 @@
         const tx = RX0 + 30 + Math.sin(em.st * 1.6) * 22;
         em.vx = clamp((tx - em.x) * 2, -90, 90);
         if (em.onGround && Math.floor(em.st * 2.2) !== Math.floor((em.st - dt) * 2.2)) { em.vy = -150; this.splashAt(em.x, GROUND + 2, 6); sfx('splash'); }
-        if (em.st > 4.2 || Math.abs(dx) > 110) { em.state = 'follow'; } // Oru walked on: she leaves the water and follows
+        if (em.st > 4.2 || Math.abs(dx) > 110) { em.state = 'follow'; } // Oru walked on: they leave the water and follow
       } else if (em.state === 'run') {
         em.vx = 160;
         if (em.x > WORLD + 40) em.state = 'gone';
@@ -360,7 +360,7 @@
       E(-34, 5, 11, 8.5, '#9a3f22'); E(-36, 3, 2, 1.4, '#4a170f'); E(-31, 9, 2, 1.4, '#4a170f');
       E(-25, 12, 7, 3.4, '#f6bc90'); E(-22, 14, 3.4, 2.6, '#5a3a22'); E(-28, -3, 7, 3, '#f6bc90');
       E(-35, 0, 6.6, 6, '#2a170e'); E(-30.5, 0.4, 2.6, 3, '#f6bc90'); E(-29.6, 2.2, 2, 2, '#c2652a');
-      // Ember, curled against his side (she breathes), head tucked toward the fire, tail around her
+      // Ember, curled against his side (they breathe), head tucked toward the fire, tail around them
       const L = G.spr.look;
       const br = 1 + 0.035 * Math.sin(t * 1.6);
       E(-25, 18.5, 5.5, 2.2, L.catFar.base); E(-29, 19.5, 2, 1.6, L.tuft.s);
@@ -414,7 +414,7 @@
         G.drawSpr(ctx, emberFrame(), em.x - cam, y, em.dir);
         if (em.state === 'sleep' && Math.floor(t * 1.5) % 2 === 0) G.fx.text(ctx, 'Z', em.x - cam + 6, em.y - 26, '#fff');
       }
-      // carried: she lies across the back of his shoulders, so she is drawn first and his head and arms stay in front
+      // carried: they lie across the back of his shoulders, so they are drawn first and his head and arms stay in front
       if (em.carried) G.drawSpr(ctx, emberFrame(), g.x - cam + g.dir, g.y - 9, g.dir);
       G.drawSpr(ctx, oruFrame(), g.x - cam, g.y + 1, g.dir);
 
@@ -439,7 +439,7 @@
       if (cs && cs.name === 'camp') { [[120, 56], [90, 42], [60, 30]].forEach(([rx, ry]) => { ctx.globalAlpha = 0.04; W.ellFill(ctx, FIRE_X - cam, GROUND - 8, rx, ry, '#ffb04a'); }); ctx.globalAlpha = 1; }
       if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.8})`; ctx.fillRect(0, 0, G.W, G.H); }
 
-      // diegetic hint: a small glyph over Ember when she needs carrying
+      // diegetic hint: a small glyph over Ember when they need carrying
       if (!em.carried && !flags.crossed && g.x >= RX0 - 8 && Math.floor(t * 2.5) % 3 !== 0) {
         const hx = Math.round(em.x - cam), hy = Math.round(em.y - 36);
         ctx.fillStyle = '#0e0818'; ctx.fillRect(hx - 6, hy - 2, 13, 13);

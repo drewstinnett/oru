@@ -11,7 +11,7 @@
   // Short and oblique on purpose: the cost is implied, and Oru answers with one word.
   const LINES = [
     ['TRAVELERS', 'WE HEARD YOU CALLING.'],
-    ['TRAVELERS', 'HER LIGHT IS STILL TRAVELLING.'],
+    ['TRAVELERS', 'THEIR LIGHT IS STILL TRAVELLING.'],
     ['ORU', '...STARS.'],
     ['TRAVELERS', 'WE CAN TAKE YOU TO IT.'],
     ['TRAVELERS', 'THE VALLEY WILL NOT WAIT FOR YOU.'],

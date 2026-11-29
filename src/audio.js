@@ -257,7 +257,7 @@
       const R = A.recon, s = i % 32;
       if (s === 0) [48, 60, 64, 67, 74].forEach((m) => V.pad(m, t0, sd * 36, 0.04 + 0.03 * R, o, 900 + 900 * R, 8));
       if (i < 8 || s === 0) V.bass(36, t0, sd * 30, 0.18, o, 220);
-      // her theme comes back only as far as she does; a complete Ember gets the whole phrase and its resolution
+      // their theme comes back only as far as they do; a complete Ember gets the whole phrase and its resolution
       const notes = Math.floor(R * THEME.length + 0.001);
       if (s % 4 === 0 && s / 4 < THEME.length && i >= 8 && s / 4 < notes) V.pluck(THEME[s / 4], t0, 2.2, 0.14, o, 'triangle', 0.9, 0.5);
       if (R >= 0.999 && s === 0 && i >= 32) V.bell(84, t0, 0.08, o);
