@@ -54,7 +54,7 @@
     },
     draw(ctx) {
       const pal = G.world.storm;
-      G.world.draw(ctx, cam, pal, GROUND, { sun: false, t, flowers: false });
+      G.world.draw(ctx, cam, pal, GROUND, { sun: false, t, flowers: false, erupt: 0.7 }); // the mountain is still burning behind them
       G.world.drawSolids(ctx, solids, cam, pal);
       // paw prints fading toward the end
       for (let i = 0; i < 10; i++) {

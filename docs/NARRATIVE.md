@@ -47,5 +47,10 @@ At the campfire they still will not rush: they creep in from the dark in stops a
 less), sit close, and only then curl against him. The camera then rises to look straight down on the two of them
 at the fire, which is where the second line of the scene lands.
 
+## Why Ember runs
+The mountain blows. A boom, the ground shaking, a lava fountain and an ash plume over the horizon, the sky going red and
+embers and ash falling. Ember freezes and stares at it, looks back at Oru (who reaches out), and then bolts. The mountain
+is still burning behind them in the grey world after, so the loss has a cause that is never explained. No caption.
+
 ## Line budget
 Keep `capture/text-budget.js` green. If a new line is added, another has to go.

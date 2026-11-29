@@ -134,6 +134,24 @@
           ellFill(ctx, vx + Math.sin(i * 2 + t * 0.3) * 4 + age * 14, ground - 72 - age * 44, 5 + age * 7, 4 + age * 5, mix(pal.volc, pal.cloud, 0.45));
         }
         ctx.globalAlpha = 1;
+        const er = opts.erupt || 0; // 0..1: the mountain blows. A lava fountain, an ash plume climbing and spreading, lava down the slope.
+        if (er > 0) {
+          ctx.globalAlpha = 0.35 * er; ellFill(ctx, vx, ground - 70, 26 * er + 6, 14 * er + 4, '#ff6a1a');
+          for (let i = 0; i < 30; i++) {
+            const ph = (t * 0.8 + i / 30) % 1, sx = (hash(i * 1.3) - 0.5) * 64 * er;
+            const fx = vx + sx * ph, fy = ground - 70 - (96 * ph - 84 * ph * ph) * er * (0.6 + hash(i) * 0.6);
+            ctx.globalAlpha = (1 - ph * 0.6) * er; ctx.fillStyle = ph < 0.45 ? '#ffd25a' : ph < 0.75 ? '#ff7a2a' : '#c02820';
+            ctx.fillRect(Math.round(fx), Math.round(fy), ph < 0.3 ? 2 : 1, ph < 0.3 ? 2 : 1);
+          }
+          for (let j = 0; j < 9; j++) {
+            const age = (t * 0.22 + j / 9) % 1;
+            ctx.globalAlpha = (1 - age) * 0.85 * er;
+            ellFill(ctx, vx + Math.sin(j * 2.3 + t * 0.4) * 6 + age * 26, ground - 74 - age * 96 * er, 8 + age * 24, 6 + age * 15, mix(pal.volc, '#1a1418', 0.55));
+          }
+          ctx.globalAlpha = er; ctx.fillStyle = '#ff7a2a';
+          for (let x = 4; x < 48; x++) if (hash(x * 1.7 + Math.floor(t * 6)) > 0.4) ctx.fillRect(Math.round(vx + x * 0.9), Math.round(ground - (74 - x * 0.9 * 1.05) + 1), 1, 2);
+          ctx.globalAlpha = 1;
+        }
       }
     }
 

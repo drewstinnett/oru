@@ -23,7 +23,7 @@
   ];
   const groundAt = (x) => (x > RX0 && x < RX1 ? GROUND + BED : GROUND);
 
-  let homeFlare, g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars;
+  let erupt, shake, homeFlare, g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars;
 
   const heartsAt = (x, y, n = 5) => {
     for (let i = 0; i < n; i++) hearts.push({ x: x + (i - (n - 1) / 2) * 6, y, vy: -16 - (i % 3) * 5, life: 1.5 });
@@ -32,6 +32,7 @@
     const S = G.spr.ember;
     if (em.sprite) return S[em.sprite];
     if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? S.sleep2 : S.sleep;
+    if (em.state === 'startle') return em.st < 0.5 ? S.flinch : S.wary;
     if (em.swipe > 0) return S.swipe;
     if (em.state === 'creep') return Math.abs(em.vx) > 8 ? S.walk[Math.floor(em.anim) % 4] : em.x > FIRE_X - 60 ? S.sit : S.wary;
     if (em.state === 'wary') return em.flinch > 0 ? S.flinch : em.trust > 0.45 ? S.sit : S.wary;
@@ -83,6 +84,14 @@
     { at: 8.5, do: () => { G.caption('EVERY STAR IS A LITTLE OLD.', 4.2); } },
     { at: 13, do: () => { g.sprite = 'sit'; } },
   ];
+  // Why they run: the volcano blows. A boom, the ground shaking, a lava fountain and an ash plume, embers and ash falling.
+  // Ember freezes and stares at it, looks back at Oru, who reaches out, and then bolts. No words.
+  const BOOM = () => [
+    { at: 0.05, do: () => { flash = 1; shake = 1; erupt = 0.15; sfx('boom'); em.state = 'startle'; em.st = 0; em.dir = 1; } },
+    { at: 1.5, do: () => { g.sprite = 'wave'; g.dir = 1; em.dir = -1; } },
+    { at: 2.6, do: () => { em.state = 'run'; } },
+    { at: 3.6, do: () => { g.sprite = null; cs = null; } },
+  ];
   const CAMP_GOAL = FIRE_X - 24; // where they lie down, against his side
   function settleCamp() {
     const A = cs.t;
@@ -101,7 +110,7 @@
       em = { x: 253, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'wary', anim: 0, onGround: true, happy: 0, carried: false, trust: 0, flinch: 0 };
       fly = { on: false };
       hearts = []; splash = []; flags = {}; cs = null;
-      cam = 0; t = 0; bond = 0; homeFlare = 0; flash = 0; leaving = 0; nameShow = 0;
+      cam = 0; t = 0; bond = 0; erupt = 0; shake = 0; homeFlare = 0; flash = 0; leaving = 0; nameShow = 0;
       stars = Array.from({ length: 70 }, (_, i) => ({ x: hash(i) * 320, y: hash(i + 9) * 100, p: hash(i + 3) * 6 }));
       this.debugStart();
     },
@@ -114,6 +123,7 @@
       flags.meetStarted = flags.friends = true; bond = 3;
       if (x > RX1) flags.crossed = true;
       if (x > 520) flags.fly = true;
+      if (x > FIRE_X) flags.camped = flags.campStarted = true; // started past the fire: the camp is behind us
     },
 
     update(dt) {
@@ -121,6 +131,8 @@
       const I = G.input;
       nameShow = Math.max(0, nameShow - dt);
       flash = Math.max(0, flash - dt * 2);
+      shake = Math.max(0, shake - dt * 0.7);
+      if (erupt > 0) erupt = Math.min(1, erupt + dt * 0.55); // once it starts, the mountain keeps getting worse
       em.happy = Math.max(0, em.happy - dt);
       em.swipe = Math.max(0, (em.swipe || 0) - dt); em.swipeCd = Math.max(0, (em.swipeCd || 0) - dt);
       homeFlare = Math.max(0, homeFlare - dt / 1.4);
@@ -266,9 +278,7 @@
           fly = { on: true, x: g.x + 90, pt: 0 };
           em.state = 'play';
         }
-        if (g.x > 1720 && !flags.run) {
-          flags.run = true; em.state = 'run'; flash = 1; sfx('boom');
-        }
+        if (g.x > 1720 && !flags.run && !cs) { flags.run = true; startCs('boom', BOOM(), 3.6); } // the mountain blows
         if (g.vy < -100 && em.onGround) em.jumpIn = 0.12;
       } else if (em.state === 'play') {
         fly.pt += dt;
@@ -285,6 +295,8 @@
         em.vx = clamp((tx - em.x) * 2, -90, 90);
         if (em.onGround && Math.floor(em.st * 2.2) !== Math.floor((em.st - dt) * 2.2)) { em.vy = -150; this.splashAt(em.x, GROUND + 2, 6); sfx('splash'); }
         if (em.st > 4.2 || Math.abs(dx) > 110) { em.state = 'follow'; } // Oru walked on: they leave the water and follow
+      } else if (em.state === 'startle') {
+        em.st += dt; em.vx = 0; // frozen, staring at it
       } else if (em.state === 'run') {
         em.vx = 160;
         if (em.x > WORLD + 40) em.state = 'gone';
@@ -371,10 +383,17 @@
     },
 
     draw(ctx) {
+      const shaking = shake > 0;
+      if (shaking) { ctx.save(); ctx.translate(Math.round((Math.random() - 0.5) * 5 * shake), Math.round((Math.random() - 0.5) * 5 * shake)); }
+      this.drawScene(ctx);
+      if (shaking) ctx.restore();
+    },
+
+    drawScene(ctx) {
       const d1 = clamp((g.x - 1250) / 220, 0, 1), d2 = clamp((g.x - 1560) / 220, 0, 1);
       const W = G.world;
       const pal = d2 > 0 ? W.mixPal(W.dusk, W.storm, d2) : W.mixPal(W.day, W.dusk, d1);
-      W.draw(ctx, cam, pal, GROUND, { t, sun: d1 < 0.85, birds: d1 < 0.3, flowers: d1 < 0.9 });
+      W.draw(ctx, cam, pal, GROUND, { t, sun: d1 < 0.85, birds: d1 < 0.3, flowers: d1 < 0.9, erupt });
       if (d1 > 0.45) {
         for (const s of stars) {
           ctx.fillStyle = Math.sin(t * 2 + s.p) > 0 ? '#fff6dc' : '#8a80b0';
@@ -433,6 +452,15 @@
       if (d2 > 0.2) W.rain(ctx, t, (d2 - 0.2) / 0.8);
       if (d1 > 0) { ctx.fillStyle = `rgba(14,10,40,${d1 * 0.22 + d2 * 0.15})`; ctx.fillRect(0, 0, G.W, G.H); }
       if (cs && cs.name === 'camp') { [[120, 56], [90, 42], [60, 30]].forEach(([rx, ry]) => { ctx.globalAlpha = 0.04; W.ellFill(ctx, FIRE_X - cam, GROUND - 8, rx, ry, '#ffb04a'); }); ctx.globalAlpha = 1; }
+      if (erupt > 0) { // the sky goes red and burning ash and embers fall across everything
+        ctx.fillStyle = `rgba(255,70,20,${0.1 * erupt})`; ctx.fillRect(0, 0, G.W, G.H);
+        for (let i = 0; i < 46; i++) {
+          const fx = (((hash(i * 3.1) * G.W - t * (8 + hash(i) * 10)) % G.W) + G.W) % G.W, fy = (hash(i + 7) * G.H + t * (26 + hash(i + 3) * 40)) % G.H;
+          ctx.globalAlpha = erupt * 0.9; ctx.fillStyle = i % 3 === 0 ? '#ff9a3a' : '#9a949c';
+          ctx.fillRect(Math.round(fx), Math.round(fy), i % 3 === 0 ? 1 : 2, 1);
+        }
+        ctx.globalAlpha = 1;
+      }
       if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.8})`; ctx.fillRect(0, 0, G.W, G.H); }
 
       // diegetic hint: a small glyph over Ember when they need carrying
