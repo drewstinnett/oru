@@ -65,7 +65,7 @@
 
   // ---- captions ----------------------------------------------------------
   G.cap = null;
-  G.caption = (text, dur = 3) => { G.cap = { text, t: 0, dur }; };
+  G.caption = (text, dur = 3) => { G.cap = { text: G.pn(text), t: 0, dur }; }; // G.pn: the chosen names and pronouns
   function drawCaption(dt) {
     if (!G.cap) return;
     const c = G.cap;

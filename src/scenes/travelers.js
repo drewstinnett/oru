@@ -15,7 +15,7 @@
     ['ORU', '...STARS.'],
     ['TRAVELERS', 'WE CAN TAKE YOU TO IT.'],
     ['TRAVELERS', 'THE VALLEY WILL NOT WAIT FOR YOU.'],
-  ].map(([who, text]) => [who, G.pn(text)]); // THEIR becomes HER / HIS if the player chose other pronouns for Ember
+  ].map(([who, text]) => [G.pn(who), G.pn(text)]); // THEIR becomes HER / HIS if the player chose other pronouns for Ember
   const BEAM_X = 232;
   const ALIENS = [{ kind: 0, dx: -24, seed: 0.1, at: 2.6 }, { kind: 1, dx: 0, seed: 0.45, at: 3.4 }, { kind: 2, dx: 24, seed: 0.8, at: 4.2 }];
 
@@ -177,7 +177,7 @@
         const full = LINES[line][1].length;
         const before = Math.floor(chars);
         chars = Math.min(full, chars + dt * 42);
-        if (Math.floor(chars) !== before && Math.floor(chars) % 2 === 0) sfx(LINES[line][0] === 'ORU' ? 'blipLow' : 'blipAlien');
+        if (Math.floor(chars) !== before && Math.floor(chars) % 2 === 0) sfx(LINES[line][0] === G.opts.oru ? 'blipLow' : 'blipAlien');
         if (G.input.jumpPressed) {
           if (chars < full) chars = full;
           else if (line < LINES.length - 1) { line++; chars = 0; }
@@ -224,9 +224,9 @@
     drawDialogue(c) {
       const [who, txt] = LINES[line];
       const hue = t * 80;
-      const col = who === 'ORU' ? '#f2b88c' : hsl(hue, 100, 70);
+      const col = who === G.opts.oru ? '#f2b88c' : hsl(hue, 100, 70);
       c.fillStyle = 'rgba(6,3,14,0.9)'; c.fillRect(6, 4, 308, 54);
-      c.strokeStyle = who === 'ORU' ? '#f2b88c' : hsl(hue, 100, 60); c.strokeRect(6.5, 4.5, 307, 53);
+      c.strokeStyle = who === G.opts.oru ? '#f2b88c' : hsl(hue, 100, 60); c.strokeRect(6.5, 4.5, 307, 53);
       if (who) G.fx.text(c, who, 12, 8, col);
       const shown = G.fx.wrap(txt.slice(0, Math.floor(chars)), 48);
       shown.forEach((l, i) => G.fx.text(c, l, 12, 19 + i * G.fx.LH, '#fff6dc'));

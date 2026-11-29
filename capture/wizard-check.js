@@ -37,6 +37,13 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
     'each style card shows a real still of that style');
   await page.locator('#foods label', { hasText: 'Fish' }).click();
   check((await page.textContent('#name-echo')).startsWith('They will'), 'pronouns default to they/them');
+  await page.fill('#oru-name', 'kai');
+  await page.locator('#orupn label', { hasText: 'She / her' }).click();
+  await page.locator('#skin label', { hasText: 'Deep' }).click();
+  await page.locator('#hair label', { hasText: 'White' }).click();
+  await page.locator('#tunic label', { hasText: 'Indigo' }).click();
+  { const l = await page.inputValue('#link'); check(['oru=KAI', 'orupn=she', 'skin=deep', 'hair=white', 'tunic=indigo'].every((x) => l.includes(x)), 'the hero\'s name, pronouns, skin, hair and tunic go in the link'); }
+  check((await page.textContent('.oru-name')) === 'kai', 'the wizard calls the hero by the chosen name');
   await page.locator('#pronouns label', { hasText: 'She / her' }).click();
   check((await page.textContent('#name-echo')).startsWith('She will'), 'choosing pronouns changes the wizard\'s own wording');
   check((await page.inputValue('#link')).includes('pronouns=she'), 'chosen pronouns go in the link');
@@ -83,6 +90,9 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   const [a, b] = [await game.evaluate(() => G.spr.ember.idle.r.toDataURL()), await def.evaluate(() => G.spr.ember.idle.r.toDataURL())];
   check(a !== b, 'launch link plays the game with the custom Ember');
   check(await game.evaluate(() => G.opts.pronouns === 'she' && G.pn('THEIR LIGHT') === 'HER LIGHT'), 'game uses the chosen pronouns for its in-game text');
+  check(await game.evaluate(() => G.opts.oru === 'KAI' && G.opts.skin === 'deep' && G.opts.hair === 'white' && G.opts.tunic === 'indigo'), 'game reads the hero options back');
+  check(await game.evaluate(() => G.pn('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.')) === 'KAI DOES NOT UNDERSTAND. BUT SHE REMEMBERS.', 'the hero\'s name and pronouns reach the in-game text');
+  check(await game.evaluate(() => G.spr.oru.idle.r.toDataURL()) !== await def.evaluate(() => G.spr.oru.idle.r.toDataURL()), 'the hero is painted in the chosen colours');
   check(await game.evaluate(() => G.opts.style === 'pixel' && G.opts.name === 'BISCUIT TH' && G.opts.meat === 'fish'), 'game reads the same options back');
 
   // a coat on its own: the link plays the game with that coat
@@ -96,6 +106,22 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   check(await cg.evaluate(() => G.opts.look === 'calico'), 'game reads the coat back');
   check(await cg.evaluate(() => G.spr.ember.idle.r.toDataURL()) !== b, 'launch link plays the game with that coat');
   await cat.close(); await cg.close();
+
+  // Surprise me picks every looks-only option and shows it; "different every time" writes random=1 and no explicit looks
+  const sur = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  sur.on('pageerror', (e) => errors.push('surprise pageerror: ' + e.message));
+  await sur.goto('file://' + root + '/setup.html');
+  await sur.click('#surprise');
+  check(await sur.evaluate(() => ['look', 'skin', 'hair', 'tunic', 'meat'].every((g) => document.querySelector(`input[name=${g}]:checked`))) && !(await sur.inputValue('#link')).includes('random'),
+    'Surprise me picks every looks-only option and keeps them visible in the link');
+  await sur.check('#rand-every');
+  const rl = await sur.inputValue('#link');
+  check(rl.includes('random=1') && !/[?&](look|skin|hair|tunic|meat)=/.test(rl), 'a different game every time writes random=1 instead of explicit looks');
+  const rg = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  rg.on('pageerror', (e) => errors.push('random pageerror: ' + e.message));
+  await rg.goto(rl); await rg.waitForTimeout(800);
+  check(await rg.evaluate(() => G.opts.random === true && G.optsSpec.looks.includes(G.opts.look) && G.optsSpec.skins.includes(G.opts.skin)), 'the random link plays a valid random game');
+  await sur.close(); await rg.close();
 
   await page.click('#reset');
   check((await page.inputValue('#link')).endsWith('play.html'), 'Start over returns to the default link');

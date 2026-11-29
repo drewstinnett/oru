@@ -16,6 +16,14 @@
     stripe: '#3a0e04', pink: '#ee5a86', eye: '#1c0c28',
   };
 
+  // Oru's colours (?skin ?hair ?tunic). Only overridden when chosen, so the defaults stay the original pixels.
+  {
+    const PL = G.optsSpec.palettes, O = G.opts;
+    if (O.skin !== 'light') { C.skin = ramp(PL.skin[O.skin][0]); C.skinFar = ramp(PL.skin[O.skin][1]); }
+    if (O.hair !== 'dark') { C.hair = ramp(PL.hair[O.hair][0], { hi: 0.4 }); C.beard = ramp(PL.hair[O.hair][1], { hi: 0.3 }); }
+    if (O.tunic !== 'rust') { C.fur = ramp(PL.tunic[O.tunic][0], { hi: 0.3 }); C.spot = PL.tunic[O.tunic][1]; }
+  }
+
   // ---- Oru ----------------------------------------------------------------
   // Pose: dy (upper body offset), hd (extra head drop), crouch (pelvis drop), sit,
   // legs [far, near] = {dx, lift, kf}, arms [far, near] = {x, y} hand offset from shoulder.

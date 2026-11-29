@@ -12,7 +12,7 @@
     cel: ['Cel', 'Flat two-tone with inky lines. The default.'], pixel: ['Pixel', 'The shaded, dithered original look.'],
     meat: ['Meat', ''], fish: ['Fish', ''], berries: ['Berries', ''], egg: ['Egg', ''] };
 
-  const fresh = () => ({ name: '', pronouns: SPEC.pronounDefault, style: SPEC.styleDefault, look: 'ember', meat: 'meat', img: null, crop: null, bg: 'auto', pick: null, tol: 60, flip: false, pet: '', scene: 'title' });
+  const fresh = () => ({ name: '', oru: '', orupn: SPEC.oruPronounDefault, skin: 'light', hair: 'dark', tunic: 'rust', random: false, pronouns: SPEC.pronounDefault, style: SPEC.styleDefault, look: 'ember', meat: 'meat', img: null, crop: null, bg: 'auto', pick: null, tol: 60, flip: false, pet: '', scene: 'title' });
   let st = fresh();
 
   // ---- radio groups ---------------------------------------------------------
@@ -29,13 +29,18 @@
       });
       lab.append(inp);
       if (draw) lab.append(draw(v));
-      const t = document.createElement('span'); t.textContent = LABEL[v][0]; lab.append(t);
-      if (LABEL[v][1]) { const d = document.createElement('small'); d.style.color = 'var(--dim)'; d.textContent = LABEL[v][1]; lab.append(d); }
+      const [label, sub] = LABEL[v] || [v[0].toUpperCase() + v.slice(1), ''];
+      const t = document.createElement('span'); t.textContent = label; lab.append(t);
+      if (sub) { const d = document.createElement('small'); d.style.color = 'var(--dim)'; d.textContent = sub; lab.append(d); }
       host.append(lab);
     });
   }
   const checkRadio = (group, v) => { const el = document.querySelector(`input[name=${group}][value=${v}]`); if (el) el.checked = true; };
   choices($('pronouns'), 'pronouns', SPEC.pronouns, null);
+  // Oru: pronouns, and colour swatches drawn from the same palettes the sprites are painted with
+  choices($('orupn'), 'orupn', SPEC.oruPronouns, null);
+  const swatch = ([a, b]) => { const sp = document.createElement('span'); sp.className = 'sw'; sp.style.background = `linear-gradient(135deg, ${a} 50%, ${b} 50%)`; return sp; };
+  ['skin', 'hair', 'tunic'].forEach((g) => choices($(g), g, SPEC[g + 's'], (k) => swatch(SPEC.palettes[g][k])));
   // each style card shows a real still of the valley in that style (assets/style-*.png, from capture/style-stills.js)
   choices($('styles'), 'style', SPEC.styles, (k) => {
     const im = document.createElement('img'); im.src = 'assets/style-' + k + '.png'; im.alt = ''; im.className = 'still'; im.loading = 'lazy';
@@ -58,10 +63,19 @@
     const p = new URLSearchParams();
     const name = G.optsCleanName(st.name);
     if (name && name !== SPEC.nameDefault) p.set('name', name);
+    const oru = G.optsCleanName(st.oru);
+    if (oru && oru !== SPEC.oruDefault) p.set('oru', oru);
+    if (st.orupn !== SPEC.oruPronounDefault) p.set('orupn', st.orupn);
     if (st.pronouns !== SPEC.pronounDefault) p.set('pronouns', st.pronouns);
+    if (st.random) p.set('random', '1'); // chance picks the looks, so none of them are written into the link
     if (st.style !== SPEC.styleDefault) p.set('style', st.style);
-    if (st.look !== 'ember' && !st.pet) p.set('look', st.look);
-    if (st.meat !== 'meat') p.set('meat', st.meat);
+    if (!st.random) {
+      if (st.look !== 'ember' && !st.pet) p.set('look', st.look);
+      if (st.skin !== 'light') p.set('skin', st.skin);
+      if (st.hair !== 'dark') p.set('hair', st.hair);
+      if (st.tunic !== 'rust') p.set('tunic', st.tunic);
+      if (st.meat !== 'meat') p.set('meat', st.meat);
+    }
     if (st.pet) p.set('pet', st.pet);
     return p;
   }
@@ -183,6 +197,18 @@
   function clearPic() { st.img = null; st.crop = null; st.pet = ''; $('file').value = ''; $('editor').hidden = true; }
   $('clear-pic').addEventListener('click', () => { clearPic(); refresh(); });
   $('name').addEventListener('input', (e) => { st.name = e.target.value; refresh(); });
+  $('oru-name').addEventListener('input', (e) => { st.oru = e.target.value; refresh(); });
+  $('rand-every').addEventListener('change', (e) => { st.random = e.target.checked; refresh(); });
+  // Surprise me: choose every looks-only option at random and show the result (so it is a link you can keep, not a different game each time)
+  const randOf = (list) => list[Math.floor(Math.random() * list.length)];
+  $('surprise').addEventListener('click', () => {
+    st.random = false; $('rand-every').checked = false;
+    st.look = randOf(SPEC.looks); st.skin = randOf(SPEC.skins); st.hair = randOf(SPEC.hairs); st.tunic = randOf(SPEC.tunics); st.meat = randOf(SPEC.meats);
+    clearPic();
+    ['look', 'skin', 'hair', 'tunic', 'meat'].forEach((g) => checkRadio(g, st[g]));
+    setScene('valley');
+    refresh();
+  });
 
   // ---- preview and share ----------------------------------------------------
   let timer = 0, shown = '';
@@ -197,7 +223,10 @@
       r.getContext('2d').drawImage(cv, 0, 0);
       st.pet = cv.toDataURL('image/png');
     }
-    $('looks').classList.toggle('dim', !!st.pet); // a picture overrides the coat (st.pet is current by now)
+    const lookGroups = ['looks', 'skin', 'hair', 'tunic', 'foods'];
+    lookGroups.forEach((id) => $(id).classList.toggle('dim', st.random || (id === 'looks' && !!st.pet))); // chance decides, or a picture overrides the coat
+    const oruLabel = G.optsCleanName(st.oru) ? st.oru.trim() : 'Oru';
+    document.querySelectorAll('.oru-name').forEach((el) => { el.textContent = oruLabel; });
     const cleaned = G.optsCleanName(st.name);
     $('name-echo').innerHTML = cleaned ? `${SUBJ[st.pronouns]} will be called <b></b>.` : `${SUBJ[st.pronouns]} will be called EMBER, as in the original.`;
     if (cleaned) $('name-echo').querySelector('b').textContent = cleaned;
@@ -224,12 +253,14 @@
   });
   $('reset').addEventListener('click', () => {
     st = fresh();
-    $('name').value = ''; $('file').value = ''; $('editor').hidden = true; $('bg').value = 'auto'; $('tol').value = 60; $('tol-v').textContent = '60'; $('flip').checked = false;
-    checkRadio('pronouns', SPEC.pronounDefault); checkRadio('style', SPEC.styleDefault); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
+    $('name').value = ''; $('oru-name').value = ''; $('rand-every').checked = false; $('file').value = ''; $('editor').hidden = true; $('bg').value = 'auto'; $('tol').value = 60; $('tol-v').textContent = '60'; $('flip').checked = false;
+    checkRadio('pronouns', SPEC.pronounDefault); checkRadio('orupn', SPEC.oruPronounDefault); checkRadio('skin', 'light'); checkRadio('hair', 'dark'); checkRadio('tunic', 'rust');
+    checkRadio('style', SPEC.styleDefault); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
     ['title', 'valley'].forEach((o) => $('tab-' + o).setAttribute('aria-pressed', String(o === 'title')));
     refresh();
   });
 
-  checkRadio('pronouns', SPEC.pronounDefault); checkRadio('style', SPEC.styleDefault); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
+  checkRadio('pronouns', SPEC.pronounDefault); checkRadio('orupn', SPEC.oruPronounDefault); checkRadio('skin', 'light'); checkRadio('hair', 'dark'); checkRadio('tunic', 'rust');
+  checkRadio('style', SPEC.styleDefault); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
   refresh();
 })();

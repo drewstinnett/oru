@@ -36,6 +36,9 @@
   .choice .still { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; image-rendering: pixelated; border: 1px solid var(--line); }
   h3.sub { margin: 16px 0 2px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
   .choices.pronouns .choice { flex: 1 1 90px; padding: 8px; }
+  .choices.swatches .choice { flex: 0 0 auto; min-width: 74px; padding: 8px 10px; }
+  .sw { display: block; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); }
+  .dim { opacity: 0.4; pointer-events: none; }
   .echo { margin: 8px 0 0; font-size: 13px; color: var(--dim); }
   .echo b { color: var(--ink); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
@@ -72,9 +75,30 @@
   </header>
 
   <div class="steps">
+    <section aria-labelledby="h-luck">
+      <h2 id="h-luck">Feeling lucky?</h2>
+      <p class="hint">Let chance pick everything that is only about looks: their coat, your hero's skin, hair and tunic, and the food.</p>
+      <div class="row" style="margin-top:0"><button type="button" id="surprise">Surprise me</button>
+        <label><input type="checkbox" id="rand-every"> A different game every time I play</label></div>
+    </section>
+
+    <section aria-labelledby="h-oru">
+      <h2 id="h-oru"><span>1</span>Your hero</h2>
+      <p class="hint">Oru is the one you play. Name them, say how the game refers to them, and choose how they look.</p>
+      <input type="text" id="oru-name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="ORU" aria-label="Your hero's name">
+      <h3 id="h-orupn" class="sub">Pronouns</h3>
+      <div class="choices pronouns" id="orupn" role="radiogroup" aria-labelledby="h-orupn"></div>
+      <h3 id="h-skin" class="sub">Skin</h3>
+      <div class="choices swatches" id="skin" role="radiogroup" aria-labelledby="h-skin"></div>
+      <h3 id="h-hair" class="sub">Hair</h3>
+      <div class="choices swatches" id="hair" role="radiogroup" aria-labelledby="h-hair"></div>
+      <h3 id="h-tunic" class="sub">Tunic</h3>
+      <div class="choices swatches" id="tunic" role="radiogroup" aria-labelledby="h-tunic"></div>
+    </section>
+
     <section aria-labelledby="h-name">
-      <h2 id="h-name"><span>1</span>Their name</h2>
-      <p class="hint">What Oru calls them. Letters, numbers and a little punctuation, up to 10.</p>
+      <h2 id="h-name"><span>2</span>Their name</h2>
+      <p class="hint">What <span class="oru-name">Oru</span> calls them. Letters, numbers and a little punctuation, up to 10.</p>
       <input type="text" id="name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="EMBER" aria-describedby="name-echo">
       <p class="echo" id="name-echo" aria-live="polite"></p>
       <h3 id="h-pn" class="sub">Pronouns</h3>
@@ -83,19 +107,19 @@
     </section>
 
     <section aria-labelledby="h-style">
-      <h2 id="h-style"><span>2</span>The look</h2>
+      <h2 id="h-style"><span>3</span>The look</h2>
       <p class="hint">How everything in the game is drawn.</p>
       <div class="choices" id="styles" role="radiogroup" aria-labelledby="h-style"></div>
     </section>
 
     <section aria-labelledby="h-look">
-      <h2 id="h-look"><span>3</span>Their coat</h2>
+      <h2 id="h-look"><span>4</span>Their coat</h2>
       <p class="hint">Ember is the original, a saber-tooth cub. Or make them an ordinary cat.</p>
       <div class="choices looks" id="looks" role="radiogroup" aria-labelledby="h-look"></div>
     </section>
 
     <section aria-labelledby="h-pic">
-      <h2 id="h-pic"><span>4</span>Or your own animal</h2>
+      <h2 id="h-pic"><span>5</span>Or your own animal</h2>
       <p class="hint">Use a picture instead. It is shrunk to a sprite and drawn in the style above. Facing right works best.</p>
       <label class="drop" id="drop">Drop a picture here, or click to choose one<input type="file" id="file" accept="image/*"></label>
       <div id="editor" hidden>
@@ -122,8 +146,8 @@
     </section>
 
     <section aria-labelledby="h-food">
-      <h2 id="h-food"><span>5</span>Their first meal</h2>
-      <p class="hint">What Oru leaves out for them.</p>
+      <h2 id="h-food"><span>6</span>Their first meal</h2>
+      <p class="hint">What <span class="oru-name">Oru</span> leaves out for them.</p>
       <div class="choices" id="foods" role="radiogroup" aria-labelledby="h-food"></div>
     </section>
   </div>

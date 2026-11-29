@@ -41,7 +41,7 @@ Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `
 - `dev/sprites.html` sprite sheet viewer (`?s=6` for scale)
 
 ## Customise
-Open `setup.html` for a short wizard: their name, the art style, your own animal from a picture (crop it, clear its
+Open `setup.html` for a short wizard: your hero (name, pronouns, skin, hair, tunic), Ember's name and pronouns, the art style, your own animal from a picture (crop it, clear its
 background, mirror it), and what they are fed. It previews the real game as you go and ends in a link you can play, bookmark
 or send. Nothing is stored; the link is the whole setup, and plain `play.html` is always the original game.
 `capture/wizard-check.js` drives the wizard end to end.
@@ -53,6 +53,10 @@ or send. Nothing is stored; the link is the whole setup, and plain `play.html` i
 - `?style=cel|pixel` art style, applied when sprites are baked (default `cel`: flat two-tone with inky lines; `pixel` is the shaded, dithered original)
 - `?name=Biscuit` what Ember is called where their name is shown (default `EMBER`; up to 10 of `A-Z 0-9 . ' ! ? -`)
 - `?meat=meat|fish|berries|egg` the food in the feeding scene (default `meat`)
+- `?oru=Kai` what Oru is called (default `ORU`; same rules as `?name=`), `?orupn=he|she|they` which pronouns the game uses for Oru (default `he`)
+- `?skin=light|tan|brown|deep` `?hair=dark|brown|red|blond|grey|white` `?tunic=rust|forest|indigo|ochre|plum` how Oru looks
+- `?random=1` anything you did not set yourself (Ember's coat, Oru's skin, hair and tunic, the food) is chosen at random, a different game each load;
+  `?random=<anything else>` is a seed, so the same seed is the same game
 - `?pronouns=they|she|he` which pronouns the game uses for Ember (default `they`; it changes the one in-game line that refers to them)
 - `?look=ember|tabby|black|white|dapple|grey|calico|siamese` a premade coat for Ember. `ember` is the original saber-tooth cub; the others are
   ordinary cats (same body and poses, no saber fangs). A `?pet=` picture overrides it
