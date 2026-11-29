@@ -49,6 +49,13 @@ At the campfire they still will not rush: they creep in from the dark in stops a
 less), sit close, and only then curl against him. The camera then rises to look straight down on the two of them
 at the fire, which is where the second line of the scene lands.
 
+## The rift: where quantum meets Einstein
+The picture is made of discrete pixels (quantum); as the rift opens, spacetime shears the cells into diamonds along the
+light-cone diagonals (relativity). The far horizon goes first and the break-up works toward the viewer, so the background is
+what disappears and the foreground is last. Each cell quantises as it goes (its picture falls to coarser and coarser pixels,
+with a flickering ghost of it beside it, undecided where it is), cracks spread along the 45 degree lines, emptied cells show a
+diamond lattice, and the lattice under the track is bent into a well by the mass standing on it. No caption.
+
 ## Why Ember runs
 The mountain blows. A boom, the ground shaking, a lava fountain and an ash plume over the horizon, the sky going red and
 embers and ash falling. Ember freezes and stares at it, looks back at Oru (who reaches out), and then bolts. The mountain

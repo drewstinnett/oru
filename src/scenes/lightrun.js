@@ -15,7 +15,7 @@
   const ease = (s) => s * s * (3 - 2 * s);
   const TILE = 16;
 
-  let leavingEnd, arrivals, t, phase, gx, oy, vy, onGround, coyote, grace, lean, platforms, photons, got, flash, shake, stars;
+  let quant, leavingEnd, arrivals, t, phase, gx, oy, vy, onGround, coyote, grace, lean, platforms, photons, got, flash, shake, stars;
   let px, camZ, obstacles, orbs, nextSpawn, signal, endT, spawnRand, shown;
   let yO, vyO, fallT, comp, V, purred;
 
@@ -37,6 +37,8 @@
     stars = Array.from({ length: 130 }, (_, i) => ({ x: hash(i) * 640, y: hash(i + 50) * H, f: 0.06 + hash(i + 3) * 0.55 }));
     const cc = document.createElement('canvas'); cc.width = W; cc.height = H;
     comp = { c: cc, x: cc.getContext('2d') };
+    const q = document.createElement('canvas'); q.width = q.height = TILE; // scratch for quantising a tile to coarser pixels
+    quant = { c: q, x: q.getContext('2d') };
   }
 
   // ---- camera ---------------------------------------------------------------
@@ -244,6 +246,10 @@
       }
     },
 
+    // Where quantum meets Einstein. The picture is a lattice of discrete pixels (quantum); as the rift opens, spacetime shears the
+    // cells into diamonds along the light-cone diagonals (relativity). The far distance goes first and the break-up works
+    // toward the viewer, so the background is what disappears. Each cell quantises as it goes: its picture falls to coarser and
+    // coarser pixels, and a ghost of it flickers beside it, undecided where it is. Emptied cells show the lattice behind them.
     drawBackdrop(ctx, k) {
       const speed = (90 + t * 6) * (1 + k * 1.5);
       this.paintBackdrop(speed);
@@ -251,52 +257,67 @@
       if (k <= 0) return;
       const f = clamp(k / 0.72, 0, 1), cols = W / TILE, rows = Math.ceil(H / TILE);
       const CRACK = 0.07, FLIGHT = 0.3;
+      const OX = W / 2, OY = 36, far = Math.hypot(W / 2, H - OY); // the order starts at the far horizon, top centre, whatever the camera is doing
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const key = 0.6 * hash(c + r * 31 + 5) + 0.4 * (c / cols);
+          const tx = c * TILE, ty = r * TILE, cx = tx + TILE / 2, cy = ty + TILE / 2, hv = hash(c * 7 + r * 13);
+          const dist = Math.hypot(cx - OX, (cy - OY) * 1.15) / far; // 0 at the far horizon, 1 at the near corners (the foreground, last)
+          const key = 0.4 * hash(c + r * 31 + 5) + 0.6 * dist;
           const d = f - key * 0.62;
           if (d <= 0) continue;
-          const tx = c * TILE, ty = r * TILE, hv = hash(c * 7 + r * 13);
-          if (d < CRACK) {
-            // hairline cracks spread across the tile before it lets go
-            const g = d / CRACK;
-            ctx.strokeStyle = `rgba(200,255,255,${0.5 + 0.5 * g})`;
-            ctx.lineWidth = 1;
-            for (let n = 0; n < 3; n++) {
-              const a = hv * 6 + n * 2.1, len = TILE * 0.55 * g;
-              ctx.beginPath(); ctx.moveTo(tx + TILE / 2 + 0.5, ty + TILE / 2 + 0.5);
-              ctx.lineTo(R(tx + TILE / 2 + Math.cos(a) * len) + 0.5, R(ty + TILE / 2 + Math.sin(a) * len) + 0.5); ctx.stroke();
-            }
+          if (d < CRACK) { // light-cone cracks: two 45 degree lines spread from the middle of the cell before it lets go
+            const g = d / CRACK, len = TILE * 0.62 * g;
+            ctx.strokeStyle = `rgba(200,255,255,${0.5 + 0.5 * g})`; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(R(cx - len) + 0.5, R(cy - len) + 0.5); ctx.lineTo(R(cx + len) + 0.5, R(cy + len) + 0.5);
+            ctx.moveTo(R(cx - len) + 0.5, R(cy + len) + 0.5); ctx.lineTo(R(cx + len) + 0.5, R(cy - len) + 0.5); ctx.stroke();
             continue;
           }
           const u = clamp((d - CRACK) / FLIGHT, 0, 1);
           ctx.fillStyle = '#04030c'; ctx.fillRect(tx, ty, TILE, TILE);
-          ctx.strokeStyle = `rgba(58,255,208,${0.1 + 0.3 * (1 - u)})`;
-          ctx.strokeRect(tx + 0.5, ty + 0.5, TILE - 1, TILE - 1);
-          if (u < 1) {
-            const e = u * u, size = Math.max(2, TILE * (1 - e * 0.94));
-            const px = lerp(tx + TILE / 2, V.cx, e * 0.92), py = lerp(ty + TILE / 2, V.HY, e * 0.92);
+          ctx.strokeStyle = `rgba(58,255,208,${0.1 + 0.3 * (1 - u)})`; // what is left behind is the lattice: the cell's two diagonals
+          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + TILE, ty + TILE); ctx.moveTo(tx + TILE, ty); ctx.lineTo(tx, ty + TILE); ctx.stroke();
+          if (u >= 1) continue;
+          const e = u * u, size = Math.max(2, TILE * (1 - e * 0.94)), sk = ease(clamp(u * 1.8, 0, 1));
+          const n = Math.max(2, TILE >> Math.round(u * 3)); // 16, 8, 4, 2: the picture quantises
+          quant.x.imageSmoothingEnabled = true; quant.x.clearRect(0, 0, TILE, TILE);
+          quant.x.drawImage(comp.c, tx, ty, TILE, TILE, 0, 0, n, n);
+          const piece = (ox, oy, al) => {
             ctx.save();
-            ctx.translate(R(px), R(py));
-            ctx.rotate(u * (hv - 0.5) * 7);
-            ctx.globalAlpha = 1 - u * 0.7;
+            ctx.translate(R(lerp(cx, V.cx, e * 0.92) + ox), R(lerp(cy, V.HY, e * 0.92) + oy));
+            ctx.rotate(Math.PI / 4 * sk + u * (hv - 0.5) * 1.6); ctx.scale(1, 1 - 0.42 * sk); // square -> diamond
+            ctx.globalAlpha = al * (1 - u * 0.7);
             ctx.fillStyle = 'rgba(110,190,255,0.28)'; ctx.fillRect(-size / 2, -size / 2, size, size);
-            ctx.drawImage(comp.c, tx, ty, TILE, TILE, -size / 2, -size / 2, size, size);
-            ctx.strokeStyle = 'rgba(190,250,255,0.9)';
-            ctx.strokeRect(-size / 2 + 0.5, -size / 2 + 0.5, size - 1, size - 1);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(quant.c, 0, 0, n, n, -size / 2, -size / 2, size, size);
+            ctx.strokeStyle = 'rgba(190,250,255,0.9)'; ctx.strokeRect(-size / 2 + 0.5, -size / 2 + 0.5, size - 1, size - 1);
             ctx.restore();
-          }
+          };
+          piece(0, 0, 1);
+          if (u > 0.15) piece((hash(c * 3 + r + Math.floor(t * 12)) - 0.5) * 9, (hash(r * 5 + c + Math.floor(t * 12) * 3) - 0.5) * 9, 0.4); // the ghost
         }
       }
     },
 
+    // The lattice under the track: the light-cone diagonals of a spacetime diagram, bent into a well by the mass of what stands on it.
     drawVoidGrid(ctx, k) {
       const a = clamp((k - 0.15) / 0.5, 0, 1) * (phase === 'rift' ? 1 : 0);
       if (a <= 0) return;
       ctx.globalAlpha = a * 0.55;
-      const col = '#3affd0';
-      for (let l = -8; l <= 8; l += 1.2) line3(ctx, P(-3, l, -0.45), P(24, l, -0.45), col);
-      for (let aa = -3; aa <= 24; aa += 1) line3(ctx, P(aa, -8, -0.45), P(aa, 8, -0.45), col);
+      const col = '#3affd0', Y = (aa, l) => -0.45 - 0.4 * Math.exp(-(aa * aa + l * l) / 7);
+      const seg = (a0, l0, a1, l1) => {
+        let pa = a0, pl = l0;
+        for (let i = 1; i <= 14; i++) {
+          const ta = a0 + ((a1 - a0) * i) / 14, tl = l0 + ((l1 - l0) * i) / 14;
+          line3(ctx, P(pa, pl, Y(pa, pl)), P(ta, tl, Y(ta, tl)), col);
+          pa = ta; pl = tl;
+        }
+      };
+      for (let n = -14; n <= 32; n += 1.6) {
+        let lo = Math.max(-8, -3 - n), hi = Math.min(8, 24 - n); // a = n + l, kept within the drawn stretch of track
+        if (lo < hi) seg(n + lo, lo, n + hi, hi);
+        lo = Math.max(-8, n - 24); hi = Math.min(8, n + 3);      // a = n - l
+        if (lo < hi) seg(n - lo, lo, n - hi, hi);
+      }
       ctx.globalAlpha = 1;
     },
 
