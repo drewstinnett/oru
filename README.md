@@ -24,6 +24,7 @@ Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `
 | Space / Up / W | jump, confirm dialogue |
 | S / Down / E | interact: pet Ember, pick them up at the river |
 | M | mute |
+| P / the camera button | save a picture of the moment to share: the frame at 4x with a banner (names, where you are, photons caught) |
 
 ## Layout
 - `index.html` the landing page (Play / Customise), `play.html` the game itself, `og.png` the link-preview image
@@ -75,6 +76,7 @@ node smoke.js                                              # screenshot every sc
 node contrast-check.js                                     # Ember's fur vs every valley background
 node text-budget.js                                        # fails if the demo narrates too much (docs/NARRATIVE.md)
 node reveal-check.js                                       # photon count -> how much of Ember comes back
+node screenshot-check.js                                    # the screenshot button saves a 1280-wide picture with its banner
 node slide-check.js                                         # Ember's standing poses never slide along the ground
 node perf-check.js cel 4                                    # draw and frame times per scene with the CPU 4x slower (not in CI)
 FFMPEG=/path/to/ffmpeg node audio-check.js                 # render + measure every music track and SFX

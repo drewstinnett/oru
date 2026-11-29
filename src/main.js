@@ -55,6 +55,7 @@
     G.fadeSpeed = quick ? 3 : 1.6;
   };
   G.cut = (name) => {
+    if (name === 'title' || name === 'valley') G.stats.photons = 0; // a new journey
     G.curName = name;
     G.cur = G.scenes[name];
     G.cap = null;
@@ -83,6 +84,44 @@
     ctx.restore();
   }
 
+  // ---- screenshot -------------------------------------------------------------
+  // A shareable picture of the moment: the game frame at 4x (crisp, nearest-neighbour) with a banner under it carrying the names,
+  // where you are on the journey, how many photons you have caught, and where to play. P, or the camera button (play.html).
+  // It saves a PNG, or opens the share sheet where the device has one. The banner is on the picture only: the game has no UI for it.
+  G.stats = { photons: 0, total: 60 };
+  const STAGE = { valley: 'THE VALLEY', loss: 'THE LOSS', travelers: 'THE VISITORS', lightrun: 'THE LIGHT RUN' };
+  let shotFlash = 0;
+  G.screenshot = () => {
+    const S = 4, W = G.W * S, H = G.H * S, BAND = 84;
+    const out = document.createElement('canvas'); out.width = W; out.height = H + BAND;
+    const x = out.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.drawImage(canvas, 0, 0, W, H);
+    x.fillStyle = '#0b0814'; x.fillRect(0, H, W, BAND);
+    x.fillStyle = '#ffb43a'; x.fillRect(0, H, W, 3);
+    const T = G.fx.text, tw = G.fx.textWidth, right = (str, y, col, sc) => T(x, str, W - 24 - tw(str, sc), H + y, col, sc);
+    T(x, G.opts.oru + ' & ' + G.opts.name, 24, H + 16, '#fff6c8', 4);
+    const site = /github\.io$/.test(location.hostname) ? (location.hostname + location.pathname.replace(/[^/]*$/, '').replace(/\/$/, '')).toUpperCase() : '';
+    if (site) T(x, site, 24, H + 54, '#8a82a8', 2);
+    if (STAGE[G.curName]) right(STAGE[G.curName], 16, '#fff6c8', 3);
+    if (G.stats.photons > 0) right(G.stats.photons + ' / ' + G.stats.total + ' PHOTONS CAUGHT', 50, '#ffd27a', 2);
+    shotFlash = 0.5;
+    if (G.audio) G.audio.sfx('blip');
+    out.toBlob(async (blob) => {
+      if (!blob) return;
+      const name = 'oru-and-ember-' + (G.curName || 'game') + '-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '.png';
+      const file = new File([blob], name, { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: G.opts.oru + ' & ' + G.opts.name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+  };
+  addEventListener('keydown', (e) => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) G.screenshot(); });
+  const shotBtn = document.getElementById('shot');
+  if (shotBtn) {
+    if (window.top !== window.self) shotBtn.hidden = true; // not inside a preview frame
+    shotBtn.addEventListener('click', () => { G.screenshot(); shotBtn.blur(); }); // blur: Space must keep jumping, not re-press the button
+  }
+
   // ---- loop --------------------------------------------------------------
   let last = performance.now();
   // Self-measured quality. If the game cannot keep up (under about 36 fps) for three seconds running, it quietly drops the
@@ -104,6 +143,7 @@
       ctx.restore();
     }
     drawCaption(dt);
+    if (shotFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${shotFlash})`; ctx.fillRect(0, 0, G.W, G.H); shotFlash = Math.max(0, shotFlash - dt * 3); } // the shutter
 
     if (fadeDir) {
       fade += fadeDir * dt * G.fadeSpeed;

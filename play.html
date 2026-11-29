@@ -15,6 +15,12 @@
     image-rendering: crisp-edges;
     background: #000;
   }
+  #shot { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); width: 38px; height: 38px; padding: 0;
+          border-radius: 50%; border: 1px solid #ffffff55; background: #00000066; color: #fff; opacity: 0.5; cursor: pointer; display: grid; place-items: center; }
+  #shot:hover, #shot:focus-visible { opacity: 1; }
+  #shot:focus-visible { outline: 2px solid #ffb43a; outline-offset: 2px; }
+  #shot svg { width: 20px; height: 20px; }
+  @media print { #shot { display: none; } }
   #pad { display: none; position: fixed; inset: auto 0 0 0; padding: 0 3vmin 3vmin; justify-content: space-between;
          pointer-events: none; user-select: none; -webkit-user-select: none; }
   #pad .grp { display: flex; gap: 2vmin; pointer-events: auto; }
@@ -26,6 +32,9 @@
 </head>
 <body>
 <canvas id="game" width="320" height="180"></canvas>
+<button id="shot" type="button" aria-label="Take a screenshot to share (P)" title="Screenshot (P)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
+</button>
 <div id="pad">
   <div class="grp"><button data-k="left">&lt;</button><button data-k="right">&gt;</button></div>
   <div class="grp"><button data-k="act">B</button><button data-k="jump">A</button></div>

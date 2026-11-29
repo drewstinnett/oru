@@ -123,6 +123,7 @@
 
     update(dt) {
       t += dt;
+      G.stats.photons = got; G.stats.total = FULL; // for the screenshot's banner
       arrivals = arrivals.filter((r) => t - r.at < (r.first ? 2 : 1));
       if (G.audio) G.audio.intensity = clamp(t / (T_RUN + T_RIFT + T_FALL + 12), 0, 1);
       shake = Math.max(0, shake - dt * 3);

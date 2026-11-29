@@ -41,6 +41,8 @@ jobs:
         run: node wizard-check.js
       - name: Ember never slides (a standing pose never travels)
         run: node slide-check.js
+      - name: The screenshot button saves a shareable picture
+        run: node screenshot-check.js
       - name: Every scene loads and runs without errors
         run: node smoke.js
 
