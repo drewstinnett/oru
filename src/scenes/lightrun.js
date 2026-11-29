@@ -336,7 +336,9 @@
       const worldY = phase === 'run' || phase === 'rift' ? oy / UNIT : yO;
       const [sx, sy, f] = P(0, 0, worldY);
       const sc = V.K / f / UNIT;
-      const S = G.spr.oru;
+      const deep = phase === 'fall' || phase === 'tunnel';
+      // In the tunnel the camera is behind him and he runs away from it, so he is drawn from behind, not in profile.
+      const S = deep ? G.spr.oruBack : G.spr.oru;
       const k = phase === 'rift' ? this.riftK() : 0;
       let spr;
       if (phase === 'fall') spr = S.jump;
@@ -345,7 +347,6 @@
       const w = R(spr.w * sc), h = R(spr.h * sc);
       const frac = clamp(got / FULL, 0, 1);
       if (frac > 0) G.world.glow(ctx, R(sx), R(sy - 16 * sc), R(14 * sc), '#ff9422', 0.07 + 0.3 * frac);
-      const deep = phase === 'fall' || phase === 'tunnel';
       ctx.save();
       ctx.translate(R(sx), R(sy));
       if (deep && phase === 'tunnel') { // floor glow under his feet, so he stands in the space and not on it
@@ -358,9 +359,9 @@
       const ox = -R(w / 2), oy2 = -h + R(sc * spr.foot);
       if (deep) {
         // thickness: violet slices stacked behind him, swinging with the steer, so he reads as a body and not a decal
-        const slices = 6, dark = darkOf(spr);
-        for (let i = slices; i >= 1; i--) {
-          ctx.drawImage(dark, ox + R(-(0.7 + lean * 0.9) * i), oy2 + R(-0.45 * i), w, h);
+        const slices = 5, dark = darkOf(spr);
+        for (let i = slices; i >= 1; i--) { // depth runs away from us, toward the vanishing point: up the screen
+          ctx.drawImage(dark, ox + R(-lean * 0.7 * i), oy2 + R(-0.6 * i), w, h);
         }
       }
       ctx.drawImage(spr.r, ox, oy2, w, h);

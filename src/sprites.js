@@ -87,6 +87,56 @@
     return p.outlined(OUTLINE).bake();
   }
 
+  // ---- Oru from behind --------------------------------------------------------
+  // For the tunnel, where the camera is behind him and he runs away from it: the back of his head, the club slung
+  // across his back, shoulders and swinging arms. P: dy (bob), legs [leftLift, rightLift], arms [{dx,dy},{dx,dy}] hand offsets.
+  function paintOruBack(P) {
+    const p = new Painter(28, 36);
+    const dy = P.dy || 0, lg = P.legs || [0, 0], ar = P.arms || [{ dx: 0, dy: 0 }, { dx: 0, dy: 0 }];
+    const hipY = 26, footY = 34, tb = 25.5 + dy;
+    const leg = (x, lift, rp) => {
+      const fy = footY - lift;
+      p.part((t) => t.cap(x, hipY, x, fy - 2, 2.4, rp));
+      p.part((t) => t.cap(x - 0.2, fy - 3.2, x, fy - 2, 2.3, C.pale));
+      p.part((t) => t.ell(x, fy - 0.2, 2.9, 1.8, C.boot));
+    };
+    leg(10.8, lg[0], C.skinFar); leg(17.2, lg[1], C.skin);
+    // tunic: spotted fur, belt, cream hem, collar
+    p.part((t) => t.cap(14, 19.5 + dy, 14, tb, 6, C.fur));
+    [[10, 22], [15, 21], [12, 24], [17, 24], [18, 22], [9, 25]].forEach(([x, y]) => {
+      p.over(x, y + dy, C.spot); p.over(x + 1, y + dy, C.spot); p.over(x, y + dy + 1, C.spot);
+    });
+    p.part((t) => { t.cap(8.6, tb + 1, 19.4, tb + 1, 1.2, C.pale); for (let x = 8; x <= 20; x += 2) t.px(x, tb + 3, C.pale.sh); });
+    p.part((t) => t.cap(8.2, 23.6 + dy, 19.8, 23.6 + dy, 1, C.rope), C.rope);
+    p.part((t) => t.ell(14, 19 + dy, 6.8, 1.9, C.pale));
+    // arms swing at the sides
+    const arm = (sx, A, rp) => {
+      const hx = sx + A.dx, hy = 26.5 + dy + A.dy;
+      p.part((t) => t.cap(sx, 20.4 + dy, hx, hy, 2.2, rp));
+      p.part((t) => t.ell(hx, hy + 1, 2.1, 2, rp));
+    };
+    arm(7.6, ar[0], C.skinFar); arm(20.4, ar[1], C.skin);
+    // the club across his back, knob over the right shoulder
+    p.part((t) => { t.cap(9.4, 27 + dy, 18.4, 13.6 + dy, 1.7, C.club); t.ell(19.4, 12.6 + dy, 2.8, 3.1, C.club); });
+    p.rect(13, 23 + Math.round(dy), 3, 2, C.bone); // bone buckle seen through the strap
+    // head from behind: hair down to the shoulders, a flash of ear each side
+    p.part((t) => { t.ell(14, 8.4 + dy, 6.6, 6.6, C.hair); t.ell(14, 13.2 + dy, 5.7, 3.4, C.hair); });
+    p.part((t) => t.ell(7.4, 9.8 + dy, 1.4, 1.9, C.skinFar));
+    p.part((t) => t.ell(20.6, 9.8 + dy, 1.4, 1.9, C.skin));
+    [[11, 5, 11, 12], [14, 4, 14, 14], [17, 5, 17, 12]].forEach(([x0, y0, x1, y1]) => p.overLine(x0, y0 + dy, x1, y1 + dy, C.hair.sh));
+    return p.outlined(OUTLINE).bake();
+  }
+  const BACK = {
+    walk0: { legs: [3, 0], arms: [{ dx: -0.5, dy: -1.5 }, { dx: 0.5, dy: 1.5 }] },
+    walk1: { dy: -1 },
+    walk2: { legs: [0, 3], arms: [{ dx: -0.5, dy: 1.5 }, { dx: 0.5, dy: -1.5 }] },
+    walk3: { dy: -1 },
+    jump: { dy: -1, legs: [3, 4], arms: [{ dx: -3.5, dy: -6 }, { dx: 3.5, dy: -6 }] },
+  };
+  const oruBack = {};
+  for (const k in BACK) oruBack[k] = paintOruBack(BACK[k]);
+  oruBack.walk = [oruBack.walk0, oruBack.walk1, oruBack.walk2, oruBack.walk3];
+
   const W0 = { dx: -3, lift: 0 }, W1 = { dx: 4, lift: 0 };
   const POSES = {
     idle: { legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 8 }, { x: 1, y: 8 }] },
@@ -327,7 +377,7 @@
   for (const k in FOODS) foods[k] = FOODS[k]().outlined(OUTLINE).bake(); // all four, so setup.html can show them
   const food = foods[G.opts.meat];
 
-  G.spr = { oru, ember, emberBare, heart, food, foods, meat: food };
+  G.spr = { oru, oruBack, ember, emberBare, heart, food, foods, meat: food };
   G.spr.cub = ember; // legacy alias
 
   // draw(ctx, sprite, x, y, dir, scale): x = centre, y = ground contact.
