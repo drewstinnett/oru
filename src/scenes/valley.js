@@ -32,6 +32,7 @@
     const S = G.spr.ember;
     if (em.sprite) return S[em.sprite];
     if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? S.sleep2 : S.sleep;
+    if (em.state === 'creep') return Math.abs(em.vx) > 8 ? S.walk[Math.floor(em.anim) % 4] : em.x > FIRE_X - 60 ? S.sit : S.wary;
     if (em.state === 'wary') return em.flinch > 0 ? S.flinch : em.trust > 0.45 ? S.sit : S.wary;
     if (em.carried) return S.drape;
     if (em.happy > 0) return S.happy;
@@ -72,14 +73,26 @@
     { at: 16.2, do: () => { cs = null; } },
   ];
 
+  // She does not rush. Oru sits facing the fire and points at the stars, giving her room; she creeps in out of the dark in
+  // stops and starts, and only when she reaches him does she curl up (settleCamp). Then the camera rises to look straight down.
   const CAMP = () => [
     { at: 3, do: () => { g.sprite = 'sit'; g.dir = 1; } },
-    { at: 4, do: () => { em.state = 'camp'; em.sprite = 'sleep'; heartsAt(em.x, em.y - 14, 3); sfx('purr'); } },
+    { at: 4, do: () => { em.state = 'creep'; em.sprite = null; em.cyc = 0; } },
     { at: 7.5, do: () => { g.sprite = 'sitPoint'; } },
     { at: 8.5, do: () => { G.caption('EVERY STAR IS A LITTLE OLD.', 4.2); } },
-    { at: 13.5, do: () => { G.caption('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.', 4.2); } },
-    { at: 19, do: () => { g.sprite = null; em.sprite = null; em.state = 'follow'; flags.camped = true; cs = null; } },
+    { at: 13, do: () => { g.sprite = 'sit'; } },
   ];
+  const CAMP_GOAL = FIRE_X - 24; // where she lies down, against his side
+  function settleCamp() {
+    const A = cs.t;
+    em.state = 'camp'; em.sprite = 'sleep'; heartsAt(em.x, em.y - 14, 3); sfx('purr');
+    cs.events.push(
+      { at: A + 2.5, do: () => { cs.over = cs.t; } },
+      { at: A + 5.5, do: () => { G.caption('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.', 4.2); } },
+      { at: A + 11.5, do: () => { cs.overEnd = cs.t; } },
+      { at: A + 13, do: () => { g.sprite = null; em.sprite = null; em.state = 'follow'; flags.camped = true; cs = null; } },
+    );
+  }
 
   const scene = {
     enter() {
@@ -113,6 +126,7 @@
       if (I.actPressed && !cs && !em.carried && g.onGround && Math.abs(g.x - HOME_X) < 40) { homeFlare = 1; sfx('blip'); }
 
       if (cs) runScript(cs, dt, cs.events);
+      if (cs && cs.name === 'camp' && em.state === 'creep' && em.x >= CAMP_GOAL - 1) settleCamp();
       this.updateOru(dt, I);
       if (cs) this.csMotion(dt);
       this.updateEmber(dt, I);
@@ -171,6 +185,15 @@
       for (let i = 0; i < n; i++) splash.push({ x: x + (Math.random() - 0.5) * 8, y, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 30, life: 0.5 });
     },
 
+    // Out of the dark and into the light: a step or two, then a long look, then a few more.
+    updateCreep(dt) {
+      em.cyc += dt;
+      const moving = em.cyc % 2.2 < 0.7 && em.x < CAMP_GOAL;
+      em.vx = moving ? 12 : 0; em.dir = 1; em.y = GROUND; em.onGround = true;
+      em.x = Math.min(CAMP_GOAL, em.x + em.vx * dt);
+      em.anim += Math.abs(em.vx) * dt * 0.12;
+    },
+
     // Before she trusts him. Anything that reads as a threat (walking at her, jumping) sends her back and resets the
     // calm; standing still at a distance builds it. Nothing on screen says so: only her posture changes.
     updateWary(dt, dx) {
@@ -187,6 +210,7 @@
     updateEmber(dt, I) {
       const dx = g.x - em.x;
       if (em.state === 'wary') { this.updateWary(dt, dx); return; }
+      if (em.state === 'creep') { this.updateCreep(dt); return; }
       if (em.state === 'sleep' || em.state === 'wait' || em.state === 'eating' || em.state === 'camp' || em.state === 'gone') {
         if (em.state === 'camp') { em.x += ((FIRE_X - 24) - em.x) * Math.min(1, dt * 2); }
         return;
@@ -295,6 +319,51 @@
       if (!flags.out) W.smoke(ctx, 14 - cam * 0.012, GROUND - 32, t, { h: 64, k: 1.5, a: 0.7 * (1 - d2 * 0.7), col: d1 > 0.5 ? '#8a8294' : '#a49cac' });
     },
 
+    // The camera rises and looks straight down: the fire, the ring of stones, Oru sitting with his back to the dark, and Ember
+    // curled against his side. Dissolves in and out over the side view; it rises a little as it settles.
+    drawOverhead(ctx) {
+      if (!cs || cs.name !== 'camp' || cs.over === undefined) return;
+      const a = Math.min(clamp((cs.t - cs.over) / 1.2, 0, 1), cs.overEnd === undefined ? 1 : clamp(1 - (cs.t - cs.overEnd) / 1.2, 0, 1));
+      if (a <= 0) return;
+      const W = G.world, k = clamp((cs.t - cs.over) / 8, 0, 1), z = 1.6 - 0.6 * k * k * (3 - 2 * k);
+      const E = (x, y, rx, ry, c) => W.ellFill(ctx, 160 + x * z, 92 + y * z, rx * z, ry * z, c);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#080712'; ctx.fillRect(0, 0, G.W, G.H);
+      for (let i = 0; i < 170; i++) { // the ground: a scatter of grass and dirt that thins out toward the dark
+        const r = 14 + hash(i * 1.7) * 150, an = hash(i * 3.3 + 1) * 6.283;
+        ctx.fillStyle = hash(i + 9) > 0.5 ? '#16241a' : '#1d1a24';
+        ctx.fillRect(Math.round(160 + Math.cos(an) * r * z), Math.round(92 + Math.sin(an) * r * z * 0.92), 2, 1);
+      }
+      [[120, 0.05], [92, 0.06], [66, 0.07], [44, 0.09], [28, 0.12]].forEach(([r, al]) => { ctx.globalAlpha = a * al; E(0, 0, r, r, '#ff9a3a'); });
+      ctx.globalAlpha = a;
+      for (let i = 0; i < 9; i++) E(Math.cos(i * 0.698) * 15, Math.sin(i * 0.698) * 15, 3.2, 2.6, i % 2 ? '#6e6a78' : '#8c889a'); // stones
+      ctx.fillStyle = '#4a2a16'; ctx.fillRect(Math.round(160 - 9 * z), Math.round(92 - 1.5 * z), Math.round(18 * z), Math.round(3 * z)); ctx.fillRect(Math.round(160 - 1.5 * z), Math.round(92 - 9 * z), Math.round(3 * z), Math.round(18 * z));
+      [['#c02820', 8], ['#ff6a1a', 6.4], ['#ffb02a', 4.6], ['#fff0a0', 2.6]].forEach(([c, r], i) => E(Math.sin(t * 9 + i) * 0.7, Math.cos(t * 7 + i * 2) * 0.7, r * (1 + 0.09 * Math.sin(t * 11 + i)), r * (1 + 0.09 * Math.cos(t * 13 + i)), c));
+      for (let i = 0; i < 10; i++) { // sparks drifting out of it
+        const age = (t * 0.35 + i * 0.37) % 1, an = i * 0.7 + t * 0.2;
+        ctx.globalAlpha = a * (1 - age); ctx.fillStyle = age < 0.4 ? '#ffe27a' : '#ff8a3a';
+        ctx.fillRect(Math.round(160 + Math.cos(an) * (10 + age * 34) * z), Math.round(92 + Math.sin(an) * (10 + age * 34) * z), 1, 1);
+      }
+      ctx.globalAlpha = a;
+      // Oru, from above: club across his back, tunic, crossed legs, hair, one arm toward the fire, the glint of his beard
+      ctx.strokeStyle = '#b07c40'; ctx.lineWidth = 2 * z; ctx.beginPath(); ctx.moveTo(160 - 45 * z, 92 - 7 * z); ctx.lineTo(160 - 31 * z, 92 + 12 * z); ctx.stroke();
+      E(-34, 5, 11, 8.5, '#9a3f22'); E(-36, 3, 2, 1.4, '#4a170f'); E(-31, 9, 2, 1.4, '#4a170f');
+      E(-25, 12, 7, 3.4, '#f6bc90'); E(-22, 14, 3.4, 2.6, '#5a3a22'); E(-28, -3, 7, 3, '#f6bc90');
+      E(-35, 0, 6.6, 6, '#2a170e'); E(-30.5, 0.4, 2.6, 3, '#f6bc90'); E(-29.6, 2.2, 2, 2, '#c2652a');
+      // Ember, curled against his side (she breathes), head tucked toward the fire, tail around her
+      const br = 1 + 0.035 * Math.sin(t * 1.6);
+      E(-25, 18.5, 5.5, 2.2, '#dc6c1c'); E(-29, 19.5, 2, 1.6, '#3a0e04');
+      E(-19, 14.5, 9 * br, 5.6 * br, '#ff9422'); E(-20.5, 13.2, 7 * br, 3.6 * br, '#ffb85a');
+      [-23, -20, -17, -14].forEach((x) => E(x, 14.6, 0.7, 4, '#3a0e04'));
+      E(-11.5, 13.2, 3.6, 3.2, '#ff9422'); E(-13.2, 10.6, 1.3, 1.6, '#a82a0c'); E(-9.6, 10.6, 1.3, 1.6, '#a82a0c');
+      // the dark closes in
+      const vg = ctx.createRadialGradient(160, 92, 40, 160, 92, 210);
+      vg.addColorStop(0, 'rgba(8,7,18,0)'); vg.addColorStop(1, 'rgba(8,7,18,0.92)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, G.W, G.H);
+      ctx.restore();
+    },
+
     draw(ctx) {
       const d1 = clamp((g.x - 1250) / 220, 0, 1), d2 = clamp((g.x - 1560) / 220, 0, 1);
       const W = G.world;
@@ -367,6 +436,7 @@
         ctx.fillStyle = '#fff6dc'; ctx.fillRect(hx - 5, hy - 1, 11, 11);
         G.fx.text(ctx, 'S', hx - 2, hy + 1, '#0e0818', 1, null);
       }
+      this.drawOverhead(ctx);
       if (nameShow > 0) {
         ctx.globalAlpha = clamp(nameShow, 0, 1);
         G.fx.textC(ctx, G.opts.name, 36, '#ffb43a', G.fx.fitScale(G.opts.name, 5));

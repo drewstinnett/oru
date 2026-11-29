@@ -39,6 +39,9 @@ Oru's own fire is the home he gives up. It is planted, never explained, and paid
 ## Ember has had it hard
 Shown by posture and behaviour only: thin, a torn ear, low on her rock. Threats (walking at her, jumping) reset her
 calm; only standing still builds it. She eats only once his back is turned, and trails far behind until bond grows.
+At the campfire she still will not rush: she creeps in from the dark in stops and starts (longer if she trusts him
+less), sits close, and only then curls against him. The camera then rises to look straight down on the two of them
+at the fire, which is where the second line of the scene lands.
 
 ## Line budget
 Keep `capture/text-budget.js` green. If a new line is added, another has to go.
