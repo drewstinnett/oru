@@ -7,6 +7,7 @@
   const GROUND = 144, WORLD = 2000;
   const RX0 = 780, RX1 = 880, BED = 7; // river span and how far its bed sits below the bank
   const FIRE_X = 1520;
+  const HOME_X = 30; // Oru's own fire, where he starts
   const ROCK0 = 240, ROCK1 = 266; // the rock she keeps to at the start
   const sfx = (n) => G.audio && G.audio.sfx(n);
 
@@ -22,7 +23,7 @@
   ];
   const groundAt = (x) => (x > RX0 && x < RX1 ? GROUND + BED : GROUND);
 
-  let g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars;
+  let homeFlare, g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars;
 
   const heartsAt = (x, y, n = 5) => {
     for (let i = 0; i < n; i++) hearts.push({ x: x + (i - (n - 1) / 2) * 6, y, vy: -16 - (i % 3) * 5, life: 1.5 });
@@ -86,7 +87,7 @@
       em = { x: 253, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'wary', anim: 0, onGround: true, happy: 0, carried: false, trust: 0, flinch: 0 };
       fly = { on: false };
       hearts = []; splash = []; flags = {}; cs = null;
-      cam = 0; t = 0; bond = 0; flash = 0; leaving = 0; nameShow = 0;
+      cam = 0; t = 0; bond = 0; homeFlare = 0; flash = 0; leaving = 0; nameShow = 0;
       stars = Array.from({ length: 70 }, (_, i) => ({ x: hash(i) * 320, y: hash(i + 9) * 100, p: hash(i + 3) * 6 }));
       this.debugStart();
     },
@@ -107,6 +108,9 @@
       nameShow = Math.max(0, nameShow - dt);
       flash = Math.max(0, flash - dt * 2);
       em.happy = Math.max(0, em.happy - dt);
+      homeFlare = Math.max(0, homeFlare - dt / 1.4);
+      // tending his own fire: a press near it feeds it for a moment. No prompt; it is just there to be done.
+      if (I.actPressed && !cs && !em.carried && g.onGround && Math.abs(g.x - HOME_X) < 40) { homeFlare = 1; sfx('blip'); }
 
       if (cs) runScript(cs, dt, cs.events);
       this.updateOru(dt, I);
@@ -261,6 +265,36 @@
       em.anim += Math.abs(em.vx) * dt * 0.1;
     },
 
+    // Oru's home: a stone-ringed fire and a worn hide where he starts, and its smoke far behind him for the whole
+    // valley. It is the thing the light run costs him; nothing says so.
+    drawHome(ctx, pal, d1, d2) {
+      const W = G.world;
+      const hx = HOME_X - cam;
+      if (hx > -40 && hx < G.W + 40) {
+        ctx.fillStyle = '#6a4a30'; ctx.fillRect(hx - 30, GROUND, 17, 2); // the hide he sleeps on
+        ctx.fillStyle = '#8a6a48'; ctx.fillRect(hx - 30, GROUND, 17, 1);
+        ctx.fillStyle = '#3a2a22'; ctx.fillRect(hx - 28, GROUND + 1, 2, 1); ctx.fillRect(hx - 22, GROUND, 2, 1);
+        ctx.globalAlpha = 0.05 + 0.08 * homeFlare + d1 * 0.04;
+        W.ellFill(ctx, hx, GROUND - 4, 26 + 16 * homeFlare, 11 + 6 * homeFlare, '#ff9a3a');
+        ctx.globalAlpha = 1;
+        W.fire(ctx, hx, GROUND + 2, t, 1);
+        if (homeFlare > 0.05) { // fed: a burst of sparks
+          for (let i = 0; i < 8; i++) {
+            const age = (1 - homeFlare) * 0.9 + i * 0.012;
+            ctx.globalAlpha = homeFlare;
+            ctx.fillStyle = i % 2 ? '#ffe27a' : '#ff8a3a';
+            ctx.fillRect(Math.round(hx + Math.sin(i * 3.1) * 12 * age), Math.round(GROUND - 20 - age * 40 * (0.6 + (i % 3) * 0.2)), 1, 1);
+          }
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = '#7e7a86'; // the ring of stones
+        [-10, -6, 6, 10].forEach((dx) => ctx.fillRect(hx + dx - 1, GROUND + 1, 3, 2));
+        ctx.fillStyle = '#a8a4b0'; [-10, 6].forEach((dx) => ctx.fillRect(hx + dx - 1, GROUND + 1, 3, 1));
+      }
+      // far smoke, hanging at the edge of the world however far he walks
+      if (!flags.out) W.smoke(ctx, 14 - cam * 0.012, GROUND - 32, t, { h: 64, k: 1.5, a: 0.7 * (1 - d2 * 0.7), col: d1 > 0.5 ? '#8a8294' : '#a49cac' });
+    },
+
     draw(ctx) {
       const d1 = clamp((g.x - 1250) / 220, 0, 1), d2 = clamp((g.x - 1560) / 220, 0, 1);
       const W = G.world;
@@ -274,6 +308,7 @@
         }
         ctx.globalAlpha = 1;
       }
+      this.drawHome(ctx, pal, d1, d2);
       W.river(ctx, RX0, RX1, cam, GROUND, t, pal);
       W.drawSolids(ctx, solids, cam, pal);
       if (FIRE_X - cam > -30 && FIRE_X - cam < G.W + 30) {

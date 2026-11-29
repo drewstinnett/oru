@@ -275,6 +275,17 @@
     ctx.globalAlpha = 1;
   }
 
+  // A thin column of smoke rising from (x, y). Used for Oru's home fire wherever it is still in sight.
+  function smoke(ctx, x, y, t, o = {}) {
+    const h = o.h || 50, a = o.a ?? 0.5, col = o.col || '#c9c0c8';
+    for (let i = 0; i < 7; i++) {
+      const age = (t * 0.1 + i / 7) % 1;
+      ctx.globalAlpha = (1 - age) * a * Math.min(1, age * 6);
+      ellFill(ctx, x + Math.sin(i * 2 + t * 0.3) * 2.5 + age * 9, y - age * h, (1.5 + age * 3) * (o.k || 1), (1.2 + age * 2.5) * (o.k || 1), col);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function rain(ctx, t, amount, col = '#aab6d0') {
     ctx.fillStyle = col;
     const n = Math.floor(70 * amount);
@@ -296,5 +307,5 @@
     ctx.globalAlpha = 1;
   }
 
-  G.world = { shadow, glow, day, warm: day, dusk, storm, mixPal, draw, drawSolids, fore, river, fire, rain, ellFill };
+  G.world = { shadow, glow, day, warm: day, dusk, storm, mixPal, draw, drawSolids, fore, river, fire, smoke, rain, ellFill };
 })();

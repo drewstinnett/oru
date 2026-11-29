@@ -207,7 +207,10 @@
         if (k < 1) { c.globalAlpha = 1 - k; c.fillStyle = '#fff'; c.fillRect(x - 12, y - 60, 24, 60); c.globalAlpha = 1; }
       });
 
-      G.drawSpr(c, state === 'board' ? G.spr.oru.walk[Math.floor(t * 8) % 4] : (Math.floor(t * 1.6) % 2 ? G.spr.oru.idle2 : G.spr.oru.idle), gx, GROUND + 2, 1);
+      // home, far behind him: its smoke is the one natural thing here, and on the last line he turns to look at it
+      G.world.smoke(c, 12, GROUND, t, { h: 80, k: 1.5, a: 0.6 * clamp((t - 1) / 3, 0, 1) });
+      const lookBack = state === 'talk' && line === LINES.length - 1;
+      G.drawSpr(c, state === 'board' ? G.spr.oru.walk[Math.floor(t * 8) % 4] : (Math.floor(t * 1.6) % 2 ? G.spr.oru.idle2 : G.spr.oru.idle), gx, GROUND + 2, lookBack ? -1 : 1);
 
       if (state === 'talk' && t > 3) this.drawDialogue(c);
 

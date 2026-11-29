@@ -438,6 +438,8 @@
       ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, W, H);
       this.paintBackdrop(60);
       ctx.drawImage(comp.c, 0, 0);
+      // the thread of smoke from his own fire, still burning far behind, goes out while she is rebuilt
+      G.world.smoke(ctx, 12, H - 8, t, { h: 70, k: 1.4, a: 0.5 * (1 - clamp((endT - 1.5) / 6.5, 0, 1)) });
       const final = clamp(got / FULL, 0, 1);
       const shownFrac = Math.min(final, endT / 7); // she assembles over a few seconds, up to what was caught
       G.reveal.draw(ctx, W / 2, 30, 4, shownFrac, t);

@@ -5,4 +5,3 @@ in a shell. Nothing here is curated; fold the keepers into `STORY.md` or `NARRAT
 
 - 2026-11-28 17:01  let people name their own animal. Also let them upload a picture and pixilate it or match our art style
 - 2026-11-28 17:01  maybe even customizable meat
-- 2026-11-28 17:24  we need oru to have more of a connection to home to make the choice to persue the light more meaningful

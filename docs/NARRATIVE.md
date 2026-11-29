@@ -23,5 +23,17 @@ This game aims for **medium-to-high subtext compared to most games**. Everything
 - *Inversion* (ending): at the fire he understood nothing and remembered everything; at the end he
   understands everything and has only what the light kept.
 
+## The thread: what the light costs
+Oru's own fire is the home he gives up. It is planted, never explained, and paid off by absence.
+- *Plant* (valley): a stone-ringed fire and a worn hide where he starts. A press near it feeds the fire. Its smoke
+  hangs at the edge of the world however far he walks.
+- *Echo* (travelers): on "the valley will not wait for you" he turns, and the only natural thing in that sky is
+  the smoke.
+- *Payoff* (ending): the same smoke thins and is gone before the end screen finishes. No caption.
+
+## Ember has had it hard
+Shown by posture and behaviour only: thin, a torn ear, low on her rock. Threats (walking at her, jumping) reset her
+calm; only standing still builds it. She eats only once his back is turned, and trails far behind until bond grows.
+
 ## Line budget
 Keep `capture/text-budget.js` green. If a new line is added, another has to go.
