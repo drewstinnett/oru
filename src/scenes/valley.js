@@ -328,48 +328,44 @@
       if (!flags.out) W.smoke(ctx, 14 - cam * 0.012, GROUND - 32, t, { h: 64, k: 1.5, a: 0.7 * (1 - d2 * 0.7), col: d1 > 0.5 ? '#8a8294' : '#a49cac' });
     },
 
-    // The camera rises and looks straight down: the fire, the ring of stones, Oru sitting with his back to the dark, and Ember
-    // curled against his side. Dissolves in and out over the side view; it rises a little as it settles.
+    // The camera rises and looks straight down: the fire in its ring of stones, Oru sitting with his back to the dark, and
+    // Ember curled against his side. Everything is a baked sprite drawn at 1x (no smooth zoom, which is what made it mushy),
+    // and the rise is the light slowly opening out. Dissolves in and out over the side view.
     drawOverhead(ctx) {
       if (!cs || cs.name !== 'camp' || cs.over === undefined) return;
       const a = Math.min(clamp((cs.t - cs.over) / 1.2, 0, 1), cs.overEnd === undefined ? 1 : clamp(1 - (cs.t - cs.overEnd) / 1.2, 0, 1));
       if (a <= 0) return;
-      const W = G.world, k = clamp((cs.t - cs.over) / 8, 0, 1), z = 1.6 - 0.6 * k * k * (3 - 2 * k);
-      const E = (x, y, rx, ry, c) => W.ellFill(ctx, 160 + x * z, 92 + y * z, rx * z, ry * z, c);
+      const W = G.world, T = G.spr.top, k = clamp((cs.t - cs.over) / 8, 0, 1), open = 0.9 + 0.1 * k * k * (3 - 2 * k);
+      const CX = 160, CY = 92, ORU = [100, 77], EMB = [118, 104];
+      const E = (x, y, rx, ry, c) => W.ellFill(ctx, CX + x, CY + y, rx, ry, c);
+      const blocked = (x, y) => (x > ORU[0] - 4 && x < ORU[0] + 44 && y > ORU[1] - 3 && y < ORU[1] + 34) || (x > EMB[0] - 4 && x < EMB[0] + 34 && y > EMB[1] - 3 && y < EMB[1] + 24);
       ctx.save();
       ctx.globalAlpha = a;
       ctx.fillStyle = '#080712'; ctx.fillRect(0, 0, G.W, G.H);
-      for (let i = 0; i < 170; i++) { // the ground: a scatter of grass and dirt that thins out toward the dark
-        const r = 14 + hash(i * 1.7) * 150, an = hash(i * 3.3 + 1) * 6.283;
-        ctx.fillStyle = hash(i + 9) > 0.5 ? '#16241a' : '#1d1a24';
-        ctx.fillRect(Math.round(160 + Math.cos(an) * r * z), Math.round(92 + Math.sin(an) * r * z * 0.92), 2, 1);
+      ctx.fillStyle = '#10161a'; ctx.beginPath(); ctx.ellipse(CX, CY, 150 * open, 128 * open, 0, 0, 6.283); ctx.fill(); // the lit ground
+      for (let i = 0; i < 150; i++) { // grass tufts and pebbles, thinning out toward the dark
+        const r = 22 + Math.sqrt(hash(i * 1.7)) * 135, an = hash(i * 3.3 + 1) * 6.283;
+        const x = Math.round(CX + Math.cos(an) * r), y = Math.round(CY + Math.sin(an) * r * 0.9);
+        if (blocked(x, y) || r > 125 * open) continue;
+        if (i % 3) ctx.drawImage(T.tufts[i % 3].r, x - 3, y - 2); else { ctx.fillStyle = '#2a2a36'; ctx.fillRect(x, y, 2, 1); }
       }
-      [[120, 0.05], [92, 0.06], [66, 0.07], [44, 0.09], [28, 0.12]].forEach(([r, al]) => { ctx.globalAlpha = a * al; E(0, 0, r, r, '#ff9a3a'); });
+      E(0, 0, 19, 17, '#1b1a22'); for (let i = 0; i < 26; i++) { ctx.fillStyle = i % 2 ? '#34323e' : '#25232d'; ctx.fillRect(Math.round(CX + (hash(i * 5.1) - 0.5) * 36), Math.round(CY + (hash(i * 2.3) - 0.5) * 32), 1, 1); } // the ash
+      [[120, 0.05], [92, 0.06], [66, 0.07], [44, 0.09], [28, 0.12]].forEach(([r, al]) => { ctx.globalAlpha = a * al; E(0, 0, r * open, r * open, '#ff9a3a'); });
       ctx.globalAlpha = a;
-      for (let i = 0; i < 9; i++) E(Math.cos(i * 0.698) * 15, Math.sin(i * 0.698) * 15, 3.2, 2.6, i % 2 ? '#6e6a78' : '#8c889a'); // stones
-      ctx.fillStyle = '#4a2a16'; ctx.fillRect(Math.round(160 - 9 * z), Math.round(92 - 1.5 * z), Math.round(18 * z), Math.round(3 * z)); ctx.fillRect(Math.round(160 - 1.5 * z), Math.round(92 - 9 * z), Math.round(3 * z), Math.round(18 * z));
+      for (let i = 0; i < 10; i++) ctx.drawImage(T.stones[i % 2].r, Math.round(CX + Math.cos(i * 0.628) * 16 - 4.5), Math.round(CY + Math.sin(i * 0.628) * 16 - 3.5));
+      ctx.drawImage(T.logH.r, CX - 13, CY - 4); ctx.drawImage(T.logV.r, CX - 4, CY - 13);
+      for (let i = 0; i < 9; i++) E(Math.cos(i * 0.7) * 7, Math.sin(i * 0.7) * 6, 1.6, 1.3, i % 2 ? '#ff8a3a' : '#ffb02a'); // coals under the flames
       [['#c02820', 8], ['#ff6a1a', 6.4], ['#ffb02a', 4.6], ['#fff0a0', 2.6]].forEach(([c, r], i) => E(Math.sin(t * 9 + i) * 0.7, Math.cos(t * 7 + i * 2) * 0.7, r * (1 + 0.09 * Math.sin(t * 11 + i)), r * (1 + 0.09 * Math.cos(t * 13 + i)), c));
-      for (let i = 0; i < 10; i++) { // sparks drifting out of it
-        const age = (t * 0.35 + i * 0.37) % 1, an = i * 0.7 + t * 0.2;
+      for (let i = 0; i < 12; i++) { // sparks drifting out of it
+        const age = (t * 0.35 + i * 0.31) % 1, an = i * 0.7 + t * 0.2;
         ctx.globalAlpha = a * (1 - age); ctx.fillStyle = age < 0.4 ? '#ffe27a' : '#ff8a3a';
-        ctx.fillRect(Math.round(160 + Math.cos(an) * (10 + age * 34) * z), Math.round(92 + Math.sin(an) * (10 + age * 34) * z), 1, 1);
+        ctx.fillRect(Math.round(CX + Math.cos(an) * (10 + age * 34)), Math.round(CY + Math.sin(an) * (10 + age * 34)), 1, 1);
       }
       ctx.globalAlpha = a;
-      // Oru, from above: club across his back, tunic, crossed legs, hair, one arm toward the fire, the glint of his beard
-      ctx.strokeStyle = '#b07c40'; ctx.lineWidth = 2 * z; ctx.beginPath(); ctx.moveTo(160 - 45 * z, 92 - 7 * z); ctx.lineTo(160 - 31 * z, 92 + 12 * z); ctx.stroke();
-      E(-34, 5, 11, 8.5, '#9a3f22'); E(-36, 3, 2, 1.4, '#4a170f'); E(-31, 9, 2, 1.4, '#4a170f');
-      E(-25, 12, 7, 3.4, '#f6bc90'); E(-22, 14, 3.4, 2.6, '#5a3a22'); E(-28, -3, 7, 3, '#f6bc90');
-      E(-35, 0, 6.6, 6, '#2a170e'); E(-30.5, 0.4, 2.6, 3, '#f6bc90'); E(-29.6, 2.2, 2, 2, '#c2652a');
-      // Ember, curled against his side (they breathe), head tucked toward the fire, tail around them
-      const L = G.spr.look;
-      const br = 1 + 0.035 * Math.sin(t * 1.6);
-      E(-25, 18.5, 5.5, 2.2, L.catFar.base); E(-29, 19.5, 2, 1.6, L.tuft.s);
-      E(-19, 14.5, 9 * br, 5.6 * br, L.tuft.o); E(-20.5, 13.2, 7 * br, 3.6 * br, L.tuft.O);
-      [-23, -20, -17, -14].forEach((x) => E(x, 14.6, 0.7, 4, L.tuft.s));
-      E(-11.5, 13.2, 3.6, 3.2, L.tuft.o); E(-13.2, 10.6, 1.3, 1.6, L.tuft.e); E(-9.6, 10.6, 1.3, 1.6, L.tuft.e);
-      // the dark closes in
-      const vg = ctx.createRadialGradient(160, 92, 40, 160, 92, 210);
-      vg.addColorStop(0, 'rgba(8,7,18,0)'); vg.addColorStop(1, 'rgba(8,7,18,0.92)');
+      ctx.drawImage(T.oru.r, ORU[0], ORU[1]);
+      ctx.drawImage(T.ember.r, EMB[0], EMB[1] + (Math.sin(t * 1.6) > 0.3 ? 1 : 0)); // Ember breathes
+      const vg = ctx.createRadialGradient(CX, CY, 40, CX, CY, 210);
+      vg.addColorStop(0, 'rgba(8,7,18,0)'); vg.addColorStop(1, 'rgba(8,7,18,0.92)'); // the dark closes in
       ctx.fillStyle = vg; ctx.fillRect(0, 0, G.W, G.H);
       ctx.restore();
     },

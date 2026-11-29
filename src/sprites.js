@@ -387,6 +387,61 @@
   for (const k in LOOKS) lookThumbs[k] = paintEmber(EP.idle, LOOKS[k]);
   const emberBare = { idle: paintEmber(Object.assign({}, EP.idle, { eyes: 'none' })), idle2: paintEmber(Object.assign({}, EP.idle2, { eyes: 'none' })) };
 
+  // ---- from above (the campfire shot) ----------------------------------------
+  // Painted like every other sprite (shaded parts, rimmed, outlined) and drawn at 1x, so the overhead shot is as crisp as the side view.
+  function paintTopOru() {
+    const p = new Painter(40, 30);
+    p.part((t) => { t.cap(6, 25, 12, 5, 1.7, C.club); t.ell(12.6, 4.2, 2.7, 3, C.club); }); // the club across his back
+    p.part((t) => t.ell(14, 15, 7.6, 10.2, C.fur));                                            // shoulders and tunic
+    [[9, 9], [14, 8], [11, 13], [10, 18], [14, 21], [12, 23]].forEach(([x, y]) => { p.over(x, y, C.spot); p.over(x + 1, y, C.spot); p.over(x, y + 1, C.spot); });
+    p.part((t) => t.cap(18.4, 6.4, 18.4, 23.6, 1, C.rope), C.rope);                           // belt cord
+    // crossed legs: knees out to the sides, shins coming in to cross in front of him
+    p.part((t) => t.cap(17, 5.2, 28.4, 13.2, 2.5, C.skinFar)); p.part((t) => t.cap(25.4, 11.5, 28.4, 13.2, 2.7, C.pale)); p.part((t) => t.ell(30.6, 13.8, 3, 2.3, C.boot));
+    p.part((t) => t.cap(17, 24.8, 28.4, 16.8, 2.5, C.skin)); p.part((t) => t.cap(25.4, 18.5, 28.4, 16.8, 2.7, C.pale)); p.part((t) => t.ell(30.6, 16.2, 3, 2.3, C.boot));
+    p.part((t) => t.cap(12.5, 6.2, 19.6, 5.6, 2.2, C.skin)); p.part((t) => t.ell(21.4, 5.6, 1.9, 1.7, C.skin));      // arms resting on his knees
+    p.part((t) => t.cap(12.5, 23.8, 19.6, 24.4, 2.2, C.skinFar)); p.part((t) => t.ell(21.4, 24.4, 1.9, 1.7, C.skinFar));
+    p.part((t) => t.ell(16.6, 15, 2.8, 6.4, C.pale));                                          // fur collar
+    p.part((t) => t.ell(15.4, 15, 5, 5.5, C.hair));                                           // the top of his head
+    [[10.6, 11], [10.6, 15], [10.8, 19.4], [13.5, 10.4], [13.5, 19.6]].forEach(([x, y]) => p.overLine(14, 15, x, y, C.hair.sh));
+    p.part((t) => t.ell(14.6, 9.9, 1.2, 1.4, C.skinFar)); p.part((t) => t.ell(14.6, 20.1, 1.2, 1.4, C.skin)); // his ears
+    p.part((t) => t.ell(19.4, 15, 2.2, 3.1, C.skin)); p.part((t) => t.ell(19.6, 18, 2.1, 1.9, C.beard)); p.px(21.2, 15, C.skin.sh); // face, beard
+    p.line(18.2, 12.8, 20.2, 12.8, C.hair.base);                                              // brow
+    return p.outlined(OUTLINE).bake();
+  }
+
+  function paintTopEmber(K) {
+    const p = new Painter(30, 20);
+    p.part((t) => { t.cap(5, 14.5, 3.6, 8.4, 1.7, K.tailCol); t.cap(3.6, 8.4, 9, 4, 1.7, K.tailCol); t.ell(10.6, 3.6, 1.8, 1.8, K.stripe || K.tailCol.sh); }); // tail curled round the back
+    p.part((t) => { t.ell(12, 11.6, 8.4, 5.8, K.cat); t.ell(8, 12.2, 5, 4.9, K.cat); });     // the curled body
+    p.part((t) => t.ell(8.6, 14, 3.2, 2.2, K.legNear));                                      // haunch
+    if (K.stripe) [8, 11, 14, 17].forEach((x, i) => p.overLine(x, 7 + (i % 2), x + 0.8, 12.6 - (i % 2), K.stripe));
+    K.patches.forEach((q, i) => i < 2 && overEll(p, i ? 15 : 10, i ? 12.5 : 10, i ? 2.8 : 3.8, i ? 2.4 : 3, q.c));
+    p.part((t) => t.ell(20.2, 15.9, 3, 1.8, K.pawNear)); p.px(23.1, 15.2, '#ffffff'); p.px(23.1, 16.2, '#ffffff'); // paws tucked under the chin, claws just showing
+    p.part((t) => t.ell(21, 9.4, 4.3, 4, K.cat));                                            // head, resting on them
+    p.part((t) => t.tri(18, 6.6, 18.6, 2.4, 21.2, 6, K.earNear)); p.part((t) => t.tri(21, 5.8, 23.6, 2.4, 24.2, 7, K.earFar));
+    p.tri(18.9, 6, 19, 3.6, 20.6, 5.7, K.pink);
+    p.part((t) => t.ell(24.4, 10.3, 2.5, 2.1, K.cream));
+    if (K.mask) overEll(p, 23.2, 10, 3.2, 2.7, K.mask.base);
+    if (K.stripe) { p.overLine(20, 6, 20, 8, K.stripe); p.overLine(22, 6.4, 22, 8, K.stripe); }
+    p.px(26.3, 10, K.pink); p.line(21.8, 8.2, 23.4, 8.2, K.eye);                             // nose, closed eye
+    p.px(27, 9.2, '#fff1cf'); p.px(27, 11.2, '#fff1cf');                                     // whiskers
+    return p.outlined(OUTLINE).bake();
+  }
+
+  const topStone = (c) => { const p = new Painter(9, 7); p.ell(4.5, 3.5, 3.8, 2.8, ramp(c)); p.px(3, 2, '#e4e0ee'); p.px(4, 2, '#e4e0ee'); return p.outlined(OUTLINE).bake(); };
+  const topLog = (horizontal) => {
+    const p = horizontal ? new Painter(26, 8) : new Painter(8, 26), b = ramp('#6e4224', { hi: 0.4, hiTo: '#c89860' });
+    if (horizontal) { p.cap(2.5, 4, 23.5, 4, 3, b); p.ell(2.5, 4, 2.6, 2.9, ramp('#c89860')); [[8, 2], [14, 5], [19, 2.4]].forEach(([x, y]) => p.over(x, y, '#2a160c')); }
+    else { p.cap(4, 2.5, 4, 23.5, 3, b); p.ell(4, 2.5, 2.9, 2.6, ramp('#c89860')); [[2, 8], [5, 14], [2.4, 19]].forEach(([x, y]) => p.over(x, y, '#2a160c')); }
+    return p.outlined(OUTLINE).bake();
+  };
+  const topTuft = (n) => {
+    const p = new Painter(7, 6);
+    [['#2c5a34', 1, 5, 0, 1], ['#3d7a42', 3, 5, 3, 0], ['#2c5a34', 5, 5, 6, 1], ['#4f9650', 2, 5, 2, 2]].slice(0, 3 + (n % 2)).forEach(([c, x0, y0, x1, y1]) => p.line(x0, y0, x1, y1, c));
+    return p.bake();
+  };
+  const top = { oru: paintTopOru(), ember: paintTopEmber(LOOK), stones: [topStone('#8c889a'), topStone('#6e6a7c')], logH: topLog(true), logV: topLog(false), tufts: [0, 1, 2].map(topTuft) };
+
   // ---- small props ----------------------------------------------------------
   const heart = (() => {
     const p = new Painter(9, 8);
@@ -433,7 +488,7 @@
   for (const k in FOODS) foods[k] = FOODS[k]().outlined(OUTLINE).bake(); // all four, so setup.html can show them
   const food = foods[G.opts.meat];
 
-  G.spr = { oru, oruBack, looks: lookThumbs, look: LOOK, ember, emberBare, heart, food, foods, meat: food };
+  G.spr = { top, oru, oruBack, looks: lookThumbs, look: LOOK, ember, emberBare, heart, food, foods, meat: food };
   G.spr.cub = ember; // legacy alias
 
   // draw(ctx, sprite, x, y, dir, scale): x = centre, y = ground contact.
