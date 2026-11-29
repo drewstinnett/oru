@@ -31,8 +31,9 @@
 
       if (frozen) {
         flags.endT = (flags.endT || 0) + dt;
-        if (flags.endT > 4.5) beam = clamp(beam + dt * 0.4, 0, 1);
-        if (flags.endT > 9 && !flags.out) { flags.out = true; G.go('travelers'); }
+        // a long quiet beat with only the fur and the one star before anything arrives
+        if (flags.endT > 9.5) beam = clamp(beam + dt * 0.3, 0, 1);
+        if (flags.endT > 14 && !flags.out) { flags.out = true; G.go('travelers'); }
       }
     },
     // Her tuft of fur, hand-pixelled so it reads as hair and not a block: ragged top, three oranges, a dark stripe,
