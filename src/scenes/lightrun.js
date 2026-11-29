@@ -110,6 +110,7 @@
 
     update(dt) {
       t += dt;
+      arrivals = arrivals.filter((r) => t - r.at < (r.first ? 2 : 1));
       if (G.audio) G.audio.intensity = clamp(t / (T_RUN + T_RIFT + T_FALL + 12), 0, 1);
       shake = Math.max(0, shake - dt * 3);
       flash = Math.max(0, flash - dt * 1.5);
@@ -147,7 +148,7 @@
         grace = 0.7; oy = 24; vy = 0; flash = 0.35; shake = 0.4; sfx('hit');
       }
       for (const p of photons) {
-        if (p.on && Math.abs(p.x - gx) < 9 && Math.abs(p.h - oy - 8) < 14) { p.on = false; got++; sfx('photon', got); }
+        if (p.on && Math.abs(p.x - gx) < 9 && Math.abs(p.h - oy - 8) < 14) { p.on = false; got++; sfx('photon', got); arrivals.push({ at: t, age: got % 3, first: got === 1 }); }
       }
 
       if (phase === 'run' && t >= T_RUN) {
@@ -202,7 +203,6 @@
         const a = o.z - camZ;
         if (o.on && a < 0.3 && a > -0.4 && Math.abs(o.wx - px) < 0.8) { o.on = false; got++; signal += 5; sfx('photon', got); arrivals.push({ at: t, age: got % 3 }); }
       }
-      arrivals = arrivals.filter((r) => t - r.at < 1);
       obstacles = obstacles.filter((o) => o.z - camZ > -1.2);
       orbs = orbs.filter((o) => o.z - camZ > -1.2);
       signal = clamp(signal, 0, 100);
@@ -368,12 +368,27 @@
       ctx.restore();
     },
 
+    // In the side view, catching a photon sends a gold image of her up from him: this is how the game says what the
+    // photons are. The first one is slower and larger so it registers; later ones are quick reminders.
+    drawArrivalsRun(ctx) {
+      const S = G.spr.ember, AGES = [{ spr: S.sit, k: 0.7 }, { spr: S.hop, k: 0.9 }, { spr: S.idle, k: 1 }];
+      const [sx, sy] = P(0, 0, oy / UNIT);
+      for (const r of arrivals) {
+        const u = clamp((t - r.at) / (r.first ? 2 : 1), 0, 1), g = AGES[r.age], k = g.k * (r.first ? 1.7 : 1);
+        const w = R(g.spr.w * k), h = R(g.spr.h * k);
+        ctx.globalAlpha = Math.sin(Math.min(1, u * 1.4) * Math.PI) * 0.8 * (u > 0.7 ? (1 - u) / 0.3 : 1);
+        ctx.drawImage(tintOf(g.spr, 'rgba(255,200,110,0.85)'), R(sx + 24 - w / 2 + u * 10), R(sy - 40 - h - u * 22), w, h);
+      }
+      ctx.globalAlpha = 1;
+    },
+
     drawRunPhase(ctx) {
       const k = phase === 'rift' ? this.riftK() : 0;
       ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, W, H);
       this.drawBackdrop(ctx, k);
       this.drawVoidGrid(ctx, k);
       this.drawWorld3D(ctx);
+      this.drawArrivalsRun(ctx);
     },
 
     // Headlight effect: at speed the whole sky bunches into a cone ahead, blue and bright; what is behind goes dim

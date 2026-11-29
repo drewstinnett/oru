@@ -17,7 +17,8 @@ This game aims for **medium-to-high subtext compared to most games**. Everything
   remembers."
 - *Echo* (loss): at the end of her tracks he looks up, in the same pose. No words.
 - *Echo* (travelers): told the light is still travelling, his one word is "...stars."
-- *Echo* (light run): photons are her light, warm gold. Each one caught warms Oru's silhouette.
+- *Echo* (light run): photons are her light, warm gold. Each one caught warms Oru's silhouette. The first catch sends up a large gold image
+  of her (later ones are quick, small reminders), which is how the game says what the photons are without a caption.
 - *Echo* (the fall): the valley he left hangs overhead as a dim red sphere that shrinks (the smoke thread is its last
   pixel); ahead the sky bunches into a cone and goes from red to blue-white; each photon he catches brings an image of
   her at another age (cub, young, grown), and uncaught photons are seen again, fainter, farther along: the same light
