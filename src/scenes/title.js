@@ -19,7 +19,8 @@
       const f = Math.floor(t * 1.6) % 2;
       G.drawSpr(ctx, f ? G.spr.oru.idle2 : G.spr.oru.idle, 160, GROUND + 2, 1); // alone: he has not found her yet
       G.world.fore(ctx, 60 + t * 3, pal, GROUND, t);
-      G.fx.textC(ctx, 'ORU & EMBER', 24, '#fff6c8', 4);
+      const title = 'ORU & ' + G.opts.name;
+      G.fx.textC(ctx, title, 24, '#fff6c8', G.fx.fitScale(title, 4));
       G.fx.textC(ctx, 'MOVE: ARROWS   JUMP: SPACE   INTERACT: S   MUTE: M', 146, '#fff6dc', 1);
       if (Math.floor(t * 2) % 2 === 0) G.fx.textC(ctx, 'PRESS SPACE', 162, '#fff', 1);
     },

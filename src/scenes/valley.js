@@ -324,7 +324,7 @@
         ctx.fillRect(x - 3, y - 1, 3, 3); ctx.fillRect(x + 1, y - 1, 3, 3);
         ctx.fillStyle = '#7a3a10'; ctx.fillRect(x, y, 1, 3);
       }
-      if (cs && cs.meat) G.drawSpr(ctx, G.spr.meat, cs.meat.x - cam, GROUND + 1, 1);
+      if (cs && cs.meat) G.drawSpr(ctx, G.spr.food, cs.meat.x - cam, GROUND + 1, 1);
 
       const dark = clamp(d1 * 0.85 + d2, 0, 1);
       W.shadow(ctx, g.x - cam, g.y + 1, 11);
@@ -369,13 +369,13 @@
       }
       if (nameShow > 0) {
         ctx.globalAlpha = clamp(nameShow, 0, 1);
-        G.fx.textC(ctx, 'EMBER', 36, '#ffb43a', 5);
+        G.fx.textC(ctx, G.opts.name, 36, '#ffb43a', G.fx.fitScale(G.opts.name, 5));
         ctx.globalAlpha = 1;
       }
       if (em.state === 'gone' && leaving > 1.5) {
         ctx.save();
         ctx.globalAlpha = clamp((leaving - 1.5) / 2, 0, 1);
-        G.fx.textC(ctx, 'EMBER!', 64, '#fff', 4);
+        G.fx.textC(ctx, G.opts.name + '!', 64, '#fff', G.fx.fitScale(G.opts.name + '!', 4));
         ctx.restore();
       }
     },

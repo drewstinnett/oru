@@ -63,6 +63,8 @@
 
   const fx = (G.fx = {});
   fx.CW = 6;
+  // Largest integer scale <= sc at which `str` still fits across the screen, so a long name never runs off it.
+  fx.fitScale = (str, sc) => { while (sc > 1 && str.length * fx.CW * sc > G.W - 20) sc--; return sc; };
   fx.LH = 9;
   fx.textWidth = (s, sc = 1) => String(s).length * 6 * sc - sc;
 

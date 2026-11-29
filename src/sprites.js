@@ -290,15 +290,42 @@
     return p.outlined(OUTLINE).bake();
   })();
 
-  const meat = (() => {
-    const p = new Painter(12, 8);
-    p.ell(5, 4, 4.5, 3, ramp('#c83c3c'));
-    p.px(3, 3, '#ffb0a0'); p.px(4, 3, '#ffb0a0');
-    p.cap(8, 4, 11, 4, 1, C.bone); p.px(11, 3, C.bone); p.px(11, 5, C.bone);
-    return p.outlined(OUTLINE).bake();
-  })();
+  // The food in the feeding scene; ?meat= picks one. All 12x8 so the scene lays them out the same way.
+  const FOODS = {
+    meat() {
+      const p = new Painter(12, 8);
+      p.ell(5, 4, 4.5, 3, ramp('#c83c3c'));
+      p.px(3, 3, '#ffb0a0'); p.px(4, 3, '#ffb0a0');
+      p.cap(8, 4, 11, 4, 1, C.bone); p.px(11, 3, C.bone); p.px(11, 5, C.bone);
+      return p;
+    },
+    fish() {
+      const p = new Painter(12, 8), body = ramp('#7ea6c8');
+      p.ell(5, 4, 4.8, 2.6, body);
+      p.tri(8, 4, 12, 0.5, 12, 7.5, ramp('#5a86b0'));
+      p.px(2, 3, '#ffffff'); p.px(2, 4, OUTLINE); // eye
+      p.line(4, 5, 7, 5, '#dce8f0'); // pale belly
+      return p;
+    },
+    berries() {
+      const p = new Painter(12, 8);
+      [[3.5, 5, '#b02a58'], [7.5, 5, '#c8386a'], [5.5, 2.8, '#d84a7c']].forEach(([x, y, c]) => {
+        p.ell(x, y, 2.4, 2.4, ramp(c));
+        p.px(x - 1, y - 1, '#ffc0d4');
+      });
+      p.tri(5, 0, 8, 1, 6, 2, ramp('#3f8a3a')); // leaf
+      return p;
+    },
+    egg() {
+      const p = new Painter(12, 8);
+      p.ell(5.5, 4, 4.6, 3.2, ramp('#f2e8d0'));
+      [[3, 3], [7, 2], [8, 5], [4, 5]].forEach(([x, y]) => p.over(x, y, '#b89a6a'));
+      return p;
+    },
+  };
+  const food = FOODS[G.opts.meat]().outlined(OUTLINE).bake();
 
-  G.spr = { oru, ember, emberBare, heart, meat };
+  G.spr = { oru, ember, emberBare, heart, food, meat: food };
   G.spr.cub = ember; // legacy alias
 
   // draw(ctx, sprite, x, y, dir, scale): x = centre, y = ground contact.

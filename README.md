@@ -15,6 +15,7 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 
 ## Layout
 - `src/opts.js` build-time options read from the URL (see below); loads first
+- `src/pet.js` turns `?pet=` into Ember's sprites
 - `src/art.js` sprite painter: lit primitives, hue-shifted ramps, auto-outline
 - `src/sprites.js` Oru and Ember poses, baked once
 - `src/world.js` parallax valley, river, campfire, palettes (day / dusk / storm)
@@ -29,6 +30,12 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 - `?scene=valley&x=1440` start partway through the valley
 - `?scene=lightrun&end=9&got=30` jump to the ending as if 30 photons were caught (60 = a complete Ember)
 - `?style=pixel|cel` art style, applied when sprites are baked (default `pixel`; `cel` is flat two-tone with inky lines)
+- `?name=Biscuit` what Ember is called where her name is shown (default `EMBER`; up to 10 of `A-Z 0-9 . ' ! ? -`)
+- `?meat=meat|fish|berries|egg` the food in the feeding scene (default `meat`)
+- `?pet=<image url or data url>` use a picture as Ember's look: shrunk to the sprite grid, background cleared, posterised
+  into the active style, outlined, and reused for every pose (squashed, bobbed or tilted). The game starts with the default
+  Ember and swaps the picture in when it loads; a bad or unreadable image leaves her as she was. Serve over http, or use a data URL, so the canvas may read it
+- `&petflip=1` the picture faces left, so mirror it
 - `?scene=lightrun&t=18` start partway through the light run (rift begins at 12s, fall at 40s)
 
 ## Capture tools (`capture/`)
