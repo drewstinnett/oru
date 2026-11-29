@@ -1,0 +1,64 @@
+# Checks the game in headless Chrome, and only if they all pass publishes the playable site to GitHub Pages.
+# A red tree is never published. Only the game files are staged; capture/, dev/ and docs/ stay in the repo.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: capture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: capture/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Text budget (docs/NARRATIVE.md)
+        run: node text-budget.js
+      - name: Ember stays visible against every valley background
+        run: node contrast-check.js
+      - name: Photons rebuild Ember in the right order
+        run: node reveal-check.js
+      - name: Setup wizard builds a link that plays the game it describes
+        run: node wizard-check.js
+      - name: Every scene loads and runs without errors
+        run: node smoke.js
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage only the game
+        run: |
+          mkdir _site
+          cp index.html play.html setup.html og.png _site/
+          cp -r src _site/src
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

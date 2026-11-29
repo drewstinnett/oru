@@ -4,7 +4,8 @@ A pixel side-scroller about an early human, a saber-tooth cub, and a trip at the
 Plain HTML5 canvas + WebAudio, vanilla JS, no build step, no asset files.
 
 ## Play
-Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appear on phones.
+**Play it: https://drewstinnett.github.io/oru/** (or **[customise it](https://drewstinnett.github.io/oru/setup.html)** first).
+Locally, open `play.html` in a browser (or `python3 -m http.server` and visit `/`). Touch buttons appear on phones.
 
 | Key | Action |
 | --- | --- |
@@ -14,6 +15,7 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 | M | mute |
 
 ## Layout
+- `index.html` the landing page (Play / Customise), `play.html` the game itself, `og.png` the link-preview image
 - `src/opts.js` build-time options read from the URL (see below); loads first
 - `src/pet.js` turns `?pet=` into Ember's sprites
 - `setup.html` + `src/setup.js` the customisation wizard; it builds the URL options and never touches the game
@@ -29,7 +31,7 @@ Open `index.html` in a browser (or `python3 -m http.server`). Touch buttons appe
 ## Customise
 Open `setup.html` for a short wizard: her name, the art style, your own animal from a picture (crop it, clear its
 background, mirror it), and what she is fed. It previews the real game as you go and ends in a link you can play, bookmark
-or send. Nothing is stored; the link is the whole setup, and plain `index.html` is always the original game.
+or send. Nothing is stored; the link is the whole setup, and plain `play.html` is always the original game.
 `capture/wizard-check.js` drives the wizard end to end.
 
 ## Debug URL params
@@ -49,7 +51,7 @@ or send. Nothing is stored; the link is the whole setup, and plain `index.html` 
 ```
 cd capture && npm install
 export CHROME_PATH=/path/to/chrome-headless-shell   # only if Playwright's own browser isn't installed
-node shot.js "index.html?scene=valley" shots/x.png 1500   # one screenshot
+node shot.js "play.html?scene=valley" shots/x.png 1500   # one screenshot
 node smoke.js                                              # screenshot every scene
 node contrast-check.js                                     # Ember's fur vs every valley background
 node text-budget.js                                        # fails if the demo narrates too much (docs/NARRATIVE.md)
@@ -58,3 +60,8 @@ FFMPEG=/path/to/ffmpeg node audio-check.js                 # render + measure ev
 FFMPEG=/path/to/ffmpeg node record.js                      # bot plays the demo -> out/oru-and-ember-demo.mp4
 ```
 `record.js` needs a full ffmpeg (libx264 + aac). Everything under `capture/out` and `capture/shots` is gitignored.
+
+## Deploy
+Every push to `main` runs `.github/workflows/pages.yml`: the checks above (text budget, contrast, reveal, wizard, smoke)
+in headless Chrome, and only if they all pass it publishes `index.html`, `play.html`, `setup.html`, `og.png` and `src/`
+to GitHub Pages. `capture/`, `dev/` and `docs/` are never published.
