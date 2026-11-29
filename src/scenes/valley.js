@@ -361,11 +361,12 @@
       E(-25, 12, 7, 3.4, '#f6bc90'); E(-22, 14, 3.4, 2.6, '#5a3a22'); E(-28, -3, 7, 3, '#f6bc90');
       E(-35, 0, 6.6, 6, '#2a170e'); E(-30.5, 0.4, 2.6, 3, '#f6bc90'); E(-29.6, 2.2, 2, 2, '#c2652a');
       // Ember, curled against his side (she breathes), head tucked toward the fire, tail around her
+      const L = G.spr.look;
       const br = 1 + 0.035 * Math.sin(t * 1.6);
-      E(-25, 18.5, 5.5, 2.2, '#dc6c1c'); E(-29, 19.5, 2, 1.6, '#3a0e04');
-      E(-19, 14.5, 9 * br, 5.6 * br, '#ff9422'); E(-20.5, 13.2, 7 * br, 3.6 * br, '#ffb85a');
-      [-23, -20, -17, -14].forEach((x) => E(x, 14.6, 0.7, 4, '#3a0e04'));
-      E(-11.5, 13.2, 3.6, 3.2, '#ff9422'); E(-13.2, 10.6, 1.3, 1.6, '#a82a0c'); E(-9.6, 10.6, 1.3, 1.6, '#a82a0c');
+      E(-25, 18.5, 5.5, 2.2, L.catFar.base); E(-29, 19.5, 2, 1.6, L.tuft.s);
+      E(-19, 14.5, 9 * br, 5.6 * br, L.tuft.o); E(-20.5, 13.2, 7 * br, 3.6 * br, L.tuft.O);
+      [-23, -20, -17, -14].forEach((x) => E(x, 14.6, 0.7, 4, L.tuft.s));
+      E(-11.5, 13.2, 3.6, 3.2, L.tuft.o); E(-13.2, 10.6, 1.3, 1.6, L.tuft.e); E(-9.6, 10.6, 1.3, 1.6, L.tuft.e);
       // the dark closes in
       const vg = ctx.createRadialGradient(160, 92, 40, 160, 92, 210);
       vg.addColorStop(0, 'rgba(8,7,18,0)'); vg.addColorStop(1, 'rgba(8,7,18,0.92)');

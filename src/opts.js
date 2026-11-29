@@ -3,6 +3,7 @@
 //   ?style=pixel|cel               art style used when sprites are baked (default pixel)
 //   ?name=Biscuit                  what Ember is called where her name is shown (default EMBER; max 10 of A-Z 0-9 .'!?-)
 //   ?meat=meat|fish|berries|egg    the food in the feeding scene (default meat)
+//   ?look=ember|tabby|black|white|grey|calico|siamese   a premade coat for her (default ember, the saber-tooth)
 //   ?pet=<image url or data url>   use this picture, pixelated into the active style, as Ember's look
 //   &petflip=1                     the picture faces left, so mirror it
 (function () {
@@ -11,6 +12,7 @@
   G.optsSpec = Object.freeze({
     styles: Object.freeze(['pixel', 'cel']),
     meats: Object.freeze(['meat', 'fish', 'berries', 'egg']),
+    looks: Object.freeze(['ember', 'tabby', 'black', 'white', 'grey', 'calico', 'siamese']),
     nameMax: 10,
     nameDefault: 'EMBER',
   });
@@ -25,6 +27,7 @@
       style: pick('style', S.styles, 'pixel'),
       name: cleanName(q.get('name')) || S.nameDefault,
       meat: pick('meat', S.meats, 'meat'),
+      look: pick('look', S.looks, 'ember'),
       pet: q.get('pet') || '',
       petflip: q.get('petflip') === '1',
     });

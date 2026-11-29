@@ -30,6 +30,9 @@
   .choice:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .choice input { position: absolute; opacity: 0; pointer-events: none; }
   .choice canvas { image-rendering: pixelated; height: 48px; width: auto; }
+  .choices.looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+  .looks .choice canvas { height: 52px; }
+  .looks.dim { opacity: 0.45; }
   .choice .still { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; image-rendering: pixelated; border: 1px solid var(--line); }
   .echo { margin: 8px 0 0; font-size: 13px; color: var(--dim); }
   .echo b { color: var(--ink); }
@@ -80,9 +83,15 @@
       <div class="choices" id="styles" role="radiogroup" aria-labelledby="h-style"></div>
     </section>
 
+    <section aria-labelledby="h-look">
+      <h2 id="h-look"><span>3</span>Her coat</h2>
+      <p class="hint">Ember is the original, a saber-tooth cub. Or make her an ordinary cat.</p>
+      <div class="choices looks" id="looks" role="radiogroup" aria-labelledby="h-look"></div>
+    </section>
+
     <section aria-labelledby="h-pic">
-      <h2 id="h-pic"><span>3</span>Her picture</h2>
-      <p class="hint">Use your own animal. It is shrunk to a sprite and drawn in the style above. Facing right works best.</p>
+      <h2 id="h-pic"><span>4</span>Or your own animal</h2>
+      <p class="hint">Use a picture instead. It is shrunk to a sprite and drawn in the style above. Facing right works best.</p>
       <label class="drop" id="drop">Drop a picture here, or click to choose one<input type="file" id="file" accept="image/*"></label>
       <div id="editor" hidden>
         <p class="hint" style="margin-top:12px">Drag on the picture to crop it.</p>
@@ -108,7 +117,7 @@
     </section>
 
     <section aria-labelledby="h-food">
-      <h2 id="h-food"><span>4</span>Her first meal</h2>
+      <h2 id="h-food"><span>5</span>Her first meal</h2>
       <p class="hint">What Oru leaves out for her.</p>
       <div class="choices" id="foods" role="radiogroup" aria-labelledby="h-food"></div>
     </section>

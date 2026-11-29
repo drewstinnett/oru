@@ -7,10 +7,11 @@
   const $ = (id) => document.getElementById(id);
   const PET_MAX = 96;          // longest side of the picture we hand to the game
   const URL_WARN = 100000;     // characters; browsers cope with far more, but links this long are awkward to share
-  const LABEL = { pixel: ['Pixel', 'The original: shaded, dithered, three tones.'], cel: ['Cel', 'Flat two-tone with inky lines.'],
+  const LABEL = { ember: ['Ember', ''], tabby: ['Tabby', ''], black: ['Black', ''], white: ['White', ''], grey: ['Grey', ''], calico: ['Calico', ''], siamese: ['Siamese', ''],
+    pixel: ['Pixel', 'The original: shaded, dithered, three tones.'], cel: ['Cel', 'Flat two-tone with inky lines.'],
     meat: ['Meat', ''], fish: ['Fish', ''], berries: ['Berries', ''], egg: ['Egg', ''] };
 
-  const fresh = () => ({ name: '', style: 'pixel', meat: 'meat', img: null, crop: null, bg: 'auto', pick: null, tol: 60, flip: false, pet: '', scene: 'title' });
+  const fresh = () => ({ name: '', style: 'pixel', look: 'ember', meat: 'meat', img: null, crop: null, bg: 'auto', pick: null, tol: 60, flip: false, pet: '', scene: 'title' });
   let st = fresh();
 
   // ---- radio groups ---------------------------------------------------------
@@ -22,6 +23,7 @@
       inp.addEventListener('change', () => {
         st[group] = v;
         if (group === 'style') setScene('valley'); // the valley is where a style shows most, so show it there
+        if (group === 'look') clearPic();           // a coat and a picture are alternatives: choosing one drops the other
         refresh();
       });
       lab.append(inp);
@@ -37,6 +39,12 @@
     const im = document.createElement('img'); im.src = 'assets/style-' + k + '.png'; im.alt = ''; im.className = 'still'; im.loading = 'lazy';
     return im;
   });
+  // the coats are drawn by the game's own sprites (every look's idle pose is baked at load)
+  choices($('looks'), 'look', SPEC.looks, (k) => {
+    const s = G.spr.looks[k], c = document.createElement('canvas');
+    c.width = s.w; c.height = s.h; c.getContext('2d').drawImage(s.r, 0, 0);
+    return c;
+  });
   choices($('foods'), 'meat', SPEC.meats, (k) => {
     const s = G.spr.foods[k], c = document.createElement('canvas');
     c.width = s.w; c.height = s.h; c.getContext('2d').drawImage(s.r, 0, 0);
@@ -49,6 +57,7 @@
     const name = G.optsCleanName(st.name);
     if (name && name !== SPEC.nameDefault) p.set('name', name);
     if (st.style !== 'pixel') p.set('style', st.style);
+    if (st.look !== 'ember' && !st.pet) p.set('look', st.look);
     if (st.meat !== 'meat') p.set('meat', st.meat);
     if (st.pet) p.set('pet', st.pet);
     return p;
@@ -168,7 +177,8 @@
   $('tol').addEventListener('input', (e) => { st.tol = +e.target.value; $('tol-v').textContent = e.target.value; refresh(); });
   $('flip').addEventListener('change', (e) => { st.flip = e.target.checked; refresh(); });
   $('reset-crop').addEventListener('click', () => { if (st.img) { st.crop = { x: 0, y: 0, w: st.img.naturalWidth, h: st.img.naturalHeight }; refresh(); } });
-  $('clear-pic').addEventListener('click', () => { st.img = null; st.crop = null; st.pet = ''; $('file').value = ''; $('editor').hidden = true; refresh(); });
+  function clearPic() { st.img = null; st.crop = null; st.pet = ''; $('file').value = ''; $('editor').hidden = true; }
+  $('clear-pic').addEventListener('click', () => { clearPic(); refresh(); });
   $('name').addEventListener('input', (e) => { st.name = e.target.value; refresh(); });
 
   // ---- preview and share ----------------------------------------------------
@@ -184,6 +194,7 @@
       r.getContext('2d').drawImage(cv, 0, 0);
       st.pet = cv.toDataURL('image/png');
     }
+    $('looks').classList.toggle('dim', !!st.pet); // a picture overrides the coat (st.pet is current by now)
     const cleaned = G.optsCleanName(st.name);
     $('name-echo').innerHTML = cleaned ? `She will be called <b></b>.` : 'She will be called EMBER, as in the original.';
     if (cleaned) $('name-echo').querySelector('b').textContent = cleaned;
@@ -211,11 +222,11 @@
   $('reset').addEventListener('click', () => {
     st = fresh();
     $('name').value = ''; $('file').value = ''; $('editor').hidden = true; $('bg').value = 'auto'; $('tol').value = 60; $('tol-v').textContent = '60'; $('flip').checked = false;
-    checkRadio('style', 'pixel'); checkRadio('meat', 'meat');
+    checkRadio('style', 'pixel'); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
     ['title', 'valley'].forEach((o) => $('tab-' + o).setAttribute('aria-pressed', String(o === 'title')));
     refresh();
   });
 
-  checkRadio('style', 'pixel'); checkRadio('meat', 'meat');
+  checkRadio('style', 'pixel'); checkRadio('look', 'ember'); checkRadio('meat', 'meat');
   refresh();
 })();

@@ -40,14 +40,14 @@
     // and the loose strands flutter in the wind. Only this is saturated against the grey world.
     drawTuft(ctx, x, y) {
       const rows = ['...o..o..', '.oOhoOo.o', 'oOOohOoOo', 'odOdsoOd.', '..dod.d..'];
-      const col = { o: '#ff9422', O: '#ffb85a', h: '#ffe48a', d: '#c8561a', s: '#3a0e04' };
+      const col = G.spr.look.tuft; // her coat: orange for Ember, and whatever the chosen look is otherwise
       const sway = Math.sin(t * 3.1) > 0.35 ? 1 : 0;
       const px = [];
       rows.forEach((row, ry) => [...row].forEach((ch, rx) => {
         if (ch === '.') return;
         px.push([x + rx + (ry === 0 ? sway : 0), y + ry, col[ch]]); // the stray hairs on top move; the clump stays put
       }));
-      G.world.glow(ctx, x + 4, y + 2, 8, '#ff9422', 0.22);
+      G.world.glow(ctx, x + 4, y + 2, 8, col.g, 0.22);
       ctx.fillStyle = '#1c0f1e';
       px.forEach(([px_, py]) => { ctx.fillRect(px_ - 1, py, 3, 1); ctx.fillRect(px_, py - 1, 1, 3); });
       px.forEach(([px_, py, c]) => { ctx.fillStyle = c; ctx.fillRect(px_, py, 1, 1); });

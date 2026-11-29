@@ -174,7 +174,45 @@
     tail: [[4, GY - 13], [1.5, GY - 17], [1.5, GY - 21]], eyes: 'open', ears: 0, mouth: 0, bodyR: 5,
   };
 
-  function paintEmber(o) {
+  // ---- Ember's look ----------------------------------------------------------
+  // The original is a saber-tooth cub. The premade looks are ordinary cats (?look=): same body and poses, a different coat,
+  // no saber fangs. A look is a palette: coat ramps, stripe colour (or none), the eye's iris, optional patches, dark
+  // points (Siamese) and a rim colour that lifts her off the background.
+  const overEll = (p, cx, cy, rx, ry, c) => {
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry;
+        if (nx * nx + ny * ny <= 1 && p.at(x, y)) p.px(x, y, c);
+      }
+    }
+  };
+  const look = (o) => {
+    const K = Object.assign({ pink: C.pink, eye: C.eye, iris: '#8a4a18', stripe: null, fangs: false, patches: [], mask: null, rimAll: true }, o);
+    K.legFar = K.legFar || K.catFar; K.legNear = K.legNear || K.cat; K.pawFar = K.pawFar || K.cream; K.pawNear = K.pawNear || K.cream;
+    K.tailCol = K.tailCol || K.cat; K.earFar = K.earFar || K.catFar; K.earNear = K.earNear || K.cat;
+    // the colours the scenes that draw her as a few pixels (her tuft of fur, the overhead shot) use: o base, O light, h glint, d shade, s stripe, e inner ear, g glow
+    K.tuft = K.tuft || { o: K.cat.base, O: K.cat.hi, h: K.rim, d: K.cat.sh, s: K.stripe || K.cat.dk, e: K.cat.sh, g: K.rim };
+    return K;
+  };
+  const coat = (base, o = {}) => ramp(base, Object.assign({ hi: 0.38, hiTo: '#fff4d8', sh: 0.36, shTo: '#2a1840' }, o));
+  const dark = coat('#4a3228', { hi: 0.4, hiTo: '#a08070', sh: 0.4, shTo: '#140a0a' }), darkFar = coat('#3a2620', { hiTo: '#907060', shTo: '#100808' });
+  const LOOKS = {
+    ember: look({ cat: C.cat, catFar: C.catFar, cream: C.cream, stripe: C.stripe, rim: C.rim, fangs: true, rimAll: false, tuft: { o: '#ff9422', O: '#ffb85a', h: '#ffe48a', d: '#c8561a', s: '#3a0e04', e: '#a82a0c', g: '#ff9422' }, label: 'Ember' }),
+    tabby: look({ cat: coat('#b08a56'), catFar: coat('#8c6c40'), cream: coat('#f0e4cc', { hi: 0.2 }), stripe: '#3a2818', rim: '#ffe9b0', iris: '#7aa840', label: 'Tabby' }),
+    black: look({ cat: coat('#35303f', { hi: 0.5, hiTo: '#9a96b4', sh: 0.4, shTo: '#0e0c18' }), catFar: coat('#2a2634', { hi: 0.5, hiTo: '#8a86a4', shTo: '#0a0812' }), cream: coat('#4a4558', { hi: 0.25 }),
+      stripe: '#1a1722', rim: '#b4c0ff', iris: '#e8d048', pink: '#a06078', label: 'Black' }),
+    white: look({ cat: coat('#f6f2ec', { hi: 0.15, hiTo: '#ffffff', sh: 0.3, shTo: '#7a78a8' }), catFar: coat('#dcd6d0', { sh: 0.3, shTo: '#7a78a8' }), cream: coat('#ffffff', { hi: 0, sh: 0.15, shTo: '#a8a4c0' }),
+      rim: '#ffffff', iris: '#5aa0e0', label: 'White' }),
+    grey: look({ cat: coat('#8f96a8', { hiTo: '#e8ecff' }), catFar: coat('#707688', { hiTo: '#c8d0e8' }), cream: coat('#d8dce8', { hi: 0.2 }), stripe: '#464a5c', rim: '#e4ecff', iris: '#d8c040', label: 'Grey' }),
+    calico: look({ cat: coat('#f4efe6', { hi: 0.15, hiTo: '#ffffff', sh: 0.3, shTo: '#8a78a0' }), catFar: coat('#e0d8cc', { sh: 0.3, shTo: '#8a78a0' }), cream: coat('#ffffff', { hi: 0, sh: 0.15 }),
+      patches: [{ at: 'rear', dx: 2, dy: -1, rx: 4.8, ry: 3.8, c: '#e8892a' }, { at: 'front', dx: -4, dy: -2, rx: 3.4, ry: 3, c: '#2a2630' },
+        { at: 'head', dx: -2, dy: -3, rx: 3.4, ry: 2.6, c: '#e8892a' }, { at: 'head', dx: 3, dy: -3, rx: 1.8, ry: 1.6, c: '#2a2630' }], rim: '#fff6e0', iris: '#c8a038', label: 'Calico' }),
+    siamese: look({ cat: coat('#efe0c0', { hi: 0.25, sh: 0.34, shTo: '#6a4a58' }), catFar: coat('#d8c6a2', { shTo: '#6a4a58' }), cream: coat('#f8ecd4', { hi: 0.1 }),
+      legFar: darkFar, legNear: dark, pawFar: darkFar, pawNear: dark, tailCol: dark, earFar: darkFar, earNear: dark, mask: dark, rim: '#fff0d8', iris: '#5aa0e0', pink: '#8a5a5a', label: 'Siamese' }),
+  };
+  const LOOK = LOOKS[G.opts.look];
+
+  function paintEmber(o, K = LOOK) {
     const P = Object.assign({}, STAND, o);
     P.legs = Object.assign({}, STAND.legs, o.legs || {});
     const p = new Painter(34, 28);
@@ -184,12 +222,12 @@
     const t = P.tail;
     const tip = t[t.length - 1];
     p.part((q) => {
-      for (let i = 0; i < t.length - 1; i++) q.cap(t[i][0], t[i][1], t[i + 1][0], t[i + 1][1], 1.7, C.cat);
-      q.ell(tip[0], tip[1], 1.8, 1.8, C.stripe);
+      for (let i = 0; i < t.length - 1; i++) q.cap(t[i][0], t[i][1], t[i + 1][0], t[i + 1][1], 1.7, K.tailCol);
+      q.ell(tip[0], tip[1], 1.8, 1.8, K.stripe || K.tailCol.sh);
     });
-    for (let i = 0; i < t.length - 1; i++) {
+    for (let i = 0; K.stripe && i < t.length - 1; i++) {
       const mx = (t[i][0] + t[i + 1][0]) / 2, my = (t[i][1] + t[i + 1][1]) / 2;
-      p.px(mx, my, C.stripe); p.px(mx + 1, my, C.stripe);
+      p.px(mx, my, K.stripe); p.px(mx + 1, my, K.stripe);
     }
 
     const leg = (L, rp, pawRp, claws) => {
@@ -205,71 +243,76 @@
         p.px(x1 + 4.2, y1 - 0.6, '#ffffff'); p.px(x1 + 4.2, y1 + 0.4, '#ffffff');
       }
     };
-    leg(P.legs.fh, C.catFar, C.cream);
-    leg(P.legs.ff, C.catFar, C.cream, P.claws || true);
+    leg(P.legs.fh, K.legFar, K.pawFar);
+    leg(P.legs.ff, K.legFar, K.pawFar, P.claws || true);
 
     // far ear then body
-    p.part((q) => q.tri(hx + 1.5, hy - 5, hx + 4, hy - 11, hx + 5, hy - 4.5, C.catFar));
+    p.part((q) => q.tri(hx + 1.5, hy - 5, hx + 4, hy - 11, hx + 5, hy - 4.5, K.earFar));
     p.part((q) => {
-      q.cap(rx, ry, fx, fy, P.bodyR, C.cat);
-      q.ell(rx + 0.8, ry - 0.3, P.bodyR + 0.3, P.bodyR + 0.3, C.cat);
+      q.cap(rx, ry, fx, fy, P.bodyR, K.cat);
+      q.ell(rx + 0.8, ry - 0.3, P.bodyR + 0.3, P.bodyR + 0.3, K.cat);
     });
     // cream belly (only where fur exists)
     const bx = (rx + fx) / 2, by = Math.max(ry, fy) + P.bodyR - 2.5;
     for (let y = Math.floor(by - 3); y <= by + 3; y++) {
       for (let x = Math.floor(bx - 7); x <= bx + 7; x++) {
         const nx = (x - bx) / 7, ny = (y - by) / 3;
-        if (nx * nx + ny * ny < 1 && p.at(x, y)) p.px(x, y, (x + y) & 1 && ny < -0.4 ? C.cat.base : C.cream.base);
+        if (nx * nx + ny * ny < 1 && p.at(x, y)) p.px(x, y, (x + y) & 1 && ny < -0.4 ? K.cat.base : K.cream.base);
       }
     }
     // tiger stripes
     const n = 4, sx0 = Math.min(rx, fx) + 1;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; K.stripe && i < n; i++) {
       const x = sx0 + i * ((Math.abs(fx - rx) + 1) / n) + 1;
       const ytop = Math.min(ry, fy) - P.bodyR + 0.5, h = 5.5 - (i % 2);
-      p.overLine(x, ytop, x + 1, ytop + h, C.stripe);
-      p.overLine(x + 1, ytop, x + 1.6, ytop + h - 1, C.stripe);
+      p.overLine(x, ytop, x + 1, ytop + h, K.stripe);
+      p.overLine(x + 1, ytop, x + 1.6, ytop + h - 1, K.stripe);
     }
 
-    leg(P.legs.nh, C.cat, C.cream);
-    leg(P.legs.nf, C.cat, C.cream, P.claws || true);
+    leg(P.legs.nh, K.legNear, K.pawNear);
+    leg(P.legs.nf, K.legNear, K.pawNear, P.claws || true);
 
     // head
     p.part((q) => {
-      q.ell(hx, hy, 5.9, 5.3, C.cat);
-      q.tri(hx - 5, hy - 2, hx - 3.5, hy + 3.5, hx - 0.5, hy + 4.5, C.cat); // cheek fluff
+      q.ell(hx, hy, 5.9, 5.3, K.cat);
+      q.tri(hx - 5, hy - 2, hx - 3.5, hy + 3.5, hx - 0.5, hy + 4.5, K.cat); // cheek fluff
     });
     // near ear, inner pink
     const ed = P.ears ? 3 : 0;
-    p.part((q) => q.tri(hx - 4, hy - 4, hx - 3 + ed, hy - 11 + ed * 2, hx + 0.5, hy - 5, C.cat));
-    p.tri(hx - 3, hy - 5, hx - 2.5 + ed, hy - 8.8 + ed * 2, hx - 0.8, hy - 5.3, C.pink);
+    p.part((q) => q.tri(hx - 4, hy - 4, hx - 3 + ed, hy - 11 + ed * 2, hx + 0.5, hy - 5, K.earNear));
+    p.tri(hx - 3, hy - 5, hx - 2.5 + ed, hy - 8.8 + ed * 2, hx - 0.8, hy - 5.3, K.pink);
     p.px(hx - 3 + ed, hy - 10 + ed * 2, null); p.px(hx - 2 + ed, hy - 10 + ed * 2, null); // torn ear: a notch out of the tip
+    // coat patches (calico), laid over the fur that is already there
+    const anchor = { rear: [rx, ry], front: [fx, fy], head: [hx, hy] };
+    K.patches.forEach((q) => overEll(p, anchor[q.at][0] + q.dx, anchor[q.at][1] + q.dy, q.rx, q.ry, q.c));
     // forehead stripes
-    p.overLine(hx - 1, hy - 5, hx - 1, hy - 2.5, C.stripe);
-    p.overLine(hx + 1.5, hy - 5, hx + 1.5, hy - 3, C.stripe);
-    p.overLine(hx - 3, hy - 4, hx - 3, hy - 2, C.stripe);
-    p.overLine(hx - 5, hy - 0.5, hx - 3.2, hy + 0.5, C.stripe);
+    if (K.stripe) {
+      p.overLine(hx - 1, hy - 5, hx - 1, hy - 2.5, K.stripe);
+      p.overLine(hx + 1.5, hy - 5, hx + 1.5, hy - 3, K.stripe);
+      p.overLine(hx - 3, hy - 4, hx - 3, hy - 2, K.stripe);
+      p.overLine(hx - 5, hy - 0.5, hx - 3.2, hy + 0.5, K.stripe);
+    }
     // muzzle, nose, mouth, saber fangs
-    p.part((q) => q.ell(hx + 3.6, hy + 1.7, 3.1, 2.4, C.cream));
-    p.rect(hx + 5.5, hy + 0.2, 2, 1, C.pink);
+    p.part((q) => q.ell(hx + 3.6, hy + 1.7, 3.1, 2.4, K.cream));
+    if (K.mask) overEll(p, hx + 3.4, hy + 1.2, 4.6, 3.8, K.mask.base); // darker face (Siamese)
+    p.rect(hx + 5.5, hy + 0.2, 2, 1, K.pink);
     p.px(hx + 5.5, hy + 0.2, '#ff9ab4');
     p.line(hx + 4, hy + 2.7, hx + 6, hy + 2.7, '#7a3a30');
     if (P.mouth) p.rect(hx + 3.5, hy + 3, 3, 1, '#7a2030');
-    p.rect(hx + 5, hy + 3, 1, 3, '#ffffff'); p.px(hx + 5, hy + 5, '#d8cfc0');
-    p.rect(hx + 2.5, hy + 3, 1, 2, '#ffffff');
+    if (K.fangs) { p.rect(hx + 5, hy + 3, 1, 3, '#ffffff'); p.px(hx + 5, hy + 5, '#d8cfc0'); p.rect(hx + 2.5, hy + 3, 1, 2, '#ffffff'); } // saber fangs: Ember only
     // eye
     const ex = hx + 1.5, ey = hy - 2;
-    if (P.eyes === 'closed') p.line(ex, ey + 1, ex + 2, ey + 1, C.eye);
-    else if (P.eyes === 'happy') { p.px(ex, ey + 1, C.eye); p.px(ex + 1, ey, C.eye); p.px(ex + 2, ey + 1, C.eye); }
+    if (P.eyes === 'closed') p.line(ex, ey + 1, ex + 2, ey + 1, K.eye);
+    else if (P.eyes === 'happy') { p.px(ex, ey + 1, K.eye); p.px(ex + 1, ey, K.eye); p.px(ex + 2, ey + 1, K.eye); }
     else if (P.eyes !== 'none') {
-      p.rect(ex, ey, 3, 4, C.eye);
-      p.rect(ex + 1, ey + 1, 1, 2, '#8a4a18');
+      p.rect(ex, ey, 3, 4, K.eye);
+      p.rect(ex + 1, ey + 1, 1, 2, K.iris);
       p.px(ex, ey, '#ffffff'); p.px(ex + 1, ey + 3, '#ffd89a');
     }
     // whiskers
     p.px(hx + 8, hy + 1, '#fff1cf'); p.px(hx + 8, hy + 3, '#fff1cf');
 
-    p.rimLight(C.rim, [C.cat.base, C.cat.hi, C.cat.sh]);
+    p.rimLight(K.rim, K.rimAll ? [K.cat.base, K.cat.hi, K.cat.sh, K.legNear.base, K.cream.base] : [K.cat.base, K.cat.hi, K.cat.sh]);
     return p.outlined(OUTLINE).bake(2);
   }
 
@@ -340,6 +383,8 @@
   const ember = {};
   for (const k in EP) ember[k] = paintEmber(EP[k]);
   ember.walk = [ember.walk0, ember.walk1, ember.walk2, ember.walk3];
+  const lookThumbs = {}; // every look's idle pose, for the setup wizard
+  for (const k in LOOKS) lookThumbs[k] = paintEmber(EP.idle, LOOKS[k]);
   const emberBare = { idle: paintEmber(Object.assign({}, EP.idle, { eyes: 'none' })), idle2: paintEmber(Object.assign({}, EP.idle2, { eyes: 'none' })) };
 
   // ---- small props ----------------------------------------------------------
@@ -388,7 +433,7 @@
   for (const k in FOODS) foods[k] = FOODS[k]().outlined(OUTLINE).bake(); // all four, so setup.html can show them
   const food = foods[G.opts.meat];
 
-  G.spr = { oru, oruBack, ember, emberBare, heart, food, foods, meat: food };
+  G.spr = { oru, oruBack, looks: lookThumbs, look: LOOK, ember, emberBare, heart, food, foods, meat: food };
   G.spr.cub = ember; // legacy alias
 
   // draw(ctx, sprite, x, y, dir, scale): x = centre, y = ground contact.

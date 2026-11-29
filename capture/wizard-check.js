@@ -36,8 +36,12 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   check(await page.evaluate(() => [...document.querySelectorAll('#styles img.still')].length === 2 && [...document.querySelectorAll('#styles img.still')].every((i) => i.complete && i.naturalWidth > 0)),
     'each style card shows a real still of that style');
   await page.locator('#foods label', { hasText: 'Fish' }).click();
+  await page.locator('#looks label', { hasText: 'Siamese' }).click();
+  check((await page.inputValue('#link')).includes('look=siamese'), 'choosing a coat puts it in the link');
   await page.setInputFiles('#file', { name: 'pet.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await page.waitForSelector('#editor:not([hidden])');
+  check(!(await page.inputValue('#link')).includes('look='), 'a picture overrides the coat in the link');
+  check(await page.evaluate(() => document.getElementById('looks').classList.contains('dim')), 'coats are dimmed while a picture is used');
 
   // crop to the animal, then pick the background colour by clicking a corner
   const box = await page.locator('#crop').boundingBox();
@@ -75,6 +79,18 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   const [a, b] = [await game.evaluate(() => G.spr.ember.idle.r.toDataURL()), await def.evaluate(() => G.spr.ember.idle.r.toDataURL())];
   check(a !== b, 'launch link plays the game with the custom Ember');
   check(await game.evaluate(() => G.opts.style === 'cel' && G.opts.name === 'BISCUIT TH' && G.opts.meat === 'fish'), 'game reads the same options back');
+
+  // a coat on its own: the link plays the game with that coat
+  const cat = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  await cat.goto('file://' + root + '/setup.html');
+  await cat.locator('#looks label', { hasText: 'Calico' }).click();
+  const catUrl = await cat.inputValue('#link');
+  const cg = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  cg.on('pageerror', (e) => errors.push('coat pageerror: ' + e.message));
+  await cg.goto(catUrl); await cg.waitForTimeout(900);
+  check(await cg.evaluate(() => G.opts.look === 'calico'), 'game reads the coat back');
+  check(await cg.evaluate(() => G.spr.ember.idle.r.toDataURL()) !== b, 'launch link plays the game with that coat');
+  await cat.close(); await cg.close();
 
   await page.click('#reset');
   check((await page.inputValue('#link')).endsWith('play.html'), 'Start over returns to the default link');
