@@ -28,21 +28,34 @@
   const heartsAt = (x, y, n = 5) => {
     for (let i = 0; i < n; i++) hearts.push({ x: x + (i - (n - 1) / 2) * 6, y, vy: -16 - (i % 3) * 5, life: 1.5 });
   };
+  // Ember's pose follows from how far they actually moved, never from the state alone. A pose that stands still cannot
+  // travel: if they are crouched and moving they get the crouched gait (sneak), if they are upright and moving, the walk.
+  // And the legs advance with the ground covered (em.anim, in update), so the feet do not slide either. capture/slide-check.js
+  // enforces all of it.
+  const STILL_LOW = ['wary', 'flinch', 'sit', 'sadSit', 'sleep', 'sleep2', 'swipe'], STILL_UP = ['idle', 'idle2', 'happy'];
+  const emberPose = () => { // the pose the state asks for
+    if (em.sprite) return em.sprite;
+    if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? 'sleep2' : 'sleep';
+    if (em.state === 'startle') return em.st < 0.5 ? 'flinch' : 'wary';
+    if (em.swipe > 0) return 'swipe';
+    if (em.joy > 0) return em.onGround ? 'happy' : 'hop';
+    if (em.backoff > 0) return 'wary';
+    if (em.state === 'creep') return em.x > FIRE_X - 60 ? 'sit' : 'wary';
+    if (em.state === 'wary') return em.flinch > 0 ? 'flinch' : em.trust > 0.45 ? 'sit' : 'wary';
+    if (em.carried) return 'drape';
+    if (em.happy > 0) return 'happy';
+    if (!em.onGround) return em.pounce ? 'pounce' : 'hop';
+    return Math.floor(t * 1.6) % 2 ? 'idle2' : 'idle';
+  };
   const emberFrame = () => {
-    const S = G.spr.ember;
-    if (em.sprite) return S[em.sprite];
-    if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? S.sleep2 : S.sleep;
-    if (em.state === 'startle') return em.st < 0.5 ? S.flinch : S.wary;
-    if (em.swipe > 0) return S.swipe;
-    if (em.joy > 0) return em.onGround ? S.happy : S.hop;
-    if (em.backoff > 0) return S.wary;
-    if (em.state === 'creep') return Math.abs(em.vx) > 8 ? S.walk[Math.floor(em.anim) % 4] : em.x > FIRE_X - 60 ? S.sit : S.wary;
-    if (em.state === 'wary') return em.flinch > 0 ? S.flinch : em.trust > 0.45 ? S.sit : S.wary;
-    if (em.carried) return S.drape;
-    if (em.happy > 0) return S.happy;
-    if (!em.onGround) return em.pounce ? S.pounce : S.hop;
-    if (Math.abs(em.vx) > 8) return S.walk[Math.floor(em.anim) % 4];
-    return Math.floor(t * 1.6) % 2 ? S.idle2 : S.idle;
+    const S = G.spr.ember, pose = emberPose();
+    if (!em.onGround && !em.carried && (STILL_LOW.includes(pose) || STILL_UP.includes(pose))) return S.hop; // in the air they are in the air, whatever mood they are in
+    if (em.speed > 6 && em.onGround && !em.carried) {
+      const i = Math.floor(em.anim) % 4;
+      if (STILL_LOW.includes(pose)) return S.sneak[i];
+      if (STILL_UP.includes(pose)) return S.walk[i];
+    }
+    return S[pose];
   };
   const oruFrame = () => {
     const S = G.spr.oru;
@@ -108,8 +121,9 @@
 
   const scene = {
     enter() {
+      G.dbg = G.dbg || {}; G.dbg.ember = () => em; // for capture/slide-check.js
       g = { x: 60, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
-      em = { x: 253, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'wary', anim: 0, onGround: true, happy: 0, carried: false, trust: 0, flinch: 0 };
+      em = { x: 253, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'wary', anim: 0, speed: 0, prevX: 253, onGround: true, happy: 0, carried: false, trust: 0, flinch: 0 };
       fly = { on: false };
       hearts = []; splash = []; flags = {}; cs = null;
       cam = 0; t = 0; bond = 0; erupt = 0; shake = 0; homeFlare = 0; flash = 0; leaving = 0; nameShow = 0;
@@ -121,7 +135,7 @@
     debugStart() {
       const x = +new URLSearchParams(location.search).get('x');
       if (!x) return;
-      g.x = x; em.x = x - 24; em.y = GROUND; em.state = 'follow'; em.dir = 1; em.sprite = null;
+      g.x = x; em.x = em.prevX = x - 24; em.y = GROUND; em.state = 'follow'; em.dir = 1; em.sprite = null;
       flags.meetStarted = flags.friends = true; bond = 3;
       if (x > RX1) flags.crossed = true;
       if (x > 520) flags.fly = true;
@@ -147,6 +161,8 @@
       this.updateOru(dt, I);
       if (cs) this.csMotion(dt);
       this.updateEmber(dt, I);
+      // measure what actually happened (the state may move them directly, not through vx): speed, and the legs follow the ground covered
+      { const moved = Math.abs(em.x - em.prevX); em.prevX = em.x; em.speed += (moved / Math.max(dt, 0.001) - em.speed) * 0.5; em.anim += moved * 0.12; }
 
       if (!cs && !flags.meetStarted && em.state === 'wary' && em.trust >= 1) {
         flags.meetStarted = true;
@@ -208,7 +224,6 @@
       const moving = em.cyc % 2.2 < 0.7 && em.x < CAMP_GOAL;
       em.vx = moving ? 12 : 0; em.dir = 1; em.y = GROUND; em.onGround = true;
       em.x = Math.min(CAMP_GOAL, em.x + em.vx * dt);
-      em.anim += Math.abs(em.vx) * dt * 0.12;
     },
 
     // Before they trust him. Anything that reads as a threat (walking at them, jumping) sends them back and resets the
@@ -237,7 +252,6 @@
         em.vx = clamp((em.target - em.x) * 3, -70, 70);
         em.dir = em.vx >= 0 ? 1 : -1;
         if (Math.abs(em.target - em.x) < 3) { em.vx = 0; if (em.onGround && em.y >= GROUND - 1) em.sprite = 'sadSit'; }
-        em.anim += Math.abs(em.vx) * dt * 0.12;
         G.phys(em, dt, solids, GROUND);
         return;
       }
@@ -284,6 +298,7 @@
         // they run to catch up, faster the further behind they are; they never snap to him (only if long offscreen)
         const cap = 110 + clamp(Math.abs(dx) - 60, 0, 220) * 1.1;
         em.vx = clamp((tx - em.x) * 3, -cap, cap);
+        if (Math.abs(em.vx) < 9) em.vx = 0; // either walk or stand: no drifting along in the idle pose
         if (em.backoff > 0) em.vx = (dx < 0 ? 1 : -1) * 48; // shy: a few steps away from him
         if (em.joy > 0) { // joy: hop in circles round him
           em.joyHop -= dt;
@@ -326,7 +341,6 @@
       if (em.jumpIn > 0) { em.jumpIn -= dt; if (em.jumpIn <= 0 && em.onGround) em.vy = -190; }
       G.phys(em, dt, solids, groundAt(em.x));
       if (Math.abs(em.vx) > 20 && em.onGround && Math.abs(em.x - before) < Math.abs(em.vx) * dt * 0.2) em.vy = -200;
-      em.anim += Math.abs(em.vx) * dt * 0.1;
     },
 
     // Oru's home: a stone-ringed fire and a worn hide where he starts, and its smoke far behind him for the whole

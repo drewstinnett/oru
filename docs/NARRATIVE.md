@@ -50,6 +50,10 @@ friend, if he just stands there they bat at his boot, claws out, and then purr.
 Being looked at: once they are his friend, if Oru stops and faces them they are shy and usually back off a step or two; about
 one time in four it is too much happiness at once and they explode out with joy, hopping in circles round him, hearts and a purr.
 
+Movement is part of who they are, so it is never faked. A pose that stands still may never travel: a crouch that moves is the
+crouched gait (sneak), an upright pose that moves is the walk, in the air is a hop, and the legs advance with the ground
+covered. `capture/slide-check.js` watches every mood and fails the build if a standing pose is ever seen sliding.
+
 At the campfire they still will not rush: they creep in from the dark in stops and starts (longer if they trust him
 less), sit close, and only then curl against him. The camera then rises to look straight down on the two of them
 at the fire, which is where the second line of the scene lands.

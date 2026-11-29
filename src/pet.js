@@ -85,6 +85,7 @@
     walk0: { rot: -0.06 }, walk1: { dy: -1 }, walk2: { rot: 0.06 }, walk3: { dy: -1 },
     sleep: { sy: 0.6, sx: 1.04 }, sleep2: { sy: 0.64, sx: 1.04 },
     sit: { sy: 0.9, sx: 0.94 }, sadSit: { sy: 0.82, sx: 0.96 }, wary: { sy: 0.7 }, flinch: { sy: 0.64, sx: 1.05, rot: 0.05 },
+    sneak0: { sy: 0.8, rot: -0.04 }, sneak1: { sy: 0.78, dy: -1 }, sneak2: { sy: 0.8, rot: 0.04 }, sneak3: { sy: 0.78, dy: -1 },
     happy: { dy: -2 }, pounce: { rot: 0.28, dy: -4 }, hop: { rot: -0.18, dy: -4 }, drape: { sy: 0.55 },
   };
 
@@ -96,6 +97,7 @@
       const E = G.spr.ember;
       for (const k in POSES) E[k] = bake(pose(base, POSES[k]));
       E.walk = [E.walk0, E.walk1, E.walk2, E.walk3];
+      E.sneak = [E.sneak0, E.sneak1, E.sneak2, E.sneak3];
       G.spr.emberBare = { idle: E.idle, idle2: E.idle2 }; // no separate eyes to hold back: the picture comes back whole
       G.spr.cub = E;
     } catch (e) {

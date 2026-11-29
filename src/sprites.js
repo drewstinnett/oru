@@ -337,6 +337,15 @@
     walk1: { legs: lg([9, GY - 8, 9, GY - 1.5], [19, GY - 8, 19, GY - 1.5], [11, GY - 8, 11, GY - 1.5], [17, GY - 8, 17, GY - 1.5]) },
     walk2: { legs: lg([9, GY - 8, 12, GY - 4], [19, GY - 8, 15, GY - 4], [11, GY - 8, 8, GY - 1.5], [17, GY - 8, 21, GY - 1.5]) },
     walk3: { legs: lg([9, GY - 8, 10, GY - 1.5], [19, GY - 8, 18, GY - 1.5], [11, GY - 8, 10, GY - 1.5], [17, GY - 8, 18, GY - 1.5]) },
+    // a crouched gait (shy, stalking, creeping): the body stays low and the legs step, so a crouch can travel without sliding
+    sneak0: { rear: [9, GY - 7], front: [18, GY - 8], head: [24, GY - 9.5], bodyR: 4.4, ears: 1, tail: [[4, GY - 7], [2, GY - 4], [5, GY - 1.5]],
+      legs: lg([10, GY - 6, 7, GY - 1.5], [18, GY - 7, 21, GY - 1.5], [12, GY - 6, 13, GY - 3.5], [16, GY - 7, 15, GY - 3.5]) },
+    sneak1: { rear: [9, GY - 7.4], front: [18, GY - 8.4], head: [24, GY - 9.9], bodyR: 4.4, ears: 1, tail: [[4, GY - 7], [1.5, GY - 4.5], [4, GY - 1.5]],
+      legs: lg([10, GY - 6, 10, GY - 1.5], [18, GY - 7, 18, GY - 1.5], [12, GY - 6, 12, GY - 1.5], [16, GY - 7, 16, GY - 1.5]) },
+    sneak2: { rear: [9, GY - 7], front: [18, GY - 8], head: [24, GY - 9.5], bodyR: 4.4, ears: 1, tail: [[4, GY - 7], [2, GY - 4], [6, GY - 2]],
+      legs: lg([10, GY - 6, 13, GY - 3.5], [18, GY - 7, 15, GY - 3.5], [12, GY - 6, 9, GY - 1.5], [16, GY - 7, 20, GY - 1.5]) },
+    sneak3: { rear: [9, GY - 7.4], front: [18, GY - 8.4], head: [24, GY - 9.9], bodyR: 4.4, ears: 1, tail: [[4, GY - 7], [2.5, GY - 4], [5, GY - 1.5]],
+      legs: lg([10, GY - 6, 11, GY - 1.5], [18, GY - 7, 17, GY - 1.5], [12, GY - 6, 11, GY - 1.5], [16, GY - 7, 17, GY - 1.5]) },
     sleep: {
       rear: [8, GY - 6], front: [19, GY - 6], head: [25, GY - 5.5], bodyR: 5.3, eyes: 'closed', ears: 1,
       legs: lg([9, GY - 5, 10, GY - 1.5], [19, GY - 5, 21, GY - 1.5], [11, GY - 5, 12, GY - 1.5], [17, GY - 5, 18, GY - 1.5]),
@@ -396,6 +405,7 @@
   const ember = {};
   for (const k in EP) ember[k] = paintEmber(EP[k]);
   ember.walk = [ember.walk0, ember.walk1, ember.walk2, ember.walk3];
+  ember.sneak = [ember.sneak0, ember.sneak1, ember.sneak2, ember.sneak3];
   const lookThumbs = {}; // every look's idle pose, for the setup wizard
   for (const k in LOOKS) lookThumbs[k] = paintEmber(EP.idle, LOOKS[k]);
   const emberBare = { idle: paintEmber(Object.assign({}, EP.idle, { eyes: 'none' })), idle2: paintEmber(Object.assign({}, EP.idle2, { eyes: 'none' })) };

@@ -39,6 +39,8 @@ jobs:
         run: node reveal-check.js
       - name: Setup wizard builds a link that plays the game it describes
         run: node wizard-check.js
+      - name: Ember never slides (a standing pose never travels)
+        run: node slide-check.js
       - name: Every scene loads and runs without errors
         run: node smoke.js
 

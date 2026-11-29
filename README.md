@@ -75,6 +75,7 @@ node smoke.js                                              # screenshot every sc
 node contrast-check.js                                     # Ember's fur vs every valley background
 node text-budget.js                                        # fails if the demo narrates too much (docs/NARRATIVE.md)
 node reveal-check.js                                       # photon count -> how much of Ember comes back
+node slide-check.js                                         # Ember's standing poses never slide along the ground
 node perf-check.js cel 4                                    # draw and frame times per scene with the CPU 4x slower (not in CI)
 FFMPEG=/path/to/ffmpeg node audio-check.js                 # render + measure every music track and SFX
 FFMPEG=/path/to/ffmpeg node record.js                      # bot plays the demo -> out/oru-and-ember-demo.mp4
