@@ -1,11 +1,22 @@
-# Oru & Ember
+<p align="center">
+  <a href="https://drewstinnett.github.io/oru/"><img src="og.png" width="720" alt="Oru & Ember: a pixel side-scroller. Click to play in your browser."></a>
+</p>
+
+<h1 align="center">Oru &amp; Ember</h1>
+
+<p align="center">
+  <a href="https://drewstinnett.github.io/oru/"><b>Play in your browser</b></a> &nbsp;·&nbsp;
+  <a href="https://drewstinnett.github.io/oru/setup.html"><b>Customise it</b></a> &nbsp;·&nbsp;
+  <a href="#layout">How it is built</a>
+  <br>
+  <a href="https://github.com/drewstinnett/oru/actions/workflows/pages.yml"><img src="https://github.com/drewstinnett/oru/actions/workflows/pages.yml/badge.svg" alt="Pages deploy status"></a>
+</p>
 
 A pixel side-scroller about an early human, a saber-tooth cub, and a trip at the speed of light.
 Plain HTML5 canvas + WebAudio, vanilla JS, no build step, no asset files.
 
 ## Play
-**Play it: https://drewstinnett.github.io/oru/** (or **[customise it](https://drewstinnett.github.io/oru/setup.html)** first).
-Locally, open `play.html` in a browser (or `python3 -m http.server` and visit `/`). Touch buttons appear on phones.
+Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `play.html` in a browser (or `python3 -m http.server` and visit `/`). Touch buttons appear on phones.
 
 | Key | Action |
 | --- | --- |
