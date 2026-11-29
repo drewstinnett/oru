@@ -7,6 +7,7 @@
   const GROUND = 144, WORLD = 2000;
   const RX0 = 780, RX1 = 880, BED = 7; // river span and how far its bed sits below the bank
   const FIRE_X = 1520;
+  const ROCK0 = 240, ROCK1 = 266; // the rock she keeps to at the start
   const sfx = (n) => G.audio && G.audio.sfx(n);
 
   const solids = [
@@ -30,6 +31,7 @@
     const S = G.spr.ember;
     if (em.sprite) return S[em.sprite];
     if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? S.sleep2 : S.sleep;
+    if (em.state === 'wary') return em.flinch > 0 ? S.flinch : em.trust > 0.45 ? S.sit : S.wary;
     if (em.carried) return S.drape;
     if (em.happy > 0) return S.happy;
     if (!em.onGround) return em.pounce ? S.pounce : S.hop;
@@ -51,16 +53,22 @@
   }
   const startCs = (name, events, len) => { cs = { name, t: 0, done: {}, events, len }; };
 
+  // She has had it hard: nothing here is quick. He stops, crouches, leaves the meat, turns his back and walks off.
+  // Only once he is not looking does she come down and eat, fast, with one eye on him.
+  const leash = () => 25 + (5 - bond) * 8; // how far behind him she trails; closes as she trusts him
+
   const FEED = () => [
-    { at: 0.1, do: () => { g.dir = 1; } },
-    { at: 1.4, do: () => { g.sprite = 'crouch'; } },
-    { at: 2, do: () => { cs.meat = { x: g.x + 20 }; sfx('blip'); } },
-    { at: 3.4, do: () => { em.state = 'eat'; em.dir = -1; em.sprite = null; em.target = cs.meat.x + 2; } },
-    { at: 7, do: () => { em.sprite = 'sadSit'; em.state = 'eating'; em.vx = 0; } },
-    { at: 9.5, do: () => { cs.meat = null; em.sprite = 'happy'; heartsAt(em.x, em.y - 22); sfx('purr'); } },
-    { at: 10, do: () => { g.sprite = null; nameShow = 3.2; sfx('chime'); } },
-    { at: 12.2, do: () => { em.sprite = null; em.state = 'follow'; bond = 1; flags.friends = true; } },
-    { at: 12.4, do: () => { cs = null; } },
+    { at: 0.1, do: () => { g.dir = 1; em.state = 'wait'; em.sprite = 'wary'; } },
+    { at: 1.3, do: () => { g.sprite = 'crouch'; } },
+    { at: 2.4, do: () => { cs.meat = { x: g.x + 22 }; sfx('blip'); } },
+    { at: 3.6, do: () => { g.sprite = null; g.dir = -1; cs.leave = true; } },
+    { at: 5.6, do: () => { cs.leave = false; } },
+    { at: 7, do: () => { em.state = 'eat'; em.dir = -1; em.sprite = null; em.target = cs.meat.x + 2; } },
+    { at: 10, do: () => { em.sprite = 'sadSit'; em.state = 'eating'; em.vx = 0; } },
+    { at: 13, do: () => { cs.meat = null; em.sprite = 'wary'; } },
+    { at: 14, do: () => { g.dir = 1; nameShow = 3.2; sfx('chime'); } },
+    { at: 16, do: () => { em.sprite = null; em.state = 'follow'; bond = 1; flags.friends = true; } },
+    { at: 16.2, do: () => { cs = null; } },
   ];
 
   const CAMP = () => [
@@ -75,7 +83,7 @@
   const scene = {
     enter() {
       g = { x: 60, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
-      em = { x: 253, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'sleep', anim: 0, onGround: true, happy: 0, carried: false };
+      em = { x: 253, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'wary', anim: 0, onGround: true, happy: 0, carried: false, trust: 0, flinch: 0 };
       fly = { on: false };
       hearts = []; splash = []; flags = {}; cs = null;
       cam = 0; t = 0; bond = 0; flash = 0; leaving = 0; nameShow = 0;
@@ -105,10 +113,9 @@
       if (cs) this.csMotion(dt);
       this.updateEmber(dt, I);
 
-      if (!cs && !flags.meetStarted && em.state === 'sleep' && g.x > em.x - 70) {
+      if (!cs && !flags.meetStarted && em.state === 'wary' && em.trust >= 1) {
         flags.meetStarted = true;
-        startCs('feed', FEED(), 12.4);
-        em.state = 'wait'; em.sprite = 'sleep';
+        startCs('feed', FEED(), 16.2);
       }
       if (!cs && flags.crossed && !flags.camped && !flags.campStarted && g.x > FIRE_X - 70) {
         flags.campStarted = true;
@@ -149,8 +156,7 @@
     // movement driven by cutscenes
     csMotion(dt) {
       if (cs.name === 'feed') {
-        const tx = 205;
-        if (g.x < tx && !g.sprite) { g.vx = 55; g.dir = 1; g.anim += dt * 7; G.phys(g, dt, solids, GROUND); }
+        if (cs.leave) { g.vx = -45; g.anim += dt * 7; G.phys(g, dt, solids, GROUND); }
       } else if (cs.name === 'camp') {
         const tx = FIRE_X - 54;
         if (g.x < tx && cs.t < 3) { g.vx = 50; g.dir = 1; g.anim += dt * 7; G.phys(g, dt, solids, GROUND); }
@@ -161,8 +167,22 @@
       for (let i = 0; i < n; i++) splash.push({ x: x + (Math.random() - 0.5) * 8, y, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 30, life: 0.5 });
     },
 
+    // Before she trusts him. Anything that reads as a threat (walking at her, jumping) sends her back and resets the
+    // calm; standing still at a distance builds it. Nothing on screen says so: only her posture changes.
+    updateWary(dt, dx) {
+      const d = Math.abs(dx), moving = Math.abs(g.vx) > 1 || !g.onGround;
+      em.flinch = Math.max(0, em.flinch - dt);
+      em.dir = dx >= 0 ? 1 : -1;
+      if (d < 105 && moving) {
+        em.trust = 0; em.flinch = 0.35;
+        em.x = clamp(em.x + (dx < 0 ? 1 : -1) * 36 * dt, ROCK0, ROCK1); // she is on her rock, so there is little room to go
+      } else if (d > 14 && d < 120) em.trust = Math.min(1, em.trust + dt / 2.2);
+      else em.trust = Math.max(0, em.trust - dt * 0.5);
+    },
+
     updateEmber(dt, I) {
       const dx = g.x - em.x;
+      if (em.state === 'wary') { this.updateWary(dt, dx); return; }
       if (em.state === 'sleep' || em.state === 'wait' || em.state === 'eating' || em.state === 'camp' || em.state === 'gone') {
         if (em.state === 'camp') { em.x += ((FIRE_X - 24) - em.x) * Math.min(1, dt * 2); }
         return;
@@ -191,13 +211,14 @@
           em.carried = true; sfx('chime');
           return;
         }
-        if (Math.abs(dx) < 46) {
+        if (Math.abs(dx) < Math.max(46, leash() + 10)) {
           em.happy = 1.3; bond = Math.min(5, bond + 1); heartsAt(em.x, em.y - 22, 3); sfx('purr');
         }
       }
 
       if (em.state === 'follow') {
-        let tx = g.x - g.dir * (25 - bond * 2.6);
+        let tx = g.x - g.dir * leash();
+        if (bond < 3 && dx * g.dir < 0) tx = em.x; // ahead of him: she holds her ground and lets him pass
         if (!flags.crossed && tx > RX0 - 14) tx = RX0 - 14;
         // she runs to catch up, faster the further behind she is; she never snaps to him (only if long offscreen)
         const cap = 110 + clamp(Math.abs(dx) - 60, 0, 220) * 1.1;

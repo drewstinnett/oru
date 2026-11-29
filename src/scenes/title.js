@@ -17,8 +17,7 @@
       const pal = G.world.day;
       G.world.draw(ctx, 60 + t * 3, pal, GROUND, { t, birds: true, sunX: 292, sunY: 84 });
       const f = Math.floor(t * 1.6) % 2;
-      G.drawSpr(ctx, f ? G.spr.oru.idle2 : G.spr.oru.idle, 138, GROUND + 2, 1);
-      G.drawSpr(ctx, f ? G.spr.ember.idle2 : G.spr.ember.idle, 172, GROUND + 2, -1);
+      G.drawSpr(ctx, f ? G.spr.oru.idle2 : G.spr.oru.idle, 160, GROUND + 2, 1); // alone: he has not found her yet
       G.world.fore(ctx, 60 + t * 3, pal, GROUND, t);
       G.fx.textC(ctx, 'ORU & EMBER', 24, '#fff6c8', 4);
       G.fx.textC(ctx, 'MOVE: ARROWS   JUMP: SPACE   INTERACT: S   MUTE: M', 146, '#fff6dc', 1);

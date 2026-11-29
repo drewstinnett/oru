@@ -187,6 +187,7 @@
     const ed = P.ears ? 3 : 0;
     p.part((q) => q.tri(hx - 4, hy - 4, hx - 3 + ed, hy - 11 + ed * 2, hx + 0.5, hy - 5, C.cat));
     p.tri(hx - 3, hy - 5, hx - 2.5 + ed, hy - 8.8 + ed * 2, hx - 0.8, hy - 5.3, C.pink);
+    p.px(hx - 3 + ed, hy - 10 + ed * 2, null); p.px(hx - 2 + ed, hy - 10 + ed * 2, null); // torn ear: a notch out of the tip
     // forehead stripes
     p.overLine(hx - 1, hy - 5, hx - 1, hy - 2.5, C.stripe);
     p.overLine(hx + 1.5, hy - 5, hx + 1.5, hy - 3, C.stripe);
@@ -240,7 +241,7 @@
       tail: [[5, GY - 5], [2.5, GY - 3], [6, GY - 1.2]],
     },
     sadSit: {
-      rear: [9, GY - 6], front: [16, GY - 11], head: [21, GY - 13.5], bodyR: 5, eyes: 'closed', ears: 1,
+      rear: [9, GY - 6], front: [16, GY - 11], head: [21, GY - 13.5], bodyR: 4.2, eyes: 'closed', ears: 1,
       legs: lg([10, GY - 5, 8, GY - 1.5], [16, GY - 9, 18, GY - 1.5], [12, GY - 5, 12, GY - 1.5], [15, GY - 9, 15, GY - 1.5]),
       tail: [[5, GY - 5], [2.5, GY - 3], [6, GY - 1.2]],
     },
@@ -249,6 +250,18 @@
       rear: [8, GY - 12], front: [20, GY - 12], head: [27, GY - 9], bodyR: 4.6, eyes: 'closed', ears: 1,
       legs: lg([9, GY - 10, 8, GY - 4], [19, GY - 10, 21, GY - 4], [11, GY - 10, 11, GY - 3.5], [17, GY - 10, 18, GY - 3.5]),
       tail: [[4, GY - 12], [1.5, GY - 8], [2.5, GY - 4]],
+    },
+    // before she trusts him: low and tight against the ground, ears flat, thin, eyes on him
+    wary: {
+      rear: [9, GY - 6], front: [17, GY - 7.5], head: [23, GY - 8.5], bodyR: 4.2, ears: 1, mouth: 0,
+      legs: lg([10, GY - 5, 9, GY - 1.5], [17, GY - 6, 19, GY - 1.5], [12, GY - 5, 12, GY - 1.5], [15, GY - 6, 16, GY - 1.5]),
+      tail: [[4, GY - 6], [2, GY - 3], [6, GY - 1.2]],
+    },
+    // bolting away: stretched low
+    flinch: {
+      rear: [6, GY - 7], front: [18, GY - 5.5], head: [25, GY - 5], bodyR: 4.2, ears: 1, mouth: 1,
+      legs: lg([7, GY - 6, 3, GY - 1.5], [18, GY - 5, 24, GY - 1.5], [9, GY - 6, 6, GY - 3], [16, GY - 5, 22, GY - 3]),
+      tail: [[3, GY - 7], [0.5, GY - 6], [0.5, GY - 3]],
     },
     happy: { eyes: 'happy', mouth: 1, head: [26, GY - 13.5], tail: [[4, GY - 13], [1, GY - 18], [3, GY - 22]] },
     pounce: {
