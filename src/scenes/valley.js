@@ -23,7 +23,7 @@
   ];
   const groundAt = (x) => (x > RX0 && x < RX1 ? GROUND + BED : GROUND);
 
-  let erupt, shake, homeFlare, g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars;
+  let erupt, shake, homeFlare, g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars, guardT;
 
   const heartsAt = (x, y, n = 5) => {
     for (let i = 0; i < n; i++) hearts.push({ x: x + (i - (n - 1) / 2) * 6, y, vy: -16 - (i % 3) * 5, life: 1.5 });
@@ -32,7 +32,7 @@
   // travel: if they are crouched and moving they get the crouched gait (sneak), if they are upright and moving, the walk.
   // And the legs advance with the ground covered (em.anim, in update), so the feet do not slide either. capture/slide-check.js
   // enforces all of it.
-  const STILL_LOW = ['wary', 'flinch', 'sit', 'sadSit', 'sleep', 'sleep2', 'swipe'], STILL_UP = ['idle', 'idle2', 'happy'];
+  const STILL_LOW = ['wary', 'flinch', 'sit', 'guard', 'sadSit', 'sleep', 'sleep2', 'swipe'], STILL_UP = ['idle', 'idle2', 'happy'];
   const emberPose = () => { // the pose the state asks for
     if (em.sprite) return em.sprite;
     if (em.state === 'sleep') return Math.floor(t * 0.9) % 2 ? 'sleep2' : 'sleep';
@@ -114,8 +114,17 @@
     cs.events.push(
       { at: A + 2.5, do: () => { cs.over = cs.t; } },
       { at: A + 5.5, do: () => { G.caption('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.', 4.2); } },
-      { at: A + 11.5, do: () => { cs.overEnd = cs.t; } },
-      { at: A + 13, do: () => { g.sprite = null; em.sprite = null; em.state = 'follow'; flags.camped = true; cs = null; } },
+      { at: A + 9, do: () => { g.sprite = 'sitSleep'; } },
+      { at: A + 11.5, do: () => { cs.overEnd = cs.t; cs.night = cs.t; G.audio && G.audio.scene('hush'); } },
+      // The night is sound only: a hiss out of the dark, a scuffle, one thud, a growl cut short. The player never sees the snake.
+      { at: A + 14, do: () => { sfx('hiss'); } },
+      { at: A + 15.4, do: () => { sfx('hiss'); sfx('growl'); } },
+      { at: A + 16, do: () => { sfx('thud'); } },
+      { at: A + 16.9, do: () => { sfx('thud'); } },
+      // Dawn: Ember is up and rigid, facing the dark, not curled against him; the snake lies where it did not get past.
+      { at: A + 20, do: () => { cs.dawn = cs.t; flags.snake = FIRE_X - 100; em.sprite = 'guard'; em.dir = -1; } },
+      { at: A + 21.5, do: () => { g.sprite = 'sit'; g.dir = -1; } },
+      { at: A + 27, do: () => { g.sprite = null; flags.camped = true; flags.guard = true; guardT = 0; cs = null; } },
     );
   }
 
@@ -156,6 +165,13 @@
       // tending his own fire: a press near it feeds it for a moment. No prompt; it is just there to be done.
       if (I.actPressed && !cs && !em.carried && g.onGround && Math.abs(g.x - HOME_X) < 40) { homeFlare = 1; sfx('blip'); }
 
+      // Ember keeps their post until he moves; then they swat at his boot, claws out, and fall in behind him. No hearts, no purr.
+      if (flags.guard && !cs) {
+        guardT += dt; em.state = 'wait'; em.sprite = 'guard';
+        if (Math.abs(g.vx) > 1 || guardT > 6) {
+          flags.guard = false; em.sprite = null; em.state = 'follow'; em.swipe = 0.45; em.swipeCd = 9; em.dir = g.x >= em.x ? 1 : -1; sfx('hiss');
+        }
+      }
       if (cs) runScript(cs, dt, cs.events);
       if (cs && cs.name === 'camp' && em.state === 'creep' && em.x >= CAMP_GOAL - 1) settleCamp();
       this.updateOru(dt, I);
@@ -422,6 +438,28 @@
       if (shaking) ctx.restore();
     },
 
+    // Dead and still: long, low, dark on top, pale underneath, one kink where it was turning. It is never animated.
+    drawSnake(ctx, x, pal) {
+      for (let i = 0; i < 30; i++) {
+        const y = GROUND - 1 - (i > 18 && i < 24 ? 1 : 0) + (i > 24 ? 1 : 0);
+        ctx.fillStyle = '#10140f'; ctx.fillRect(Math.round(x + i - 1), y - 1, 1, 3);
+        ctx.fillStyle = i % 5 === 2 ? '#4a5a3a' : '#2c3a26'; ctx.fillRect(Math.round(x + i), y - 1, 1, 2);
+        ctx.fillStyle = '#8a8a6a'; ctx.fillRect(Math.round(x + i), y + 1, 1, 1);
+      }
+      ctx.fillStyle = '#2c3a26'; ctx.fillRect(Math.round(x - 3), GROUND - 2, 3, 3); ctx.fillStyle = '#10140f'; ctx.fillRect(Math.round(x - 2), GROUND - 1, 1, 1);
+    },
+
+    // The night: black but for what the fire reaches; it lifts as the dawn comes up.
+    drawNight(ctx) {
+      if (!cs || cs.night === undefined) return;
+      const a = clamp((cs.t - cs.night) / 1.5, 0, 1) * (cs.dawn === undefined ? 1 : 1 - clamp((cs.t - cs.dawn) / 3, 0, 1)) * 0.93;
+      if (a <= 0) return;
+      const fx = FIRE_X - cam, fy = GROUND - 6, r = 70 + Math.sin(t * 9) * 3 + (cs.night + 8 > cs.t ? 0 : -18);
+      const gr = ctx.createRadialGradient(fx, fy, 6, fx, fy, r);
+      gr.addColorStop(0, 'rgba(4,3,10,0.15)'); gr.addColorStop(1, 'rgba(4,3,10,1)');
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.fillRect(0, 0, G.W, G.H); ctx.restore();
+    },
+
     drawScene(ctx) {
       const d1 = clamp((g.x - 1250) / 220, 0, 1), d2 = clamp((g.x - 1560) / 220, 0, 1);
       const W = G.world;
@@ -445,6 +483,7 @@
         W.fire(ctx, fx, GROUND + 2, t);
       }
 
+      if (flags.snake) this.drawSnake(ctx, flags.snake - cam, pal);
       if (fly.on && fly.px !== undefined) {
         ctx.fillStyle = Math.floor(t * 8) % 2 ? '#ffe36a' : '#ff9a3a';
         const x = Math.round(fly.px - cam), y = Math.round(fly.py);
@@ -503,6 +542,7 @@
         ctx.fillStyle = '#fff6dc'; ctx.fillRect(hx - 5, hy - 1, 11, 11);
         G.fx.text(ctx, 'S', hx - 2, hy + 1, '#0e0818', 1, null);
       }
+      this.drawNight(ctx);
       this.drawOverhead(ctx);
       if (nameShow > 0) {
         ctx.globalAlpha = clamp(nameShow, 0, 1);

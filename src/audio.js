@@ -196,6 +196,8 @@
     },
   };
 
+  T.hush = { bpm: 60, step() {} }; // the night: nothing plays, so that what does is heard
+
   T.storm = {
     bpm: 70,
     init(o) { const b = bed(3800, 0.4, 0.10, o); b.g.gain.value = 0.1; },
@@ -298,6 +300,8 @@
     purr(t0) { const g = ctx.createGain(), o = ctx.createOscillator(), l = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 58; l.frequency.value = 24; lg.gain.value = 0.5; f.type = 'lowpass'; f.frequency.value = 420; const am = ctx.createGain(); am.gain.value = 0.5; l.connect(lg); lg.connect(am.gain); env(g, t0, 0.15, 0.16, 0.6, 0.35); o.connect(f); f.connect(am); am.connect(g); g.connect(master); o.start(t0); l.start(t0); o.stop(t0 + 1.4); l.stop(t0 + 1.4); },
     chime(t0) { [72, 76, 79, 84].forEach((m, k) => V.bell(m, t0 + k * 0.09, 0.07, master)); },
     hiss(t0) { const n = noiseSrc(t0, 0.5), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'highpass'; f.frequency.value = 3200; env(g, t0, 0.03, 0.18, 0.08, 0.22); n.connect(f); f.connect(g); g.connect(master); },
+    thud(t0) { const g = ctx.createGain(), o = ctx.createOscillator(); o.frequency.setValueAtTime(110, t0); o.frequency.exponentialRampToValueAtTime(38, t0 + 0.16); env(g, t0, 0.003, 0.16, 0.03, 0.2); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.4); const n = noiseSrc(t0, 0.12), f = ctx.createBiquadFilter(), ng = ctx.createGain(); f.type = 'lowpass'; f.frequency.value = 500; env(ng, t0, 0.002, 0.08, 0.02, 0.1); n.connect(f); f.connect(ng); ng.connect(master); },
+    growl(t0) { const g = ctx.createGain(), o = ctx.createOscillator(), l = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(96, t0); o.frequency.linearRampToValueAtTime(70, t0 + 0.6); l.frequency.value = 38; lg.gain.value = 14; l.connect(lg); lg.connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 700; env(g, t0, 0.05, 0.14, 0.25, 0.12); o.connect(f); f.connect(g); g.connect(master); o.start(t0); l.start(t0); o.stop(t0 + 0.9); l.stop(t0 + 0.9); },
     splash(t0) { const n = noiseSrc(t0, 0.4), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.frequency.setValueAtTime(1200, t0); f.frequency.exponentialRampToValueAtTime(3500, t0 + 0.2); env(g, t0, 0.01, 0.12, 0.05, 0.25); n.connect(f); f.connect(g); g.connect(master); },
     boom(t0) { const g = ctx.createGain(), o = ctx.createOscillator(); o.frequency.setValueAtTime(90, t0); o.frequency.exponentialRampToValueAtTime(28, t0 + 1.2); env(g, t0, 0.01, 0.5, 0.2, 1.4); o.connect(g); sends(g, master, 0.6, 0); o.start(t0); o.stop(t0 + 2); const n = noiseSrc(t0, 1.2), ng = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 600; env(ng, t0, 0.005, 0.3, 0.1, 1); n.connect(f); f.connect(ng); ng.connect(master); },
     rift(t0) { const g = ctx.createGain(), o = ctx.createOscillator(), f = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(60, t0); o.frequency.exponentialRampToValueAtTime(700, t0 + 24); f.type = 'lowpass'; f.frequency.setValueAtTime(240, t0); f.frequency.exponentialRampToValueAtTime(5000, t0 + 24); env(g, t0, 8, 0.07, 14, 3); o.connect(f); f.connect(g); sends(g, master, 0.6, 0.2); o.start(t0); o.stop(t0 + 27); },

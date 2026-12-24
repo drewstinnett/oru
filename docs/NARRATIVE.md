@@ -58,6 +58,14 @@ At the campfire they still will not rush: they creep in from the dark in stops a
 less), sit close, and only then curl against him. The camera then rises to look straight down on the two of them
 at the fire, which is where the second line of the scene lands.
 
+## Ember keeps watch
+The one beat where Ember gives instead of takes. After the overhead shot Oru's head drops and the night goes black but for the
+fire; the music stops. Only sound: a hiss out of the dark, a scuffle, a thud, a growl cut short. The player never sees the snake.
+At dawn Oru wakes facing a dead snake, and Ember is not curled against him but upright and rigid on the dark side, claws out,
+looking away. No hearts, no purr, no caption (the text budget is unchanged). Ember does not take thanks: when he moves, they swat
+at his boot, then fall in behind him. It is a plant: the one who vanishes is the one who once kept him alive, so the tracks in
+the loss scene are a debt, never stated.
+
 ## The rift: where quantum meets Einstein
 The picture is made of discrete pixels (quantum); as the rift opens, spacetime shears the cells into diamonds along the
 light-cone diagonals (relativity). The far horizon goes first and the break-up works toward the viewer, so the background is

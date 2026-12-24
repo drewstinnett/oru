@@ -165,6 +165,7 @@
     point: { hd: -1, legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 8 }, { x: 5, y: -8 }] },
     sitPoint: { dy: 5, crouch: 4, sit: true, legs: [{}, {}], arms: [{ x: 4, y: 6 }, { x: 5, y: -8 }] },
     wave: { legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 8 }, { x: 6, y: -6 }], mouth: 1 },
+    sitSleep: { dy: 5, hd: 3, crouch: 4, sit: true, legs: [{}, {}], arms: [{ x: 4, y: 6 }, { x: 5, y: 7 }] }, // dozing at the fire, chin down
   };
   const oru = {};
   for (const k in POSES) oru[k] = paintOru(POSES[k]);
@@ -360,6 +361,12 @@
       rear: [9, GY - 6], front: [16, GY - 12], head: [21, GY - 16], bodyR: 5, mouth: 0,
       legs: lg([10, GY - 5, 8, GY - 1.5], [16, GY - 9, 18, GY - 1.5], [12, GY - 5, 12, GY - 1.5], [15, GY - 9, 15, GY - 1.5]),
       tail: [[5, GY - 5], [2.5, GY - 3], [6, GY - 1.2]],
+    },
+    // keeping watch: upright and rigid on the dark side of the fire, ears back, claws out, not curled up and not looking at him
+    guard: {
+      rear: [9, GY - 6], front: [16, GY - 12], head: [21, GY - 16.5], bodyR: 5, ears: 1, mouth: 0, claws: 'out',
+      legs: lg([10, GY - 5, 8, GY - 1.5], [16, GY - 9, 18, GY - 1.5], [12, GY - 5, 12, GY - 1.5], [15, GY - 9, 15, GY - 1.5]),
+      tail: [[5, GY - 5], [3, GY - 3], [7, GY - 1.2]],
     },
     sadSit: {
       rear: [9, GY - 6], front: [16, GY - 11], head: [21, GY - 13.5], bodyR: 4.2, eyes: 'closed', ears: 1,

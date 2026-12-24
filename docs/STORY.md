@@ -23,6 +23,11 @@ it ends. Never stated; the player is left to put it together.
 - Open: is Ember the first light, or only what the first light left behind? Does Oru's arrival cause it (a loop), or witness it?
 - Where to land it in the full game: the fourth-dimension levels walk Ember's life backward, and the last of them has no ground.
 
+## Ember saved him first
+In the valley Ember kills a snake that was crawling toward the sleeping Oru (see NARRATIVE.md, "Ember keeps watch"). It balances
+the bond, since until then Ember only takes, and it gives the chase a second reason: he follows someone who once kept watch for him.
+Open: does it echo in the 4D levels (a night in which Ember is the one who is awake)?
+
 ## Science anchors (researched 2026-11-28)
 Real physics the story can lean on. Nothing here is explained on screen (see NARRATIVE.md); it decides what the
 fall and the ending *look* like so that it is true, not just neon.
