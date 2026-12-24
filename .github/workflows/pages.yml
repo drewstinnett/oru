@@ -43,6 +43,8 @@ jobs:
         run: node slide-check.js
       - name: The screenshot button saves a shareable picture
         run: node screenshot-check.js
+      - name: Chapter 2 plays through, and the child never slides
+        run: node ch2-check.js
       - name: Every scene loads and runs without errors
         run: node smoke.js
 
@@ -57,7 +59,7 @@ jobs:
       - name: Stage only the game
         run: |
           mkdir _site
-          cp index.html play.html setup.html og.png _site/
+          cp index.html play.html chapter2.html setup.html og.png _site/
           cp -r src _site/src
           cp -r assets _site/assets
           touch _site/.nojekyll

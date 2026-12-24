@@ -27,7 +27,7 @@ Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `
 | P / the camera button | save a picture of the moment to share: the frame at 4x with a banner (names, where you are, photons caught) |
 
 ## Layout
-- `index.html` the landing page (Play / Customise), `play.html` the game itself, `og.png` the link-preview image
+- `index.html` the landing page (Play / Customise), `play.html` the game itself, `chapter2.html` chapter 2 (its own page, scenes in `src/ch2/`, reachable at `/chapter2.html`), `og.png` the link-preview image
 - `src/opts.js` build-time options read from the URL (see below); loads first
 - `src/pet.js` turns `?pet=` into Ember's sprites
 - `assets/` the wizard's per-style stills (`node capture/style-stills.js` regenerates them)
@@ -86,5 +86,5 @@ FFMPEG=/path/to/ffmpeg node record.js                      # bot plays the demo 
 
 ## Deploy
 Every push to `main` runs `.github/workflows/pages.yml`: the checks above (text budget, contrast, reveal, wizard, smoke)
-in headless Chrome, and only if they all pass it publishes `index.html`, `play.html`, `setup.html`, `og.png`, `assets/` and `src/`
+in headless Chrome, and only if they all pass it publishes `index.html`, `play.html`, `chapter2.html`, `setup.html`, `og.png`, `assets/` and `src/`
 to GitHub Pages. `capture/`, `dev/` and `docs/` are never published.

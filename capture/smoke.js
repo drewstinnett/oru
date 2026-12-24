@@ -24,6 +24,11 @@ fs.mkdirSync(out, { recursive: true });
     }
     await page.screenshot({ path: path.join(out, scene + '.png') });
   }
+  // chapter 2 is its own page: load it, walk a little, and screenshot it
+  await page.goto('file://' + root + '/chapter2.html');
+  await page.waitForTimeout(1500);
+  await page.keyboard.down('ArrowRight'); await page.waitForTimeout(1500); await page.keyboard.up('ArrowRight');
+  await page.screenshot({ path: path.join(out, 'chapter2.png') });
   // lightrun phases by fast-forwarding the scene clock is not exposed; wait through run phase
   await page.goto('file://' + root + '/play.html?scene=lightrun');
   await page.waitForTimeout(16500);

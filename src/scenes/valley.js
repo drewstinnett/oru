@@ -242,7 +242,7 @@
     // Out of the dark and into the light: a step or two, then a long look, then a few more.
     updateCreep(dt) {
       em.cyc += dt;
-      const moving = em.cyc % 2.2 < 0.7 && em.x < CAMP_GOAL;
+      const moving = G.trust.striding(em.cyc) && em.x < CAMP_GOAL;
       em.vx = moving ? 12 : 0; em.dir = 1; em.y = GROUND; em.onGround = true;
       em.x = Math.min(CAMP_GOAL, em.x + em.vx * dt);
     },
@@ -264,11 +264,10 @@
       em.flinch = Math.max(0, em.flinch - dt);
       em.dir = dx >= 0 ? 1 : -1;
       if (d < 52 && moving && em.swipeCd <= 0) { em.swipe = 0.5; em.swipeCd = 3; sfx('hiss'); } // too close: claws out
-      if (d < 105 && moving) {
-        em.trust = 0; em.flinch = 0.35;
+      if (G.trust.step(em, dt, d, moving) === 'spooked') { // the calm model is shared with chapter 2 (trust.js)
+        em.flinch = 0.35;
         em.x = clamp(em.x + (dx < 0 ? 1 : -1) * 36 * dt, ROCK0, ROCK1); // they are on their rock, so there is little room to go
-      } else if (d > 14 && d < 120) em.trust = Math.min(1, em.trust + dt / 2.2);
-      else em.trust = Math.max(0, em.trust - dt * 0.5);
+      }
     },
 
     updateEmber(dt, I) {

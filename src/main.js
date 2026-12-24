@@ -6,6 +6,17 @@
   ctx.imageSmoothingEnabled = false;
 
   G.scenes = G.scenes || {};
+  // What differs between the pages (play.html, chapter2.html): each may set G.chapter before this file loads. With nothing set
+  // it is chapter 1, exactly as it was. start: the first scene; music: scene -> track; fresh: scenes that begin a new journey (the
+  // photon count resets); stage: scene -> the name on a screenshot's banner; next: the page that follows this chapter, if any.
+  const CH = Object.assign({
+    start: 'title',
+    music: { title: 'valley', valley: 'valley', loss: 'loss', travelers: 'travelers', lightrun: 'lightrun' },
+    fresh: ['title', 'valley'],
+    stage: { valley: 'THE VALLEY', loss: 'THE LOSS', travelers: 'THE VISITORS', lightrun: 'THE LIGHT RUN' },
+    next: null,
+  }, G.chapter);
+  G.chapter = CH;
   G.input = { left: false, right: false, jump: false, jumpPressed: false, act: false, actPressed: false };
   G.curName = null;
   G.time = 0;
@@ -55,13 +66,12 @@
     G.fadeSpeed = quick ? 3 : 1.6;
   };
   G.cut = (name) => {
-    if (name === 'title' || name === 'valley') G.stats.photons = 0; // a new journey
+    if (CH.fresh.includes(name)) G.stats.photons = 0; // a new journey
     G.curName = name;
     G.cur = G.scenes[name];
     G.cap = null;
     G.cur.enter && G.cur.enter();
-    const MUSIC = { title: 'valley', valley: 'valley', loss: 'loss', travelers: 'travelers', lightrun: 'lightrun' };
-    G.audio && G.audio.scene(MUSIC[name] || name);
+    G.audio && G.audio.scene(CH.music[name] || name);
   };
 
   // ---- captions ----------------------------------------------------------
@@ -88,8 +98,18 @@
   // A shareable picture of the moment: the game frame at 4x (crisp, nearest-neighbour) with a banner under it carrying the names,
   // where you are on the journey, how many photons you have caught, and where to play. P, or the camera button (play.html).
   // It saves a PNG, or opens the share sheet where the device has one. The banner is on the picture only: the game has no UI for it.
-  G.stats = { photons: 0, total: 60 };
-  const STAGE = { valley: 'THE VALLEY', loss: 'THE LOSS', travelers: 'THE VISITORS', lightrun: 'THE LIGHT RUN' };
+  // A later chapter is opened with the journey so far in the URL (?photons=), so the banner still tells the truth.
+  G.stats = { photons: Math.max(0, Math.min(60, +new URLSearchParams(location.search).get('photons') || 0)), total: 60 };
+  // Go on to the next chapter, if there is one: it is another page, so the journey rides in the URL (names and looks are
+  // already there; the photons are added). Returns false when this is the last chapter.
+  G.handoff = () => {
+    if (!CH.next) return false;
+    const q = new URLSearchParams(location.search);
+    ['scene', 'x'].forEach((k) => q.delete(k));
+    q.set('photons', String(G.stats.photons));
+    location.href = CH.next + '?' + q.toString();
+    return true;
+  };
   let shotFlash = 0;
   G.screenshot = () => {
     const S = 4, W = G.W * S, H = G.H * S, BAND = 84;
@@ -102,7 +122,7 @@
     T(x, G.opts.oru + ' & ' + G.opts.name, 24, H + 16, '#fff6c8', 4);
     const site = /github\.io$/.test(location.hostname) ? (location.hostname + location.pathname.replace(/[^/]*$/, '').replace(/\/$/, '')).toUpperCase() : '';
     if (site) T(x, site, 24, H + 54, '#8a82a8', 2);
-    if (STAGE[G.curName]) right(STAGE[G.curName], 16, '#fff6c8', 3);
+    if (CH.stage[G.curName]) right(CH.stage[G.curName], 16, '#fff6c8', 3);
     if (G.stats.photons > 0) right(G.stats.photons + ' / ' + G.stats.total + ' PHOTONS CAUGHT', 50, '#ffd27a', 2);
     shotFlash = 0.5;
     if (G.audio) G.audio.sfx('blip');
@@ -191,7 +211,7 @@
     requestAnimationFrame(frame);
   }
 
-  const start = new URLSearchParams(location.search).get('scene') || 'title';
-  G.cut(G.scenes[start] ? start : 'title');
+  const start = new URLSearchParams(location.search).get('scene') || CH.start;
+  G.cut(G.scenes[start] ? start : CH.start);
   requestAnimationFrame(frame);
 })();

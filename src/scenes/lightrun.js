@@ -136,7 +136,7 @@
         endT += dt;
         if (G.audio) G.audio.recon = clamp(got / FULL, 0, 1);
         G.endReached = endT > 2;
-        if (((endT > 10 && G.input.jumpPressed) || endT > 19.5) && !leavingEnd) { leavingEnd = true; G.go('title'); } // no prompt: it ends, then the title returns
+        if (((endT > 10 && G.input.jumpPressed) || endT > 19.5) && !leavingEnd) { leavingEnd = true; if (!G.handoff()) G.go('title'); } // no prompt: it ends, then the next chapter if the page names one (play.html does not), else the title returns
       }
     },
 

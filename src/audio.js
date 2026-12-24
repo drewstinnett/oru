@@ -201,6 +201,20 @@
     },
   };
 
+  // Chapter 2. Slow and warm, the first music in a long time that is not afraid of anything. Every eighth bar, Ember's phrase from
+  // the loss track comes round again, and this time it gets the one note the loss never reached: it comes home.
+  T.settlement = {
+    bpm: 64,
+    chords: [[48, [60, 64, 67, 71]], [45, [57, 60, 64, 67]], [41, [57, 60, 65, 69]], [43, [59, 62, 67, 71]]],
+    step(i, t0, sd, o) {
+      const bar = Math.floor(i / 16), s = i % 16, [root, ch] = this.chords[bar % 4];
+      if (s === 0) { ch.forEach((m) => V.pad(m, t0, sd * 16, 0.04, o, 1500, 10)); V.bass(root, t0, sd * 14, 0.14, o, 260); }
+      if (s % 4 === 2 && h(i * 2.3) > 0.5) V.pluck(pick([72, 74, 76, 79, 81, 84], i + bar), t0, 1.4, 0.06, o, 'sine', 0.7, 0.5);
+      if (bar % 8 === 7 && s % 4 === 0 && s / 4 < 4) V.pluck(THEME_MINOR[s / 4], t0, 2.2, 0.1, o, 'sine', 0.9, 0.5);
+      if (bar % 8 === 0 && bar > 0 && s === 0) V.pluck(72, t0, 3.2, 0.12, o, 'triangle', 0.9, 0.5); // home
+    },
+  };
+
   T.hush = { bpm: 60, step() {} }; // the night: nothing plays, so that what does is heard
 
   T.storm = {

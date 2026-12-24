@@ -79,5 +79,13 @@ The mountain blows. A boom, the ground shaking, a lava fountain and an ash plume
 embers and ash falling. Ember freezes and stares at it, looks back at Oru (who reaches out), and then bolts. The mountain
 is still burning behind them in the grey world after, so the loss has a cause that is never explained. No caption.
 
+## Chapter 2: the roles turned round
+The child Oru meets is Ember again, and he is the one being decided about. Same rule, same patience: walking at them resets the calm,
+standing still builds it (`src/trust.js`, shared). They bring food and turn their back so he can eat unwatched. When he stops and
+looks at them they are shy, or one time in four overjoyed, and the people near them join in. They keep the night watch on the dark
+side with a sharpened stick, upright and rigid, and take no thanks. The world gives him one thing, a cord, and the only word anyone
+says is close to Ember's name: what these people call the kept fire. No Ember, only echoes (a fossil, a drawing, a constellation,
+a game the children play); nobody reacts to any of them. The level ends by the ground thinning into light, not by a choice.
+
 ## Line budget
-Keep `capture/text-budget.js` green. If a new line is added, another has to go.
+Keep `capture/text-budget.js` green. If a new line is added, another has to go. Chapter 2 has a budget of its own: one word.

@@ -16,4 +16,17 @@ for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.js'))) {
   total += lines.length;
 }
 console.log(`total ${total} / budget ${BUDGET}`);
-process.exit(total > BUDGET ? 1 : 0);
+
+// Chapter 2 (src/ch2) has a budget of its own: one word, said once. Any caption() call counts, literal or not, because
+// its one line is built from the player's choices (the word is close to Ember's name) and so cannot be a string literal.
+const BUDGET2 = 1;
+const dir2 = path.resolve(__dirname, '..', 'src', 'ch2');
+let total2 = 0;
+for (const f of fs.readdirSync(dir2).filter((n) => n.endsWith('.js'))) {
+  const src = fs.readFileSync(path.join(dir2, f), 'utf8').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
+  const n = [...src.matchAll(/\bG\.caption\(/g)].length;
+  if (n) console.log(`ch2/${f}: ${n}`);
+  total2 += n;
+}
+console.log(`chapter 2 total ${total2} / budget ${BUDGET2}`);
+process.exit(total > BUDGET || total2 > BUDGET2 ? 1 : 0);
