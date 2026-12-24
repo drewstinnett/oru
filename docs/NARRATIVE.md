@@ -17,10 +17,10 @@ This game aims for **medium-to-high subtext compared to most games**. Everything
   remembers."
 - *Echo* (loss): at the end of their tracks he looks up, in the same pose. No words.
 - *Echo* (travelers): told the light is still travelling, his one word is "...stars."
-- *Echo* (light run): photons are their light, warm gold. Each one caught warms Oru's silhouette and adds motes to a small cloud of gold light beside him: as many as photons caught,
-  scattered, never in the order that builds Ember. It is not recognisable as anyone; only the ending shows what the light was.
+- *Echo* (light run): photons are their light, warm gold. Each one caught warms Oru's silhouette and flashes a small cloud of gold motes beside him for under half a second: as many motes as photons caught so far,
+  scattered, never in the order that builds Ember, and gone again between catches. It is not recognisable as anyone; only the ending shows what the light was.
 - *Echo* (the fall): the valley he left hangs overhead as a dim red sphere that shrinks (the smoke thread is its last
-  pixel); ahead the sky bunches into a cone and goes from red to blue-white; the cloud of gathered light keeps growing with each
+  pixel); ahead the sky bunches into a cone and goes from red to blue-white; the flash of gathered light grows denser with each
   photon (still not a picture of anyone), and uncaught photons are seen again, fainter, farther along: the same light
   arriving by more than one path. Real physics (see STORY.md), no captions.
 - *Echo* (audio): their theme in the loss track stops one note short. At the end it resolves only as far as the
@@ -60,12 +60,24 @@ at the fire, which is where the second line of the scene lands.
 
 ## Ember keeps watch
 The one beat where Ember gives instead of takes. After the overhead shot Oru's head drops and the night goes black but for the
-fire; the music stops. Ember uncurls and slips out of the light to the left, where they cannot be seen, so the rest is something
+fire; the music stops. Oru has lain down by it (seen from above first), which is why he can sleep through what follows. Ember, curled at
+his feet on the dark side, lifts their head toward the dark while the fire sinks, then rises and slips out of the light. Ember uncurls and slips out of the light to the left, where they cannot be seen, so the rest is something
 we saw them go to do. Only sound: a hiss out of the dark, a scuffle, a thud, a growl cut short, then a held silence. The player
 never sees the fight. At dawn Ember walks back into the light dragging the dead snake and leaves it between Oru and the dark,
 then sits upright and rigid, claws out, looking away; Oru wakes to it. No hearts, no purr, no caption (the text budget is unchanged). Ember does not take thanks: when he moves, they swat
 at his boot, then fall in behind him. It is a plant: the one who vanishes is the one who once kept him alive, so the tracks in
 the loss scene are a debt, never stated.
+
+## Looking back, and the hint
+Being looked at only happens if Oru turns round to face Ember, and a player can walk the whole valley without finding it. So after about
+40 seconds of walking together with no look yet, Ember stops trailing and sits, staring at his back until he comes to them; after about 20
+more, a small `<` shows over them (a glyph near the thing, like the river's `S`). The first look that lands switches both off for good.
+(Chapter 2's child walks in front of him, so facing them is natural there and it needs no hint.)
+
+## The journey shows
+Oru is never aged, only worn by the road, in four steps (`G.wearOru`): the valley as drawn; the loss, dust to the knee and a torn hem; the
+visitors, stubble and a patched tunic; the fall and chapter 2, hair grown past his shoulders, a scar, a bedroll across his back, boots bound
+in hide. His chosen skin, hair and tunic colours still apply. No caption says any of it.
 
 ## The rift: where quantum meets Einstein
 The picture is made of discrete pixels (quantum); as the rift opens, spacetime shears the cells into diamonds along the

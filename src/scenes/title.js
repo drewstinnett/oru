@@ -5,7 +5,7 @@
   let t;
 
   G.scenes.title = {
-    enter() { t = 0; },
+    enter() { t = 0; G.wearOru(0); },
     update(dt) {
       t += dt;
       if (G.input.jumpPressed && t > 0.4) {

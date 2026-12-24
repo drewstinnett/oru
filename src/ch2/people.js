@@ -15,6 +15,17 @@
     keeper: { s: 1.28, skin: '#a8703f', hair: '#17100c', cloth: '#c8892a', trim: '#2f9aa0' }, // tends the kept fire
   };
 
+  // What is slightly wrong with them. Every change is under about ten percent, so that no single one can be named: they read as people
+  // first, and a second look is what finds that something is off. One block, so it can be tuned (or turned to zero) in one place.
+  // Oru and Ember are painted elsewhere and are untouched.
+  const OFF = {
+    head: 1.08,            // the head, a little large
+    neck: 1,               // and set a pixel higher on a longer neck
+    eye: 2,                // an eye a pixel taller than it should be, set a pixel higher and further forward, with no catchlight
+    limb: 1.04,            // arms and legs a little long
+    hand: 0.5,             // and hands a little big
+    tint: '#7f9a8f', mix: 0.06, // skin drawn a few percent toward a cool grey-green: never quite a living colour
+  };
   const L = (dx, lift = 0, kf = 0.8) => ({ dx, lift, kf });
   const W0 = L(-3), W1 = L(4);
   const POSES = {
@@ -46,25 +57,25 @@
   function paint(K, P) {
     const s = K.s, w = Math.ceil(26 * s), h = Math.ceil(34 * s);
     const p = new Painter(w, h);
-    const sk = ramp(K.skin), hr = ramp(K.hair), cl = ramp(K.cloth), tr = ramp(K.trim);
+    const skin = G.fx.mix(K.skin, OFF.tint, OFF.mix), sk = ramp(skin), hr = ramp(K.hair), cl = ramp(K.cloth), tr = ramp(K.trim);
     const dy = (P.dy || 0) * s, cr = (P.crouch || 0) * s, hd = (P.hd || 0) * s, hx = (P.hx || 0) * s;
-    const gy = h - 2, hipY = gy - 10 * s + cr, shY = hipY - 9 * s + dy, headY = shY - 4.4 * s + hd;
+    const gy = h - 2, hipY = gy - 10 * OFF.limb * s + cr, shY = hipY - 9 * s + dy, headY = shY - (4.4 + OFF.neck) * s + hd;
     const cx = 11 * s;
 
     const leg = (x0, Lg, rp) => {
       if (P.sit) { p.part((t) => { t.cap(x0, hipY + 1, x0 + 6 * s, hipY + 1, 2 * s, rp); }); p.part((t) => t.ell(x0 + 8 * s, hipY + 1, 2 * s, 1.5 * s, tr)); return; }
-      const fx = x0 + Lg.dx * s, fy = gy - Lg.lift * s, kx = (x0 + fx) / 2 + Lg.kf * s, ky = (hipY + fy) / 2;
+      const fx = x0 + Lg.dx * OFF.limb * s, fy = gy - Lg.lift * s, kx = (x0 + fx) / 2 + Lg.kf * s, ky = (hipY + fy) / 2;
       p.part((t) => { t.cap(x0, hipY, kx, ky, 2.1 * s, rp); t.cap(kx, ky, fx, fy - 1.4 * s, 1.8 * s, rp); });
       p.part((t) => t.ell(fx + 1 * s, fy - 0.4, 2.6 * s, 1.5 * s, tr));          // wrapped feet
     };
     const arm = (x0, A, rp) => {
-      const hx1 = x0 + A[0] * s, hy1 = shY + 1 * s + A[1] * s;
+      const hx1 = x0 + A[0] * OFF.limb * s, hy1 = shY + 1 * s + A[1] * OFF.limb * s;
       p.part((t) => t.cap(x0, shY + 1 * s, hx1, hy1, 1.7 * s, rp));
-      p.part((t) => t.ell(hx1, hy1 + 0.6, 1.5 * s, 1.5 * s, sk));
+      p.part((t) => t.ell(hx1, hy1 + 0.6, 1.5 * s + OFF.hand, 1.5 * s + OFF.hand, sk));
       return [hx1, hy1];
     };
 
-    const skFar = ramp(K.skin, { sh: 0.5, hi: 0.1 });
+    const skFar = ramp(skin, { sh: 0.5, hi: 0.1 });
     leg(cx - 2 * s, P.legs[0], skFar); arm(cx, P.arms[0], skFar);
     leg(cx + 2 * s, P.legs[1], sk);
     // cloth: a long woven shirt with a bright hem and a collar scrap
@@ -73,10 +84,10 @@
     p.part((t) => t.cap(cx - 2.4 * s, shY + 0.4 * s, cx + 2.4 * s, shY + 0.4 * s, 0.9 * s, tr));
     // head
     const hcx = cx + 1 * s + hx;
-    p.part((t) => t.ell(hcx, headY, 3.5 * s, 3.5 * s, sk));
+    p.part((t) => t.ell(hcx, headY, 3.5 * OFF.head * s, 3.5 * OFF.head * s, sk));
     p.part((t) => t.ell(hcx - 0.6 * s, headY - 1.7 * s, 3.9 * s, 2.5 * s, hr));
     p.part((t) => t.cap(hcx - 3 * s, headY - 0.6 * s, hcx - 3.2 * s, headY + 2.4 * s, 1.2 * s, hr));
-    p.rect(hcx + 1.2 * s, headY - 0.4 * s, 1, Math.max(1, Math.round(1.4 * s)), OUTLINE);   // the eye
+    p.rect(hcx + 1.2 * s + 1, headY - 0.4 * s - 1, 1, Math.max(OFF.eye, Math.round(OFF.eye * s)), OUTLINE);   // the eye: dark, steady, a little tall
     if (P.mouth) p.rect(hcx + 1.4 * s, headY + 1.6 * s, Math.max(1, Math.round(s)), 1, '#7a2030');
     const [hx2, hy2] = arm(cx, P.arms[1], sk);
     if (P.stick) { p.line(hx2, gy, hx2, hy2 - 9 * s, '#c8a66a'); p.line(hx2 + 1, gy, hx2 + 1, hy2 - 9 * s, '#8a6a3a'); p.px(hx2, hy2 - 10 * s, '#fff6dc'); } // the point

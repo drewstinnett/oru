@@ -12,9 +12,9 @@
   const GROUND = 144, WORLD = 2700;
   const ROCK0 = 240, ROCK1 = 266;                  // the rock the child starts on
   const GATE_X = 640, FOSSIL_X = 1010, DRAW_X = 1240, FIRE_X = 1560;
-  const EDGE0 = 2280, EDGE_FALL = 2420, END_X = 2620; // the light thickens, then the ground gives out
+  const END_GATE_X = 2480;                          // the road ends at a second gate, bare, with light in it
   const sfx = (n) => G.audio && G.audio.sfx(n);
-  const WORD = ((G.opts.name.replace(/[^A-Z]/g, '') || 'EMBER').slice(0, 3) + 'A'); // close to their name: what these people call the kept fire
+  const WORD = G.opts.name; // the one word is their name, said by someone who cannot have known it (see docs/NARRATIVE.md)
 
   const solids = [
     { x: 236, y: GROUND - 7, w: 34, h: 7 },
@@ -23,7 +23,7 @@
     { x: 1700, y: GROUND - 8, w: 26, h: 8 },
     { x: 1900, y: GROUND - 12, w: 22, h: 12 },
   ];
-  const groundAt = (x) => (x < EDGE_FALL ? GROUND : GROUND + (x - EDGE_FALL) * 0.5);
+  const groundAt = () => GROUND;
 
   let g, kid, folks, cam, t, cs, flags, bond, hearts, guardT, stars, towers;
 
@@ -119,6 +119,7 @@
 
   const scene = {
     enter() {
+      G.wearOru(3); // a long way from where he began: hair grown, a scar, a bedroll, boots bound in hide
       G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => cs; // for capture/ checks
       g = { x: 40, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
       kid = { x: 253, y: GROUND - 7, vx: 0, vy: 0, dir: -1, state: 'wary', trust: 0, flinch: 0, swipe: 0, swipeCd: 0, backoff: 0, joy: 0, joyHop: 0,
@@ -178,17 +179,27 @@
       for (const h of hearts) { h.y += h.vy * dt; h.life -= dt; }
       hearts = hearts.filter((h) => h.life > 0);
 
-      if (g.x > END_X && !flags.out) { flags.out = true; G.go('settlement'); } // it ends, and the dark brings it round again: no prompt
+      // The first gate: what is beyond it is only revealed once he is under the frame. The last gate: he walks into the light, the
+      // screen goes to black and stays there. No prompt, no restart.
+      if (flags.open && !flags.through && g.x > GATE_X + 8) {
+        flags.through = true; flags.throughAt = t; sfx('chime');
+        folks.forEach((f) => { f.lag = 0.6; });                                   // everyone turns to look at him, together
+      }
+      if (!flags.ended && g.x > END_GATE_X - 8) {
+        flags.ended = true; flags.endedAt = t; G.audio && G.audio.scene('hush');
+      }
+      if (flags.ended && !flags.handed && t - flags.endedAt > 3.2) { flags.handed = true; G.handoff(); } // only if a page follows; otherwise it stays black
       cam = clamp(g.x - 130, 0, WORLD - G.W);
     },
 
     updateOru(dt, I) {
-      let move = cs || flags.out ? 0 : (I.right ? 1 : 0) - (I.left ? 1 : 0);
+      let move = cs || flags.ended ? 0 : (I.right ? 1 : 0) - (I.left ? 1 : 0);
+      if (flags.ended && g.x < END_GATE_X + 34) move = 1;                    // he walks on into the light by himself
       // the gate is shut until the child opens it: nobody walks into a place that has not asked them in
       if (!flags.open && g.x >= GATE_X - 12 && move > 0) move = 0;
       g.vx = move * 70;
       if (move) { g.dir = move; g.anim += dt * 8; }
-      if (!cs && I.jumpPressed && g.onGround && !flags.out) { g.vy = -190; sfx('jump'); }
+      if (!cs && I.jumpPressed && g.onGround && !flags.ended) { g.vy = -190; sfx('jump'); }
       if (!cs) g.sprite = null;
       G.phys(g, dt, solids, groundAt(g.x));
       g.x = clamp(g.x, 8, WORLD - 8);
@@ -244,7 +255,7 @@
       let tx = kid.x;
       if (Math.abs(g.vx) > 1) tx = g.x + (g.vx > 0 ? 1 : -1) * 40;     // he walks, they walk in front of him
       if (!flags.open && tx > GATE_X - 24) tx = GATE_X - 24;
-      if (tx > EDGE_FALL - 70) tx = EDGE_FALL - 70;                   // the child stays where there is ground, and watches him go
+      if (tx > END_GATE_X - 60) tx = END_GATE_X - 60;                 // the child stops short of the last gate, and watches him go
       const cap = 90 + clamp(Math.abs(dx) - 60, 0, 220) * 1.1;
       kid.vx = clamp((tx - kid.x) * 3, -cap, cap);
       if (Math.abs(kid.vx) < 9) kid.vx = 0;                            // either walk or stand: no drifting along in the idle pose
@@ -264,7 +275,13 @@
     updateFolks(dt) {
       for (const f of folks) {
         const dx = g.x - f.x;
-        if (!f.game && !f.keeper && Math.abs(dx) < 230 && f.joy <= 0) f.dir = dx >= 0 ? 1 : -1;       // they turn to watch the stranger
+        // They turn to watch the stranger, and every one of them turns after the same pause, so that they turn together: a person who
+        // sees him a moment before the rest, and looks first, is exactly what is missing. (The child alone is quick and their own.)
+        if (!f.game && !f.keeper && Math.abs(dx) < 230 && f.joy <= 0) {
+          const want = dx >= 0 ? 1 : -1;
+          if (want === f.dir) f.lag = 0.6;
+          else { f.lag = (f.lag === undefined ? 0.6 : f.lag) - dt; if (f.lag <= 0) { f.dir = want; f.lag = 0.6; } }
+        }
         if (f.game) { f.pose = Math.floor(t / 1.25 + (f.game === 'b' ? 0.5 : 0)) % 2 ? (f.game === 'a' ? 'swat' : 'flinch') : (f.game === 'a' ? 'idle' : 'wary'); }
         if (f.joy > 0) {
           f.joy -= dt; f.hopT -= dt;
@@ -296,31 +313,66 @@
     },
 
     drawRoad(ctx) {
-      const x0 = 480 - cam, x1 = 2400 - cam;
+      const x0 = 480 - cam, x1 = END_GATE_X + 90 - cam;
       ctx.fillStyle = '#4a4656'; ctx.fillRect(x0, GROUND + 2, x1 - x0, 7);
       ctx.fillStyle = '#5a5666'; ctx.fillRect(x0, GROUND + 2, x1 - x0, 1);
       ctx.fillStyle = '#9a8a58';
-      for (let x = 480; x < 2400; x += 22) ctx.fillRect(Math.round(x - cam), GROUND + 5, 9, 1);   // the faded line down the middle
+      for (let x = 480; x < END_GATE_X + 90; x += 22) ctx.fillRect(Math.round(x - cam), GROUND + 5, 9, 1);   // the faded line down the middle
       for (let i = 0; i < 70; i++) { // grass through the cracks
-        const x = 480 + hash(i * 1.9) * 1920 - cam;
+        const x = 480 + hash(i * 1.9) * (END_GATE_X + 90 - 480) - cam;
         if (x < -4 || x > G.W + 4) continue;
         ctx.fillStyle = i % 3 ? '#4a8a44' : '#6aa850'; ctx.fillRect(Math.round(x), GROUND + 2 + (i % 5), 1, 2);
       }
     },
 
-    // The gate: a rusted frame from the old world, hung with cloth. Shut until the child draws the cloth aside.
-    drawGate(ctx, pal) {
-      const x = GATE_X - cam;
-      if (x < -40 || x > G.W + 40) return;
-      ctx.fillStyle = '#7a3a22'; ctx.fillRect(x - 14, GROUND - 54, 4, 56); ctx.fillRect(x + 12, GROUND - 54, 4, 56); ctx.fillRect(x - 16, GROUND - 56, 34, 4);
-      ctx.fillStyle = '#b8643a'; ctx.fillRect(x - 14, GROUND - 54, 1, 56); ctx.fillRect(x - 16, GROUND - 56, 34, 1);
-      ctx.fillStyle = '#3a7a3e'; ctx.fillRect(x - 15, GROUND - 40, 2, 20); ctx.fillRect(x + 13, GROUND - 48, 2, 16); // vines
+    // A gate: a rusted frame from the old world. The settlement's has cloth hung in it, shut until the child draws it aside; the last one
+    // at the end of the road is bare, with nobody tending it and light in the doorway. Drawn in two layers: the cloth and the light go
+    // behind the people, the frame goes in front of them, so that he is seen to walk under it.
+    gateBack(ctx, wx, bare) {
+      const x = Math.round(wx - cam);
+      if (x < -50 || x > G.W + 50) return;
+      if (bare) {
+        const k = clamp((g.x - (END_GATE_X - 320)) / 300, 0, 1);
+        const gr = ctx.createLinearGradient(0, GROUND - 70, 0, GROUND);
+        gr.addColorStop(0, '#fff6dc'); gr.addColorStop(1, '#ffe9a8');
+        ctx.globalAlpha = 0.25 + 0.75 * k; ctx.fillStyle = gr; ctx.fillRect(x - 12, GROUND - 70, 24, 71); ctx.globalAlpha = 1;
+        ctx.globalAlpha = 0.22 * k; G.world.ellFill(ctx, x, GROUND - 30, 46, 48, '#ffe9a8'); ctx.globalAlpha = 1;      // it spills out onto the road
+        for (let i = 0; i < 14; i++) {                                                                                  // motes lifting out of it
+          const age = (t * 0.22 + hash(i * 2.1)) % 1;
+          ctx.globalAlpha = (0.3 + 0.7 * k) * (1 - age); ctx.fillStyle = i % 3 ? '#fff6dc' : '#ffd27a';
+          ctx.fillRect(Math.round(x - 10 + hash(i * 5.3) * 20 + Math.sin(t + i) * 2), Math.round(GROUND - age * 70), 1, 2);
+        }
+        ctx.globalAlpha = 1;
+        return;
+      }
       const open = flags.open ? clamp((t - (flags.openT || (flags.openT = t))) / 1.2, 0, 1) : 0;
       const cw = Math.round(22 * (1 - open));
-      ctx.fillStyle = '#2f9aa0'; ctx.fillRect(x - 10, GROUND - 52, cw, 50);
-      ctx.fillStyle = '#f2d9a0'; ctx.fillRect(x - 10, GROUND - 52, cw, 2); ctx.fillRect(x - 10, GROUND - 8, cw, 2);
-      if (open > 0) { ctx.fillStyle = '#2f9aa0'; ctx.fillRect(x - 12, GROUND - 52, 3, 36); ctx.fillRect(x + 9, GROUND - 52, 3, 36); }
-      for (let i = 0; i < 4; i++) { ctx.fillStyle = ['#c8562a', '#e8c24a', '#2f9aa0', '#f2d9a0'][i]; ctx.fillRect(x - 16 + i * 10, GROUND - 52, 2, 9 + (i % 2) * 4); } // tied scraps
+      ctx.fillStyle = '#2f9aa0'; ctx.fillRect(x - 10, GROUND - 68, cw, 68);
+      ctx.fillStyle = '#f2d9a0'; ctx.fillRect(x - 10, GROUND - 68, cw, 2); ctx.fillRect(x - 10, GROUND - 8, cw, 2);
+      if (open > 0) { ctx.fillStyle = '#2f9aa0'; ctx.fillRect(x - 12, GROUND - 68, 3, 40); ctx.fillRect(x + 9, GROUND - 68, 3, 40); }   // drawn aside
+      for (let i = 0; i < 4; i++) { ctx.fillStyle = ['#c8562a', '#e8c24a', '#2f9aa0', '#f2d9a0'][i]; ctx.fillRect(x - 16 + i * 10, GROUND - 68, 2, 9 + (i % 2) * 4); } // tied scraps
+    },
+    gateFront(ctx, wx, bare) {
+      const x = Math.round(wx - cam);
+      if (x < -50 || x > G.W + 50) return;
+      const post = bare ? '#5a2c1c' : '#7a3a22', hi = bare ? '#8a4a2e' : '#b8643a';
+      ctx.fillStyle = post; ctx.fillRect(x - 15, GROUND - 74, 4, 76); ctx.fillRect(x + 12, GROUND - 74, 4, 76); ctx.fillRect(x - 17, GROUND - 76, 36, 5);
+      ctx.fillStyle = hi; ctx.fillRect(x - 15, GROUND - 74, 1, 76); ctx.fillRect(x - 17, GROUND - 76, 36, 1);
+      ctx.fillStyle = '#c8562a'; ctx.fillRect(x - 15, GROUND - 40, 4, 3); ctx.fillRect(x + 12, GROUND - 58, 4, 3);                // rust through
+      ctx.fillStyle = '#3a7a3e'; ctx.fillRect(x - 16, GROUND - 56, 2, 26); ctx.fillRect(x + 14, GROUND - 66, 2, 22);             // vines
+      ctx.globalAlpha = 0.3; ctx.fillStyle = '#120818'; ctx.fillRect(x - 11, GROUND - 71, 23, 4); ctx.globalAlpha = 1;            // the shadow under the lintel
+    },
+
+    // Until he is under the first frame, nothing beyond it is to be seen: a fog stands where the settlement is. It thins over a second
+    // once he is through.
+    drawFog(ctx, pal) {
+      const a = flags.through ? 1 - clamp((t - flags.throughAt) / 1.2, 0, 1) : 1;
+      if (a <= 0) return;
+      const x0 = Math.round(GATE_X + 26 - cam);
+      ctx.fillStyle = pal.sky[4];
+      for (let i = 0; i < 12; i++) { ctx.globalAlpha = a * 0.97 * ((i + 1) / 12); ctx.fillRect(x0 + i * 4, 0, 4, GROUND - 2); } // it thickens over the first few pixels
+      ctx.globalAlpha = a * 0.97; ctx.fillRect(x0 + 48, 0, G.W, GROUND - 2);
+      ctx.globalAlpha = 1;
     },
 
     drawHuts(ctx, pal) {
@@ -423,12 +475,12 @@
       this.drawTowers(ctx, pal, pp);
       this.drawRoad(ctx);
       this.drawHuts(ctx, pal);
-      this.drawGate(ctx, pal);
+      this.gateBack(ctx, GATE_X, false);
+      this.gateBack(ctx, END_GATE_X, true);
       this.drawFossil(ctx);
       this.drawDrawing(ctx);
       this.drawKeptFire(ctx, pp);
       W.drawSolids(ctx, solids, cam, pal);
-      this.drawEdgeGround(ctx, pal);
       if (cs && cs.food) G.drawSpr(ctx, G.spr.food, cs.food.x - cam, GROUND + 1, 1);
 
       for (const f of folks) {
@@ -436,6 +488,7 @@
         W.shadow(ctx, f.x - cam, f.y + 1, 9);
         G.drawSpr(ctx, S[f.joy > 0 ? (f.onGround ? 'happy' : 'hop') : f.pose], f.x - cam, f.y + 1, f.dir);
       }
+      this.drawFog(ctx, pal);                                  // under the child and Oru, over everyone and everything else
       W.shadow(ctx, kid.x - cam, kid.y + 1, 8);
       G.drawSpr(ctx, kidFrame(), kid.x - cam, kid.y + 1, kid.dir);
       W.shadow(ctx, g.x - cam, g.y + 1, 11);
@@ -444,6 +497,8 @@
         const cx = Math.round(g.x - cam) + (g.dir > 0 ? -5 : 3), cy = Math.round(g.y) - 13;
         ctx.fillStyle = '#2f9aa0'; ctx.fillRect(cx, cy, 2, 7); ctx.fillStyle = '#f2d9a0'; ctx.fillRect(cx - 1, cy - 1, 4, 2); ctx.fillStyle = '#1c0f1e'; ctx.fillRect(cx, cy + 7, 2, 1);
       }
+      this.gateFront(ctx, GATE_X, false);
+      this.gateFront(ctx, END_GATE_X, true);
       W.fore(ctx, cam, pal, GROUND, t);
       for (const h of hearts) { ctx.globalAlpha = clamp(h.life, 0, 1); G.drawSpr(ctx, G.spr.heart, h.x - cam, h.y, 1); }
       ctx.globalAlpha = 1;
@@ -451,38 +506,14 @@
       if (pp > 0) { ctx.fillStyle = `rgba(14,10,40,${pp * 0.2})`; ctx.fillRect(0, 0, G.W, G.H); }
       const dark = this.drawNight(ctx);
       this.drawConstellation(ctx, Math.max(clamp((pp - 0.55) * 2.2, 0, 1) * 0.55, dark * 0.9));
-      this.drawEdge(ctx, pal);
+      this.drawEnd(ctx);
     },
 
-    // The ground gives out softly (see drawEdge): this half is the ground itself, drawn under the people so that they walk on it.
-    drawEdgeGround(ctx, pal) {
-      if (g.x < EDGE_FALL - 160) return;
-      const fx = EDGE_FALL - cam, a = clamp((g.x - EDGE_FALL + 160) / 220, 0, 1), R = 520;
-      if (a > 0) {
-        // Above the line is haze where the ground was, below it is light: the road does not drop away, it stops being there.
-        ctx.globalAlpha = a; ctx.fillStyle = pal.sky[4];
-        ctx.beginPath(); ctx.moveTo(fx, GROUND - 3); ctx.lineTo(fx + R, GROUND - 3); ctx.lineTo(fx + R, GROUND + 1 + R / 2); ctx.lineTo(fx, GROUND + 1); ctx.closePath(); ctx.fill();
-        const gr = ctx.createLinearGradient(0, GROUND, 0, G.H);
-        gr.addColorStop(0, '#fff6dc'); gr.addColorStop(1, '#f2e2b0');
-        ctx.fillStyle = gr;
-        ctx.beginPath(); ctx.moveTo(fx, GROUND + 1); ctx.lineTo(fx + R, GROUND + 1 + R / 2); ctx.lineTo(fx + R, G.H + 4); ctx.lineTo(fx, G.H + 4); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#fffbe8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(fx, GROUND + 1.5); ctx.lineTo(fx + R, GROUND + 1.5 + R / 2); ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-    },
-
-    // The ground gives out softly: not a drop, a change of weather. The light thickens and rises off the road, the ground under him goes pale and
-    // slopes away, and the smoke of the kept fire is the last thing standing at the edge of the world.
-    drawEdge(ctx, pal) {
-      const k = clamp((g.x - EDGE0) / (END_X - EDGE0), 0, 1);
-      if (g.x > FIRE_X + 300) W_smoke(ctx, k);
-      if (k <= 0) return;
-      for (let i = 0; i < 36; i++) { // motes lifting off the road, gold and then white
-        const age = (t * 0.22 + hash(i * 2.1)) % 1, x = ((hash(i * 5.3) * 520 + EDGE0 - cam * 1) + Math.sin(t + i) * 4);
-        ctx.globalAlpha = k * (1 - age) * 0.9; ctx.fillStyle = i % 3 ? '#fff6dc' : '#ffd27a';
-        ctx.fillRect(Math.round(x), Math.round(GROUND + 4 - age * 110), 1, 2);
-      }
-      ctx.globalAlpha = k * 0.85; ctx.fillStyle = '#fff4d8'; ctx.fillRect(0, 0, G.W, G.H); ctx.globalAlpha = 1;
+    // The smoke of the kept fire, hanging at the edge of the world however far he walks (as his own did in the valley), and the black that
+    // follows him through the last gate.
+    drawEnd(ctx) {
+      if (g.x > FIRE_X + 300 && !flags.ended) W_smoke(ctx, 0);
+      if (flags.ended) { ctx.globalAlpha = clamp((t - flags.endedAt - 0.6) / 1.6, 0, 1); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, G.W, G.H); ctx.globalAlpha = 1; }
     },
   };
 

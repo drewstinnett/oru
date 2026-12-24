@@ -24,10 +24,13 @@
     if (O.tunic !== 'rust') { C.fur = ramp(PL.tunic[O.tunic][0], { hi: 0.3 }); C.spot = PL.tunic[O.tunic][1]; }
   }
 
+  const WRAP = ramp('#c8b080'), ROLL = ramp('#7a6a4a'), STUBBLE = '#6a4a30'; // wear (see paintOru)
+
   // ---- Oru ----------------------------------------------------------------
   // Pose: dy (upper body offset), hd (extra head drop), crouch (pelvis drop), sit,
   // legs [far, near] = {dx, lift, kf}, arms [far, near] = {x, y} hand offset from shoulder.
-  function paintOru(P) {
+  // wear: 0 = as drawn (the default, pixel for pixel); 1..3 = how far he has walked (see G.wearOru). Never age: only the road.
+  function paintOru(P, wear = 0) {
     const p = new Painter(28, 36);
     const dy = P.dy || 0, hd = P.hd || 0, cr = P.crouch || 0;
     const hipY = 26 + cr, footY = 34;
@@ -48,6 +51,7 @@
       p.part((t) => { t.cap(hx, hipY, kx, ky, 2.5, rp); t.cap(kx, ky, fx, fy - 2.5, 2.1, rp); });
       p.part((t) => { t.cap(fx - 0.5, fy - 3.2, fx, fy - 2, 2.3, C.pale); });
       p.part((t) => t.ell(fx + 1.6, fy - 0.2, 3.4, 1.7, C.boot));
+      if (wear >= 3) p.part((t) => t.cap(fx - 0.6, fy - 1.6, fx + 0.8, fy - 1.1, 2.6, WRAP)); // boots bound up in hide
     };
     const arm = (sx, A, rp) => {
       const hx = sx + A.x, hyy = 18 + bd + dy + A.y;
@@ -57,6 +61,7 @@
       p.part((t) => t.ell(hx + 0.4, hyy + 0.8, 2.1, 2, rp));
     };
 
+    if (wear >= 3) p.part((t) => { t.cap(5.5, 19.5 + dy, 12.5, 14.2 + dy, 2.5, ROLL); }); // a bedroll slung across his back
     leg(11.5, P.legs[0], C.skinFar);
     arm(11.5, P.arms[0], C.skinFar);
     leg(16.5, P.legs[1], C.skin);
@@ -70,6 +75,15 @@
     p.part((t) => { t.cap(9.2, tb + 1, 19, tb + 1, 1.2, C.pale); for (let x = 8; x <= 20; x += 2) t.px(x, tb + 3, C.pale.sh); });
     p.part((t) => t.cap(8.8, 23 + dy + cr * 0.3, 19.2, 23 + dy + cr * 0.3, 1, C.rope), C.rope);
     p.rect(13, 22 + dy + Math.floor(cr * 0.3), 3, 2, C.bone);
+    if (wear >= 1) { // dust and a torn hem
+      for (let x = 9; x <= 19; x += 2) p.over(x, tb + 2, '#8a7050');
+      [[10, 29], [11, 31], [10, 33], [13, 32], [12, 30], [16, 29], [17, 31], [19, 32], [18, 33], [15, 31]].forEach(([x, y]) => p.over(x, y, '#b0a084')); // road dust to the knee
+      for (let x = 9; x <= 19; x += 3) p.over(x, tb + 1, '#6a5030');
+      [[12, tb + 3], [16, tb + 3]].forEach(([x, y]) => p.over(x, y, '#2a1a10'));
+    }
+    if (wear >= 2) { // a hide patch, stitched, and a scuffed shoulder
+      p.rect(10, 23 + dy, 3, 3, '#7a6240'); p.over(11, 24 + dy, '#d8c8a0'); p.over(10, 23 + dy, '#d8c8a0'); p.over(12, 25 + dy, '#d8c8a0');
+    }
     p.part((t) => t.ell(14, 16.6 + bd + dy, 6.6, 1.8, C.pale));
     [[11, 19.2], [12.4, 20.2], [14, 20.6], [15.6, 20.2], [17, 19.2]].forEach(([x, y]) => { p.px(x, y + bd + dy, C.bone); });
 
@@ -79,6 +93,7 @@
       t.cap(8.6, 9 + hy, 7.6, 14.5 + hy, 1.7, C.hair);
       t.cap(10.6, 12 + hy, 10, 16 + hy, 1.4, C.hair);
     });
+    if (wear >= 3) p.part((t) => { t.cap(9.6, 13 + hy, 8.8, 21.5 + dy, 2.3, C.hair); t.cap(11.5, 14 + hy, 11, 20.5 + dy, 1.9, C.hair); }); // hair grown past his shoulders
     p.part((t) => t.ell(16.2, 10.8 + hy, 5.9, 6.1, C.skin));
     p.part((t) => t.ell(11.8, 11 + hy, 1.5, 1.9, C.skinFar));
     p.part((t) => t.ell(14.8, 3.9 + hy, 6.7, 2.7, C.hair)); // fringe stops above the brow so the eye reads clean
@@ -90,15 +105,44 @@
     p.px(20, 8.6 + hy, '#ffffff');
     p.px(18, 12 + hy, '#e8806a'); // cheek
     p.line(19.5, 13.2 + hy, 22, 13.2 + hy, P.mouth ? '#5a1010' : '#a04a3a');
+    if (wear >= 2) [[15, 14], [16, 15], [18, 14], [19, 15], [20, 14], [21, 15], [17, 13]].forEach(([x, y]) => p.over(x, y + hy, STUBBLE)); // days of stubble
+    if (wear >= 3) p.line(20.5, 9.6 + hy, 21.5, 12.6 + hy, '#d86a5a'); // a scar
 
     arm(16.5, P.arms[1], C.skin);
+    return p.outlined(OUTLINE).bake();
+  }
+
+  // ---- Oru lying down (the night at the fire) ----------------------------------------------------------------------
+  // Head to the right, toward the fire. `up`: propped on an elbow with his head raised and eyes open, as when he wakes.
+  function paintOruLie(P, wear = 0) {
+    const p = new Painter(44, 18);
+    const GYL = 15, up = !!P.up;
+    p.part((t) => t.cap(7, GYL - 1.5, 30, GYL - 1.5, 1.6, C.club));                                    // the club on the ground behind him
+    p.part((t) => t.cap(4, GYL - 4, 14, GYL - 4.4, 2.3, C.skinFar));                                    // legs
+    p.part((t) => t.ell(2.6, GYL - 4.2, 2, 3, C.boot));
+    p.part((t) => t.cap(4.6, GYL - 7, 15, GYL - 7.4, 2.2, C.skin));
+    p.part((t) => t.ell(3.2, GYL - 7.2, 2, 2.7, C.boot));
+    p.part((t) => t.cap(14, GYL - 6.5, 26, GYL - 6.5, 5.2, C.fur));                                      // tunic
+    [[17, GYL - 8], [21, GYL - 7], [24, GYL - 9], [19, GYL - 5]].forEach(([x, y]) => { p.over(x, y, C.spot); p.over(x + 1, y, C.spot); });
+    p.part((t) => t.cap(21.5, GYL - 11, 21.5, GYL - 2, 1.1, C.rope), C.rope);                          // belt
+    if (wear >= 1) for (let x = 15; x <= 25; x += 2) p.over(x, GYL - 1, '#8a7050');
+    const hx = up ? 32 : 31.5, hy = up ? GYL - 14 : GYL - 7.5;
+    if (up) { p.part((t) => t.cap(28, GYL - 7, 31, GYL - 3.5, 2.1, C.skin)); p.part((t) => t.ell(31.4, GYL - 2.2, 2.2, 1.6, C.skin)); } // the elbow he is up on
+    p.part((t) => t.cap(26, GYL - 8, hx - 1, hy + 1, 2.8, C.skin));                                      // neck and shoulder
+    p.part((t) => t.ell(hx, hy, 5.8, 5.6, C.hair));
+    p.part((t) => t.ell(hx + 2.4, hy + 1, 4.4, 4.5, C.skin));
+    p.part((t) => t.ell(hx + 2.8, hy + 4.2, 3.3, 2.1, C.beard));
+    p.part((t) => t.ell(hx + 0.4, hy - 2.2, 5.6, 2.3, C.hair));
+    if (wear >= 2) [[hx + 1, hy + 4], [hx + 3, hy + 5], [hx + 5, hy + 4]].forEach(([x, y]) => p.over(x, y, STUBBLE));
+    if (up) { p.rect(hx + 3, hy - 0.4, 2, 2, '#ffffff'); p.px(hx + 4, hy, OUTLINE); } else p.line(hx + 2.4, hy + 0.2, hx + 5.4, hy + 0.2, OUTLINE); // eyes: open, or closed
+    p.line(hx + 3.6, hy + 2.8, hx + 5.4, hy + 2.8, '#a04a3a');
     return p.outlined(OUTLINE).bake();
   }
 
   // ---- Oru from behind --------------------------------------------------------
   // For the tunnel, where the camera is behind him and he runs away from it: the back of his head, the club slung
   // across his back, shoulders and swinging arms. P: dy (bob), legs [leftLift, rightLift], arms [{dx,dy},{dx,dy}] hand offsets.
-  function paintOruBack(P) {
+  function paintOruBack(P, wear = 0) {
     const p = new Painter(28, 36);
     const dy = P.dy || 0, lg = P.legs || [0, 0], ar = P.arms || [{ dx: 0, dy: 0 }, { dx: 0, dy: 0 }];
     const hipY = 26, footY = 34, tb = 25.5 + dy;
@@ -124,6 +168,8 @@
       p.part((t) => t.ell(hx, hy + 1, 2.1, 2, rp));
     };
     arm(7.6, ar[0], C.skinFar); arm(20.4, ar[1], C.skin);
+    if (wear >= 3) p.part((t) => t.cap(6.5, 21 + dy, 20.5, 15.5 + dy, 2.6, ROLL)); // the bedroll across his shoulders
+    if (wear >= 2) { p.rect(16, 24 + Math.round(dy), 3, 3, '#7a6240'); p.over(17, 25 + Math.round(dy), '#d8c8a0'); }
     // the club across his back, knob over the right shoulder
     p.part((t) => { t.cap(9.4, 27 + dy, 18.4, 13.6 + dy, 1.7, C.club); t.ell(19.4, 12.6 + dy, 2.8, 3.1, C.club); });
     p.rect(13, 23 + Math.round(dy), 3, 2, C.bone); // bone buckle seen through the strap
@@ -171,6 +217,19 @@
   for (const k in POSES) oru[k] = paintOru(POSES[k]);
   oru.walk = [oru.walk0, oru.walk1, oru.walk2, oru.walk3];
   oru.carryWalk = [oru.carryWalk0, oru.carryWalk1, oru.carryWalk2, oru.carryWalk3];
+  const LIE = { lie: {}, liePropped: { up: true } };
+  for (const k in LIE) oru[k] = paintOruLie(LIE[k]);
+
+  // How far he has walked: 0 is as drawn; 1..3 are the road (see paintOru). Baked lazily, a pose the first time it is drawn, so four
+  // looks do not cost four times the load. `G.wearOru(n)` swaps which one the scenes read.
+  const lazySet = (paint, table, n, walks) => {
+    const o = {};
+    const def = (k, fn) => Object.defineProperty(o, k, { configurable: true, enumerable: true, get() { const v = fn(); Object.defineProperty(o, k, { value: v, enumerable: true }); return v; } });
+    for (const k in table) def(k, () => paint(table[k], n));
+    for (const [name, keys] of walks) def(name, () => keys.map((k) => o[k]));
+    return o;
+  };
+  const wornOru = { 0: oru }, wornBack = { 0: oruBack };
 
   // ---- Ember ---------------------------------------------------------------
   const GY = 26; // ground row; paws centred at GY - 1.5
@@ -520,6 +579,10 @@
 
   G.spr = { top, oru, oruBack, looks: lookThumbs, look: LOOK, ember, emberBare, heart, food, foods, meat: food };
   G.spr.cub = ember; // legacy alias
+  const POSES_ALL = Object.assign({}, POSES, LIE), paintAny = (P, n) => (P.up !== undefined || P === LIE.lie ? paintOruLie(P, n) : paintOru(P, n));
+  G.spr.oruAt = (n) => wornOru[n] || (wornOru[n] = lazySet(paintAny, POSES_ALL, n, [['walk', ['walk0', 'walk1', 'walk2', 'walk3']], ['carryWalk', ['carryWalk0', 'carryWalk1', 'carryWalk2', 'carryWalk3']]]));
+  G.spr.oruBackAt = (n) => wornBack[n] || (wornBack[n] = lazySet(paintOruBack, BACK, n, [['walk', ['walk0', 'walk1', 'walk2', 'walk3']]]));
+  G.wearOru = (n) => { G.spr.oru = G.spr.oruAt(n); G.spr.oruBack = G.spr.oruBackAt(n); };
 
   // draw(ctx, sprite, x, y, dir, scale): x = centre, y = ground contact.
   G.drawSpr = (ctx, s, x, y, dir = 1, sc = 1) => {

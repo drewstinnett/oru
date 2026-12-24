@@ -15,6 +15,7 @@
 
   G.scenes.loss = {
     enter() {
+      G.wearOru(1); // days on the road: dust, a torn hem
       g = { x: 50, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
       cam = 0; t = 0; flags = {}; beam = 0;
     },

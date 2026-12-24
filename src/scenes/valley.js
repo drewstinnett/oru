@@ -24,7 +24,7 @@
   ];
   const groundAt = (x) => (x > RX0 && x < RX1 ? GROUND + BED : GROUND);
 
-  let erupt, shake, homeFlare, g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars, guardT;
+  let erupt, shake, homeFlare, g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars, guardT, hint;
 
   const heartsAt = (x, y, n = 5) => {
     for (let i = 0; i < n; i++) hearts.push({ x: x + (i - (n - 1) / 2) * 6, y, vy: -16 - (i % 3) * 5, life: 1.5 });
@@ -42,8 +42,9 @@
     if (em.swipe > 0) return 'swipe';
     if (em.joy > 0) return em.onGround ? 'happy' : 'hop';
     if (em.backoff > 0) return 'wary';
-    if (em.state === 'creep') return em.x > FIRE_X - 60 ? 'sit' : 'wary';
+    if (em.state === 'creep') return em.x > CAMP_GOAL - 22 ? 'sit' : 'wary';
     if (em.state === 'wary') return em.flinch > 0 ? 'flinch' : em.trust > 0.45 ? 'sit' : 'wary';
+    if (em.staring && em.state === 'follow' && em.onGround && Math.abs(em.vx) < 1) return 'sit';
     if (em.carried) return 'drape';
     if (em.happy > 0) return 'happy';
     if (!em.onGround) return em.pounce ? 'pounce' : 'hop';
@@ -109,18 +110,20 @@
     { at: 2.6, do: () => { em.state = 'run'; } },
     { at: 3.6, do: () => { g.sprite = null; cs = null; } },
   ];
-  const CAMP_GOAL = FIRE_X - 24; // where they lie down, against his side
+  const CAMP_GOAL = FIRE_X - 90; // where they curl up: at his feet, on the side the dark is on
   function settleCamp() {
     const A = cs.t;
     em.state = 'camp'; em.sprite = 'sleep'; heartsAt(em.x, em.y - 14, 3); sfx('purr');
     cs.events.push(
       { at: A + 2.5, do: () => { cs.over = cs.t; } },
       { at: A + 5.5, do: () => { G.caption('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.', 4.2); } },
-      { at: A + 10, do: () => { cs.overEnd = cs.t; cs.night = cs.t; g.sprite = 'sitSleep'; G.audio && G.audio.scene('hush'); } },
-      // Oru dozes. Ember uncurls, sits up, and slips out of the firelight to the left, where they cannot be seen: the player watches
-      // them leave, which is what makes the rest make sense.
-      { at: A + 10.8, do: () => { em.sprite = 'sit'; em.dir = -1; } },
-      { at: A + 11.8, do: () => { em.sprite = null; em.state = 'leave'; } },
+      // He lies back by the fire (seen from above first), so a snake could reach him without his knowing.
+      { at: A + 8, do: () => { cs.lay = cs.t; g.sprite = 'lie'; g.dir = 1; } },
+      { at: A + 10, do: () => { cs.overEnd = cs.t; cs.night = cs.t; G.audio && G.audio.scene('hush'); } },
+      // Ember, curled at his feet, lifts their head: ears toward the dark, held. The fire sinks. Then they rise and slip out of the
+      // light to the left, where they cannot be seen. The player watches them go, which is what makes the rest make sense.
+      { at: A + 11, do: () => { em.sprite = 'sit'; em.dir = -1; } },
+      { at: A + 13.6, do: () => { em.sprite = null; em.state = 'leave'; } },
       // The night is sound only: a hiss out of the dark, a scuffle, a thud, a growl cut short. Then a long silence, held.
       { at: A + 16.5, do: () => { sfx('hiss'); } },
       { at: A + 17.7, do: () => { sfx('hiss'); sfx('growl'); } },
@@ -128,18 +131,20 @@
       { at: A + 19.2, do: () => { sfx('thud'); } },
       // Dawn: they walk back into the light dragging what they killed, and leave it between Oru and the dark.
       { at: A + 23, do: () => { cs.dawn = cs.t; em.state = 'back'; flags.snake = em.x - 64; flags.snakeDrag = true; } },
-      { at: A + 27.5, do: () => { g.sprite = 'sit'; g.dir = -1; } },
-      { at: A + 32, do: () => { g.sprite = null; flags.camped = true; flags.guard = true; guardT = 0; cs = null; } },
+      { at: A + 26.8, do: () => { g.sprite = 'liePropped'; } },
+      { at: A + 28.6, do: () => { g.sprite = 'sit'; g.dir = -1; } },
+      { at: A + 33, do: () => { g.sprite = null; flags.camped = true; flags.guard = true; guardT = 0; cs = null; } },
     );
   }
 
   const scene = {
     enter() {
-      G.dbg = G.dbg || {}; G.dbg.ember = () => em; G.dbg.oru = () => g; // for capture/slide-check.js
+      G.wearOru(0); // the road has not begun
+      G.dbg = G.dbg || {}; G.dbg.ember = () => em; G.dbg.oru = () => g; G.dbg.hint = () => hint; // for capture/slide-check.js
       g = { x: 60, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
       em = { x: 253, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'wary', anim: 0, speed: 0, prevX: 253, onGround: true, happy: 0, carried: false, trust: 0, flinch: 0 };
       fly = { on: false };
-      hearts = []; splash = []; flags = {}; cs = null;
+      hearts = []; splash = []; flags = {}; cs = null; hint = G.trust.lookHint();
       cam = 0; t = 0; bond = 0; erupt = 0; shake = 0; homeFlare = 0; flash = 0; leaving = 0; nameShow = 0;
       stars = Array.from({ length: 70 }, (_, i) => ({ x: hash(i) * 320, y: hash(i + 9) * 100, p: hash(i + 3) * 6 }));
       this.debugStart();
@@ -249,7 +254,7 @@
 
     // Out into the dark and back with the kill. Slow and low; they are the only thing moving.
     updateNight(dt) {
-      const leaving = em.state === 'leave', goal = leaving ? FIRE_X - 150 : FIRE_X - 74, v = leaving ? 30 : 18;
+      const leaving = em.state === 'leave', goal = leaving ? FIRE_X - 150 : FIRE_X - 94, v = leaving ? 30 : 18;
       em.dir = leaving ? -1 : 1; em.y = GROUND; em.onGround = true; em.vx = 0;
       em.x += clamp(goal - em.x, -v * dt, v * dt);
       if (flags.snakeDrag) flags.snake = em.x - 64; // the head is at their mouth, the rest trails behind on the ground
@@ -276,7 +281,7 @@
       if (em.state === 'creep') { this.updateCreep(dt); return; }
       if (em.state === 'leave' || em.state === 'back') { this.updateNight(dt); return; }
       if (em.state === 'sleep' || em.state === 'wait' || em.state === 'eating' || em.state === 'camp' || em.state === 'gone') {
-        if (em.state === 'camp') { em.x += ((FIRE_X - 24) - em.x) * Math.min(1, dt * 2); }
+        if (em.state === 'camp') { em.x += (CAMP_GOAL - em.x) * Math.min(1, dt * 2); }
         return;
       }
       if (em.state === 'eat') {
@@ -312,8 +317,9 @@
         // then it is too much happiness at once and they explode out with joy: hopping circles round him, hearts, a purr.
         const looking = bond >= 1 && !cs && g.onGround && Math.abs(g.vx) < 1 && Math.abs(dx) < 46 && dx * g.dir < 0;
         em.lookT = looking ? (em.lookT || 0) + dt : 0;
+        hint.tick(dt, bond >= 1 && !cs && !em.carried, Math.abs(g.vx) > 1);
         if (em.lookT > 1.1 && em.lookCd <= 0) {
-          em.lookCd = 5; em.lookT = 0;
+          em.lookCd = 5; em.lookT = 0; hint.landed();
           if (Math.random() < 0.28) { em.joy = 1.8; em.joyHop = 0; heartsAt(em.x, em.y - 22, 4); sfx('purr'); } else em.backoff = 0.7;
         }
         // Once they are his friend, if he just stands there they bat at his boot with their claws out, then purr. Spicy, and loved.
@@ -330,6 +336,9 @@
         const cap = 110 + clamp(Math.abs(dx) - 60, 0, 220) * 1.1;
         em.vx = clamp((tx - em.x) * 3, -cap, cap);
         if (Math.abs(em.vx) < 9) em.vx = 0; // either walk or stand: no drifting along in the idle pose
+        // He has walked on and never looked back: they stop trailing and sit, staring at his back, until he comes to them.
+        em.staring = hint.stage >= 1 && Math.abs(dx) > 40 && Math.abs(dx) < 400 && em.onGround && !flags.fly;
+        if (em.staring) { em.vx = 0; em.dir = dx >= 0 ? 1 : -1; }
         if (em.backoff > 0) em.vx = (dx < 0 ? 1 : -1) * 48; // shy: a few steps away from him
         if (em.joy > 0) { // joy: hop in circles round him
           em.joyHop -= dt;
@@ -438,7 +447,9 @@
         ctx.fillRect(Math.round(CX + Math.cos(an) * (10 + age * 34)), Math.round(CY + Math.sin(an) * (10 + age * 34)), 1, 1);
       }
       ctx.globalAlpha = a;
-      ctx.drawImage(T.oru.r, ORU[0], ORU[1]);
+      if (cs.lay !== undefined) { // he has lain back: the same sprite turned a quarter, clear of Ember
+        ctx.save(); ctx.translate(108, 84); ctx.rotate(Math.PI / 2); ctx.drawImage(T.oru.r, -T.oru.w / 2, -T.oru.h / 2); ctx.restore();
+      } else ctx.drawImage(T.oru.r, ORU[0], ORU[1]);
       ctx.drawImage(T.ember.r, EMB[0], EMB[1] + (Math.sin(t * 1.6) > 0.3 ? 1 : 0)); // Ember breathes
       const vg = ctx.createRadialGradient(CX, CY, 40, CX, CY, 210);
       vg.addColorStop(0, 'rgba(8,7,18,0)'); vg.addColorStop(1, 'rgba(8,7,18,0.92)'); // the dark closes in
@@ -501,7 +512,8 @@
         const fx = FIRE_X - cam;
         [[74, 30], [58, 24], [42, 18], [26, 12]].forEach(([rx, ry]) => { ctx.globalAlpha = 0.03 + d1 * 0.05; W.ellFill(ctx, fx, GROUND - 6, rx, ry, '#ff9a3a'); });
         ctx.globalAlpha = 1;
-        W.fire(ctx, fx, GROUND + 2, t);
+        const sink = cs && cs.night !== undefined && cs.dawn === undefined ? Math.max(0.55, 1 - (cs.t - cs.night) * 0.07) : 1; // the fire burns low in the night
+        W.fire(ctx, fx, GROUND + 2, t, sink);
       }
 
       if (flags.snake) this.drawSnake(ctx, flags.snake - cam, pal);
@@ -562,6 +574,13 @@
         ctx.fillStyle = '#0e0818'; ctx.fillRect(hx - 6, hy - 2, 13, 13);
         ctx.fillStyle = '#fff6dc'; ctx.fillRect(hx - 5, hy - 1, 11, 11);
         G.fx.text(ctx, 'S', hx - 2, hy + 1, '#0e0818', 1, null);
+      }
+      // diegetic hint, part two: a small < over Ember when he has been walking on without ever turning round to look at them
+      if (hint.stage >= 2 && em.state === 'follow' && !em.carried && Math.abs(g.x - em.x) < 130 && Math.floor(t * 2.5) % 3 !== 0) {
+        const hx = Math.round(em.x - cam), hy = Math.round(em.y - 36);
+        ctx.fillStyle = '#0e0818'; ctx.fillRect(hx - 6, hy - 2, 13, 13);
+        ctx.fillStyle = '#fff6dc'; ctx.fillRect(hx - 5, hy - 1, 11, 11);
+        G.fx.text(ctx, '<', hx - 2, hy + 1, '#0e0818', 1, null);
       }
       this.drawNight(ctx);
       this.drawOverhead(ctx);

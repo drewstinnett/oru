@@ -2,7 +2,7 @@
 //  - standing still earns the child's trust; walking at them resets it; then the meal, and the gate opens
 //  - the night watch ends with the child on guard, and Oru's first step gets a swat, not a thank-you
 //  - the cord is tied on, and the one word is said
-//  - walking off the end of the road ends the level (it comes round again)
+//  - nothing beyond the first gate is shown until he is under it; the bare gate at the end of the road ends the level in black, with no restart
 //  - a pose that stands still never travels (the child's version of slide-check.js)
 // Usage: node ch2-check.js
 const { chromium } = require('playwright');
@@ -78,10 +78,16 @@ async function run(browser, label, url, drive) {
       const c = await until((s) => s.cs === 'mark', 12000); ok(c.cs === 'mark', 'standing still after dawn should bring the cord');
       const d = await until((s) => s.f.marked, 16000, 250); ok(d.f.cord && d.f.marked, 'the cord should be tied on');
     }),
-    run(browser, 'the ground gives out, and the level comes round', 'x=2400', async ({ page, st, until, ok }) => {
+    run(browser, 'the first gate is a threshold; the last ends it', 'x=560', async ({ page, st, until, ok }) => {
+      const a = await st(); ok(!a.f.through, 'nothing beyond the first gate should be revealed before he is under it');
       await page.keyboard.down('ArrowRight');
-      const a = await until((s) => s.f.out, 9000); await page.keyboard.up('ArrowRight');
-      ok(a.f.out, 'walking off the end should end the level');
+      const b = await until((s) => s.f.through, 6000); ok(b.f.through, 'passing under the first gate should reveal the settlement');
+      const c = await until((s) => s.f.ended, 60000, 200); await page.keyboard.up('ArrowRight');
+      ok(c.f.ended, 'walking through the bare end gate should end the level');
+      await page.waitForTimeout(4500);
+      const d = await page.evaluate(() => { const cv = document.getElementById('game'), x = cv.getContext('2d'), p = x.getImageData(160, 90, 1, 1).data; return [p[0], p[1], p[2]]; });
+      ok(d[0] + d[1] + d[2] < 12, 'the screen should be black afterwards (got ' + d + ')');
+      const e = await st(); ok(e.scene === 'settlement' && e.f.ended, 'it should stay ended: no restart');
     }),
   ]);
   await browser.close();

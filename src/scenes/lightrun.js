@@ -110,6 +110,7 @@
 
   const scene = {
     enter() {
+      G.wearOru(2);
       t = 0; phase = 'run'; gx = 0; oy = 0; vy = 0; onGround = true; coyote = 0; grace = 0; lean = 0; arrivals = []; leavingEnd = false; got = 0;
       flash = 0; shake = 0; px = 0; camZ = 0; obstacles = []; orbs = []; nextSpawn = 8; signal = 0; endT = 0;
       shown = {}; spawnRand = rng(31); yO = 0; vyO = 0; fallT = 0; purred = false;
@@ -171,7 +172,7 @@
       }
       if (phase === 'rift') {
         if (k >= 1 || (k > 0.82 && !onGround && oy < -4)) {
-          phase = 'fall'; fallT = 0; yO = oy / UNIT; vyO = vy / UNIT; shake = 1; flash = 1; sfx('fall');
+          phase = 'fall'; G.wearOru(3); fallT = 0; yO = oy / UNIT; vyO = vy / UNIT; shake = 1; flash = 1; sfx('fall');
         }
       }
     },
@@ -427,9 +428,11 @@
     // The light he has gathered so far, as a small drifting fragment: only as many lit pixels as photons caught, in plain gold, with
     // no Ember sprite. What it is is not said here; the ending is where it can be told.
     drawGathered(ctx, x, y) {
-      if (got < 1) return;
-      const last = arrivals.length ? arrivals[arrivals.length - 1].at : -9, pulse = clamp(1 - (t - last) / 0.6, 0, 1);
-      G.reveal.fragment(ctx, R(x), R(y + Math.sin(t * 1.3) * 2), 2, got / FULL, t, 0.8 + 0.2 * pulse);
+      if (got < 1 || !arrivals.length) return;
+      // Only a flash, as each photon lands: up fast, gone in under half a second. Nothing stays on screen in between.
+      const u = (t - arrivals[arrivals.length - 1].at) / 0.45;
+      if (u < 0 || u >= 1) return;
+      G.reveal.fragment(ctx, R(x), R(y + Math.sin(t * 1.3) * 2), 2, got / FULL, t, Math.sin(Math.pow(u, 0.6) * Math.PI));
       ctx.globalAlpha = 1;
     },
     drawArrivalsRun(ctx) {
@@ -605,7 +608,7 @@
       t = tt; gx = tt * 140;
       const f0 = T_RUN + T_RIFT;
       if (tt >= f0 + T_FALL) { phase = 'tunnel'; yO = -9; camZ = 5; }
-      else if (tt >= f0) { phase = 'fall'; fallT = tt - f0; yO = -fallT * 2; vyO = -fallT * 4; }
+      else if (tt >= f0) { phase = 'fall'; G.wearOru(3); fallT = tt - f0; yO = -fallT * 2; vyO = -fallT * 4; }
       else if (tt >= T_RUN) phase = 'rift';
     },
   };

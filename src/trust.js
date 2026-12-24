@@ -24,5 +24,20 @@
   // while they are creeping; they move for the first 0.7s of every 2.2s.
   const striding = (cyc) => cyc % 2.2 < 0.7;
 
-  G.trust = { step, striding, clamp, DEFAULTS };
+  // A player who never turns round to look at them never finds the best part of the bond. After a while of walking together with no
+  // look yet, they stop trailing and sit, staring at his back (stage 1); after a while more, a small `<` shows over them (stage 2).
+  // It is switched off for good by the first look that lands. Times are in seconds of walking, and are tunable for tests.
+  const HINT = { stare: 40, glyph: 20 };
+  function lookHint() {
+    const h = { t: 0, done: false, stage: 0 };
+    h.tick = (dt, active, moving) => {
+      if (h.done || !active || !moving) return;
+      h.t += dt;
+      h.stage = h.t >= HINT.stare + HINT.glyph ? 2 : h.t >= HINT.stare ? 1 : 0;
+    };
+    h.landed = () => { h.done = true; h.stage = 0; };
+    return h;
+  }
+
+  G.trust = { step, striding, clamp, DEFAULTS, lookHint, HINT };
 })();
