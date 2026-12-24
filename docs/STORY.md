@@ -30,7 +30,7 @@ Open: does it echo in the 4D levels (a night in which Ember is the one who is aw
 
 ## Level 2: the Keepers (decided and first built 2026-12-23)
 Lives in its own page, `chapter2.html`, with scenes in `src/ch2/`; level 1 is untouched. Built: one scene, `settlement.js`
-(arrival at dawn, the child, the meal, the gate, the settlement, the night watch, the cord, the light), `people.js` for the
+(arrival at dawn, the child, the meal, the gate, the settlement, the night watch, the cord, the bare gate), `people.js` for the
 characters, `src/trust.js` for the calm model shared with Ember, `capture/ch2-check.js` to play it through. Not built yet: a thin
 Oru (the inversion is carried by how the child behaves), the "own" music beyond one track, a title card for the chapter. The hand-off
 from the fall is wired but off: set `G.chapter.next = 'chapter2.html'` in `play.html` to send the end of level 1 there, with the
@@ -39,12 +39,18 @@ names, looks and photons in the URL. Until then chapter 2 is reached by its own 
 - **Verb:** the bond inverted. Oru is the thin, wary stranger (Ember's posture set); standing still earns trust, approaching resets it.
   The player applies what Ember taught them.
 - **Ember:** echoes only, never Ember: a fossil with long canines, a fire kept for no remembered reason (his home fire as custom),
-  a child's drawing, a constellation drawn as a curled animal, a word close to the name, children playing the swat-at-the-boot game.
+  a child's drawing, a constellation drawn as a curled animal, children playing the swat-at-the-boot game.
 - **Shape:** quiet, then belonging. A night watch echoes the snake (someone upright and rigid on the dark side at dawn, no thanks).
-  He keeps his hide; the world adds exactly one thing to it, tied on by someone.
-- **Ends** where the ground gives out into the next fall, with the settlement's smoke the last thing at the edge of the world.
-- **Decided:** the child keeps the watch (the first person he met). One spoken word, close to Ember's name, and nothing else is said.
-  The ending is the ground giving out, not a choice; keep it soft (the next fall as weather) so the real "no ground" last level stays fresh.
+  He keeps his hide; the world adds exactly one thing to it, a cord tied on by someone.
+- **The people are slightly off**, only slightly: a head a little large, one dark steady eye, limbs a little long, skin a few percent
+  too cool, and they all turn to look at him together. One tunable block (`OFF`, `src/ch2/people.js`). Human first, strange on a second look.
+- **The gates.** The settlement's gate is a real threshold: nothing beyond it is shown until he is under the frame, then the fog lifts and
+  they all turn. The road ends at a second, bare gate, twin of the first, with nobody tending it and Ember's light in the doorway.
+- **The ending: he is the one who leaves** (decided 2026-12-24). The light is planted in the night and pointed out at the cord, so he has a reason
+  to go. He looks back, the child reaches out, he goes in; the child is left under one gold star, in his pose from the loss. Then black, no prompt.
+- **The one word** is the animal's own name (whatever the player chose), said by the child at the cord, pointing at the light down the road. Nobody
+  there could have known it. If it ever feels wrong in play, the caption goes and the level has no spoken line.
+- **Decided:** the child keeps the watch (the first person he met).
 - Open: how much 4D belongs here (leaning none; at most one small hint such as the fossil lying in Ember's loss pose).
 
 ## Science anchors (researched 2026-11-28)

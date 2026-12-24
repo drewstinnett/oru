@@ -1,15 +1,15 @@
 // Plays chapter 2 through its beats and fails if one does not happen, or if the child ever slides.
 //  - standing still earns the child's trust; walking at them resets it; then the meal, and the gate opens
 //  - the night watch ends with the child on guard, and Oru's first step gets a swat, not a thank-you
-//  - the cord is tied on, and the one word is said
-//  - nothing beyond the first gate is shown until he is under it; the bare gate at the end of the road ends the level in black, with no restart
+//  - the cord is tied on, the one word is said, and the light it names is there; a player who never stops walking still gets both
+//  - nothing beyond the first gate is shown until he is under it; at the bare gate he goes and the child is left, then black, with no restart
 //  - a pose that stands still never travels (the child's version of slide-check.js)
 // Usage: node ch2-check.js
 const { chromium } = require('playwright');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const STILL = ['idle', 'idle2', 'happy', 'wary', 'flinch', 'sit', 'swat', 'guard', 'give', 'tie', 'point', 'place'];
+const STILL = ['idle', 'idle2', 'happy', 'wary', 'flinch', 'sit', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'star', 'place'];
 const bad = [];
 
 async function run(browser, label, url, drive) {
@@ -77,14 +77,28 @@ async function run(browser, label, url, drive) {
       const swat = await page.evaluate(() => G.dbg.kid().swipe > 0 || G.dbg.kid().swipeCd > 0); ok(swat, 'his first step should get a swat at his boot');
       const c = await until((s) => s.cs === 'mark', 12000); ok(c.cs === 'mark', 'standing still after dawn should bring the cord');
       const d = await until((s) => s.f.marked, 16000, 250); ok(d.f.cord && d.f.marked, 'the cord should be tied on');
+      ok(d.f.light, 'the light down the road should appear with the word');
     }),
-    run(browser, 'the first gate is a threshold; the last ends it', 'x=560', async ({ page, st, until, ok }) => {
+    run(browser, 'never standing still still brings the cord', 'x=1500', async ({ page, until, ok }) => {
+      await until((s) => s.f.guard, 60000, 250);
+      await page.keyboard.down('ArrowRight');
+      const a = await until((s) => s.f.light, 30000); await page.keyboard.up('ArrowRight');
+      ok(a.f.light && a.g < 2100, 'the child should catch up with him well before the last gate');
+    }),
+    run(browser, 'the first gate is a threshold', 'x=560', async ({ page, st, until, ok }) => {
       const a = await st(); ok(!a.f.through, 'nothing beyond the first gate should be revealed before he is under it');
       await page.keyboard.down('ArrowRight');
-      const b = await until((s) => s.f.through, 6000); ok(b.f.through, 'passing under the first gate should reveal the settlement');
-      const c = await until((s) => s.f.ended, 60000, 200); await page.keyboard.up('ArrowRight');
+      const b = await until((s) => s.f.through, 6000); await page.keyboard.up('ArrowRight');
+      ok(b.f.through, 'passing under the first gate should reveal the settlement');
+    }),
+    run(browser, 'he goes, the child is left, then black', 'x=2300', async ({ page, st, until, ok }) => {
+      await page.keyboard.down('ArrowRight');
+      const c = await until((s) => s.f.ended, 12000, 100); await page.keyboard.up('ArrowRight');
       ok(c.f.ended, 'walking through the bare end gate should end the level');
-      await page.waitForTimeout(4500);
+      const k = await until((s) => s.f.gone, 20000, 100); ok(k.f.gone, 'he should go into the light');
+      const kx = await page.evaluate(() => G.dbg.kid().x); ok(kx < k.g - 30, 'the child should be left short of the gate');
+      await until((s) => s.f.blackAt !== undefined, 40000, 200);
+      await page.waitForTimeout(6000);
       const d = await page.evaluate(() => { const cv = document.getElementById('game'), x = cv.getContext('2d'), p = x.getImageData(160, 90, 1, 1).data; return [p[0], p[1], p[2]]; });
       ok(d[0] + d[1] + d[2] < 12, 'the screen should be black afterwards (got ' + d + ')');
       const e = await st(); ok(e.scene === 'settlement' && e.f.ended, 'it should stay ended: no restart');

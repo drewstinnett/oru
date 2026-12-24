@@ -76,8 +76,9 @@ more, a small `<` shows over them (a glyph near the thing, like the river's `S`)
 
 ## The journey shows
 Oru is never aged, only worn by the road, in four steps (`G.wearOru`): the valley as drawn; the loss, dust to the knee and a torn hem; the
-visitors, stubble and a patched tunic; the fall and chapter 2, hair grown past his shoulders, a scar, a bedroll across his back, boots bound
+visitors, stubble and a patched tunic; the fall, hair grown past his shoulders, a scar, a bedroll across his back, boots bound
 in hide. His chosen skin, hair and tunic colours still apply. No caption says any of it.
+Chapter 2 starts him fresh again, as first drawn.
 
 ## The rift: where quantum meets Einstein
 The picture is made of discrete pixels (quantum); as the rift opens, spacetime shears the cells into diamonds along the
@@ -96,8 +97,15 @@ The child Oru meets is Ember again, and he is the one being decided about. Same 
 standing still builds it (`src/trust.js`, shared). They bring food and turn their back so he can eat unwatched. When he stops and
 looks at them they are shy, or one time in four overjoyed, and the people near them join in. They keep the night watch on the dark
 side with a sharpened stick, upright and rigid, and take no thanks. The world gives him one thing, a cord, and the only word anyone
-says is close to Ember's name: what these people call the kept fire. No Ember, only echoes (a fossil, a drawing, a constellation,
-a game the children play); nobody reacts to any of them. The level ends by the ground thinning into light, not by a choice.
+says is the animal's own name, whatever the player chose: a stranger saying a name nobody there could have known, while pointing at
+a gold light down the road. That light is why he leaves: it goes by in the night after the scuffle, it is there when the name is said, and
+it grows until it is the light in the last gate. It is the photons' gold and has their sound; nothing says whose it is but the name. No Ember, only echoes (a fossil, a drawing, a constellation, a game the children play); nobody reacts to any of them.
+The people are slightly off (see STORY.md) and turn to look at him all together.
+
+The ending is the mountain and the loss turned round. There Ember looked back, Oru reached out, and Ember ran; here Oru looks back in the
+gateway, the child reaches out, and Oru goes. The light goes out behind him and the view stays with the child. The colour drains from
+everything but them, one star comes out (Ember's gold, where his was cold), and they lift an arm to it as he did, over the loss track,
+one note short. Then black. He has done to someone what was done to him; no caption says so.
 
 ## Line budget
 Keep `capture/text-budget.js` green. If a new line is added, another has to go. Chapter 2 has a budget of its own: one word.

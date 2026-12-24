@@ -48,6 +48,8 @@
     // keeping watch: upright and rigid, not looking at him, holding a sharpened stick; never curled up and never smiling
     guard: { hd: -1, legs: [L(-1.5), L(1.5)], arms: [[-1, 8], [3, 4]], stick: true },
     give:  { legs: [L(-1), L(1)], arms: [[-1, 8], [6, 5]] },
+    reach: { hx: 1, legs: [L(-2), L(2)], arms: [[-1, 8], [9, 0]] },                   // an arm held out after someone who is going
+    star:  { hd: -0.5, legs: [L(-1), L(1)], arms: [[-1, 8], [6, -7]] },                // and lifted, to one star
     place: { crouch: 6, dy: 5, hd: 0, legs: [L(-3, 0, 5), L(4, 0, 5)], arms: [[3, 5], [8, 8]] },
     tie:   { legs: [L(-1), L(1)], arms: [[4, -3], [6, -2]] },
     point: { legs: [L(-1), L(1)], arms: [[-1, 8], [7, -3]] },
@@ -105,5 +107,5 @@
     return (cache[kind] = S);
   }
 
-  G.spr2 = { get, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'place'] };
+  G.spr2 = { get, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'star', 'place'] };
 })();
