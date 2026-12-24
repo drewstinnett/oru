@@ -114,6 +114,7 @@
       flash = 0; shake = 0; px = 0; camZ = 0; obstacles = []; orbs = []; nextSpawn = 8; signal = 0; endT = 0;
       shown = {}; spawnRand = rng(31); yO = 0; vyO = 0; fallT = 0; purred = false;
       G.endReached = false;
+      G.dbg = G.dbg || {}; G.dbg.setGot = (n) => { got = n; }; // for capture checks
       build();
       const qs = new URLSearchParams(location.search);
       if (qs.get('end')) { phase = 'end'; endT = +qs.get('end'); got = +qs.get('got') || 0; t = TOTAL; G.audio && G.audio.scene('end'); return; }
@@ -124,7 +125,7 @@
     update(dt) {
       t += dt;
       G.stats.photons = got; G.stats.total = FULL; // for the screenshot's banner
-      arrivals = arrivals.filter((r) => t - r.at < (r.first ? 2 : 1));
+      arrivals = arrivals.filter((r) => t - r.at < 1);
       if (G.audio) G.audio.intensity = clamp(t / (T_RUN + T_RIFT + T_FALL + 12), 0, 1);
       shake = Math.max(0, shake - dt * 3);
       flash = Math.max(0, flash - dt * 1.5);
@@ -423,18 +424,17 @@
       ctx.restore();
     },
 
-    // In the side view, catching a photon sends a gold image of Ember up from him: this is how the game says what the
-    // photons are. The first one is slower and larger so it registers; later ones are quick reminders.
-    drawArrivalsRun(ctx) {
-      const S = G.spr.ember, AGES = [{ spr: S.sit, k: 0.7 }, { spr: S.hop, k: 0.9 }, { spr: S.idle, k: 1 }];
-      const [sx, sy] = P(0, 0, oy / UNIT);
-      for (const r of arrivals) {
-        const u = clamp((t - r.at) / (r.first ? 2 : 1), 0, 1), g = AGES[r.age], k = g.k * (r.first ? 1.7 : 1);
-        const w = R(g.spr.w * k), h = R(g.spr.h * k);
-        const a = Math.sin(Math.min(1, u * 1.4) * Math.PI) * 0.9 * (u > 0.7 ? (1 - u) / 0.3 : 1);
-        glowSprite(ctx, g.spr, R(sx + 24 - w / 2 + u * 10), R(sy - 40 - h - u * 22), w, h, a);
-      }
+    // The light he has gathered so far, as a small drifting fragment: only as many lit pixels as photons caught, in plain gold, with
+    // no Ember sprite. What it is is not said here; the ending is where it can be told.
+    drawGathered(ctx, x, y) {
+      if (got < 1) return;
+      const last = arrivals.length ? arrivals[arrivals.length - 1].at : -9, pulse = clamp(1 - (t - last) / 0.6, 0, 1);
+      G.reveal.fragment(ctx, R(x), R(y + Math.sin(t * 1.3) * 2), 2, got / FULL, t, 0.8 + 0.2 * pulse);
       ctx.globalAlpha = 1;
+    },
+    drawArrivalsRun(ctx) {
+      const [sx, sy] = P(0, 0, oy / UNIT);
+      this.drawGathered(ctx, sx + 64, sy - 96);
     },
 
     drawRunPhase(ctx) {
@@ -550,17 +550,7 @@
       }
       ctx.globalAlpha = 1;
     },
-    // Each photon he catches is a moment of Ember: a gold image of Ember at one age (cub, young, grown) arrives out of the
-    // light ahead, grows toward him and fades. Different ages stand for different arrival times of the same light.
-    drawArrivals(ctx) {
-      const S = G.spr.ember, AGES = [{ spr: S.sit, k: 0.7 }, { spr: S.hop, k: 0.9 }, { spr: S.idle, k: 1 }];
-      for (const r of arrivals) {
-        const u = clamp((t - r.at) / 1, 0, 1), g = AGES[r.age];
-        const x = lerp(V.cx, V.cx - 40, u * u) - (g.spr.w * g.k) / 2, y = lerp(V.HY + 6, 96, u * u) - g.spr.h * g.k;
-        glowSprite(ctx, g.spr, R(x), R(y), R(g.spr.w * g.k * (0.25 + 0.75 * u)), R(g.spr.h * g.k * (0.25 + 0.75 * u)), Math.sin(u * Math.PI) * 0.85);
-      }
-      ctx.globalAlpha = 1;
-    },
+    drawArrivals(ctx) { this.drawGathered(ctx, V.cx + 58, 66); },
     drawTunnelPhase(ctx) {
       ctx.fillStyle = '#05030f'; ctx.fillRect(0, 0, W, H);
       this.drawLeftBehind(ctx);

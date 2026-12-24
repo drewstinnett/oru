@@ -72,6 +72,23 @@
     ctx.restore();
   }
 
+  // Motes of gold light, one pair per photon caught, scattered at random over where Ember will be and never in the order that
+  // builds them (that is what draw() is for). Jittered and drifting, so it reads as light gathering and not as a creature.
+  function fragment(ctx, cx, top, sc, frac, t, alpha) {
+    const set = setFor('idle'), ord = sets.idle_r || (sets.idle_r = set.map((p, i) => ({ p, k: hash(i * 12.9 + 4) })).sort((a, b) => a.k - b.k).map((o) => o.p));
+    const n = Math.round(ord.length * clamp(frac, 0, 1) * 0.4), w = G.spr.ember.idle.w, ox = Math.round(cx - (w * sc) / 2);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i++) {
+      const p = ord[i], ph = Math.floor(t * 3 + i * 0.37);
+      const jx = Math.round((hash(i * 3.1 + ph) - 0.5) * 7), jy = Math.round((hash(i * 5.7 + ph) - 0.5) * 7);
+      ctx.globalAlpha = alpha * (0.5 + 0.5 * hash(i * 7 + Math.floor(t * 6)));
+      ctx.fillStyle = i % 3 ? '#ffc864' : '#fff0b0';
+      ctx.fillRect(ox + p.x * sc + jx, top + p.y * sc + jy, sc, sc);
+    }
+    ctx.restore();
+  }
+
   // For tests: how many pixels are lit at a given fraction, and which bands.
   function lit(frac) {
     const set = setFor('idle'), bands = {};
@@ -80,5 +97,5 @@
     return { n, total: set.length, bands };
   }
 
-  G.reveal = { draw, lit, clamp };
+  G.reveal = { draw, fragment, lit, clamp };
 })();

@@ -122,6 +122,29 @@
     shotBtn.addEventListener('click', () => { G.screenshot(); shotBtn.blur(); }); // blur: Space must keep jumping, not re-press the button
   }
 
+  // ---- pause -------------------------------------------------------------------
+  // Esc (P is the screenshot) or the button beside the camera. The picture and the sound both stop; the frame is dimmed once with
+  // two bars, no words. A hidden tab pauses too. Held keys are let go so nothing sticks on return.
+  G.paused = false;
+  G.setPaused = (p) => {
+    if (p === G.paused || (p && !G.cur)) return;
+    G.paused = p;
+    if (G.audio) G.audio.setPaused(p);
+    const b = document.getElementById('pause');
+    if (b) { b.setAttribute('aria-pressed', p ? 'true' : 'false'); b.blur(); }
+    if (p) {
+      Object.keys(G.input).forEach((k) => { G.input[k] = false; });
+      ctx.save();
+      ctx.fillStyle = 'rgba(6,4,14,0.55)'; ctx.fillRect(0, 0, G.W, G.H);
+      ctx.fillStyle = '#fff6dc'; ctx.fillRect(G.W / 2 - 7, G.H / 2 - 9, 5, 18); ctx.fillRect(G.W / 2 + 3, G.H / 2 - 9, 5, 18);
+      ctx.restore();
+    } else last = performance.now();
+  };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); G.setPaused(!G.paused); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) G.setPaused(true); });
+  const pauseBtn = document.getElementById('pause');
+  if (pauseBtn) pauseBtn.addEventListener('click', () => G.setPaused(!G.paused));
+
   // ---- loop --------------------------------------------------------------
   let last = performance.now();
   // Self-measured quality. If the game cannot keep up (under about 36 fps) for three seconds running, it quietly drops the
@@ -130,6 +153,7 @@
   G.lowFx = new URLSearchParams(location.search).get('lowfx') === '1';
   let avgMs = 16.7, slowMs = 0;
   function frame(now) {
+    if (G.paused) { last = now; requestAnimationFrame(frame); return; }
     const raw = Math.min(100, now - last); // a hidden tab's one long frame must not count
     if (!G.lowFx && G.time > 1) { avgMs += (raw - avgMs) * 0.05; slowMs = avgMs > 28 ? slowMs + raw : 0; if (slowMs > 3000) G.lowFx = true; }
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // first rAF timestamp can predate `last`

@@ -20,11 +20,16 @@
     return b;
   }
 
+  // Pause freezes the sound with the picture; starting (a first key or tap) must not undo it.
+  A.paused = false;
+  A.setPaused = function (p) { A.paused = p; if (ctx && ctx.state !== 'closed') (p ? ctx.suspend() : ctx.resume()); };
+
   A.start = function () {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state === 'suspended' && !A.paused) ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
+    if (A.paused) ctx.suspend();
     master = ctx.createGain(); master.gain.value = A.muted ? 0 : 0.7;
     comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
     master.connect(comp); comp.connect(ctx.destination);

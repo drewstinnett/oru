@@ -148,7 +148,7 @@
   const W0 = { dx: -3, lift: 0 }, W1 = { dx: 4, lift: 0 };
   const POSES = {
     idle: { legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 8 }, { x: 1, y: 8 }] },
-    idle2: { dy: 1, crouch: 1, legs: [{ dx: -1.5, lift: 0, kf: 2.2 }, { dx: 1.5, lift: 0, kf: 2.2 }], arms: [{ x: -1, y: 8 }, { x: 1, y: 8 }] },
+    idle2: { dy: 1, legs: [{ dx: -1.5, lift: 0 }, { dx: 1.5, lift: 0 }], arms: [{ x: -1, y: 8 }, { x: 1, y: 8 }] },
     walk0: { legs: [W0, W1], arms: [{ x: 3, y: 7 }, { x: -3, y: 7 }] },
     walk1: { dy: -1, legs: [{ dx: 0, lift: 0 }, { dx: 1, lift: 4, kf: 3 }], arms: [{ x: 0, y: 8 }, { x: 0, y: 8 }] },
     walk2: { legs: [W1, W0], arms: [{ x: -3, y: 7 }, { x: 3, y: 7 }] },
