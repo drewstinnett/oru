@@ -25,6 +25,28 @@
     } else { m.em.speed = 0; m.gone += dt / 1.1; if (m.gone >= 1) m.done = true; }
   }
 
+  // A live one, painted like the other animals: a tapered body in an S that travels, diamonds down its back, a pale belly, a flat head
+  // held up with one eye, and a forked tongue that flicks.
+  let frames;
+  function snakeFrames() {
+    if (frames) return frames;
+    const { Painter, ramp, OUTLINE } = G.art;
+    const skin = ramp('#6f9a3c', { hi: 0.4 }), belly = '#e0d8a0', mark = '#33491f';
+    frames = [0, 1, 2, 3].map((f) => {
+      const p = new Painter(60, 18), phase = (f / 4) * Math.PI * 2;
+      const at = (i) => [3 + i, 11 + Math.sin(i * 0.24 - phase) * 2.6 * Math.min(1, (44 - i) / 12) - Math.max(0, i - 36) * 0.5];
+      p.part((q) => { for (let i = 0; i < 44; i++) { const [x0, y0] = at(i), [x1, y1] = at(i + 1); q.cap(x0, y0, x1, y1, 0.6 + Math.min(1, i / 18) * 2, skin); } });
+      for (let i = 8; i < 40; i += 6) { const [x, y] = at(i); [[0, -2], [-1, -1], [0, -1], [1, -1], [0, 0]].forEach(([dx, dy]) => p.over(x + dx, y + dy, mark)); }
+      for (let i = 10; i < 45; i++) { const [x, y] = at(i); p.over(x, y + 2, belly); }
+      const [hx, hy] = at(45);
+      p.part((q) => { q.ell(hx + 2, hy - 0.5, 4.2, 2.8, skin); q.ell(hx + 5, hy, 2.6, 1.8, skin); });
+      p.px(hx + 3, hy - 1.5, '#ffe36a'); p.px(hx + 4, hy - 1.5, OUTLINE); p.line(hx + 2, hy + 1.6, hx + 7, hy + 1, belly);
+      if (f < 2) { p.line(hx + 8, hy + 0.5, hx + 10, hy + 0.5, '#d8384a'); p.px(hx + 11, hy - 0.5, '#d8384a'); p.px(hx + 11, hy + 1.5, '#d8384a'); }
+      return p.outlined(OUTLINE).bake();
+    });
+    return frames;
+  }
+
   G.scenes.back = {
     enter() {
       G.wearOru(2);
@@ -68,14 +90,10 @@
       const dark = 1 - clamp((g.x - 8) / 150, 0, 1); // past his own fire there is nothing yet
       if (dark > 0) { ctx.fillStyle = `rgba(4,3,10,${dark})`; ctx.fillRect(0, 0, G.W, G.H); G.drawSpr(ctx, L.oruFrame(g, t), g.x - c, g.y + 1, g.dir); }
     },
-    // The snake, going back the way it came.
+    // The snake, going back the way it came: head still toward the fire, sliding off tail first.
     drawSnake(ctx, x, a) {
       ctx.globalAlpha = a;
-      for (let i = 0; i < 40; i++) {
-        const y = GROUND - 3 + Math.round(Math.sin(i * 0.3 - t * 9) * 1.6);
-        ctx.fillStyle = '#0c100a'; ctx.fillRect(Math.round(x + i), y - 1, 1, 5);
-        ctx.fillStyle = i % 9 > 2 && i % 9 < 6 ? '#3a5a2a' : '#7aa24a'; ctx.fillRect(Math.round(x + i), y, 1, 3);
-      }
+      G.drawSpr(ctx, snakeFrames()[Math.floor(t * 9) % 4], x + 24, GROUND + 2, 1);
       ctx.globalAlpha = 1;
     },
     exit() { this.out = false; },

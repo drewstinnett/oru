@@ -19,22 +19,20 @@
   const BEAM_X = 232;
   const ALIENS = [{ kind: 0, dx: -24, seed: 0.1, at: 2.6 }, { kind: 1, dx: 0, seed: 0.45, at: 3.4 }, { kind: 2, dx: 24, seed: 0.8, at: 4.2 }];
 
-  let t, line, chars, state, gx, shipY, stars, off, octx, speak, step, hand, frameN = 0;
+  let t, line, chars, state, gx, shipY, stars, off, octx, speak, step, reach, frameN = 0;
   // Chapter 3 plays this scene again, and then he may walk away from it. It sets G.chapter.turnBack (the scene that walking off to
   // the left leads to) and G.chapter.board (where the ship leads instead of the light run). Chapter 1 sets neither.
   const chapter = () => G.chapter || {};
   const AWAY = 14;
   function walkAway(dt, scene) {
     const move = (G.input.right && gx < 80 ? 1 : 0) - (G.input.left ? 1 : 0);
-    const flinch = t > 2.7 && t < 3.3 ? -20 : 0; // three eyes: his body steps back before he knows why
-    step = move || (flinch ? -1 : 0);
-    gx = clamp(gx + (move * 55 + flinch) * dt, AWAY, 80);
-    // "we can take you to it": a hand is held out to him, open. His body pulls back from that too.
-    if (line === 3 && !move) {
-      const was = hand; hand += dt;
-      if (was < 1.1 && hand >= 1.1) sfx('blipAlien');
-      if (hand > 1.1 && hand < 1.4) { gx = clamp(gx - 36 * dt, AWAY, 80); step = -1; }
-    }
+    step = move;
+    gx = clamp(gx + move * 55 * dt, AWAY, 80);
+    // "we can take you to it": the beam leans out along the ground for him, and he steps back from it. From being taken, not from them.
+    const was = reach;
+    reach = line === 3 && !move ? reach + dt : Math.max(0, Math.min(reach, 1.1) - dt * 2);
+    if (was < 0.2 && reach >= 0.2) sfx('whoosh');
+    if (line === 3 && reach > 0.9 && reach < 1.25) { gx = clamp(gx - 36 * dt, AWAY, 80); step = -1; }
     if (gx <= AWAY && !scene.out) { scene.out = true; G.go(chapter().turnBack); }
   }
 
@@ -68,16 +66,17 @@
     }
   }
 
-  function drawBeam(ctx, x, y0, a) {
+  function drawBeam(ctx, x, y0, a, lean = 0) { // lean: how far to the side its foot reaches (chapter 3)
     const st = G.lowFx ? 5 : 3;
     for (let yy = y0; yy < GROUND; yy += st) {
       const u = (yy - y0) / (GROUND - y0), hw = 6 + u * 34;
       for (let xx = -hw; xx < hw; xx += st) {
         const v = Math.sin(yy * 0.2 - t * 5 + xx * 0.25) * 0.5 + 0.5;
-        ctx.fillStyle = hsl(190 + v * 150 + t * 30, 100, 62, (0.1 + 0.22 * v) * a);
-        ctx.fillRect(R(x + xx), yy, st, st);
+        ctx.fillStyle = hsl(190 + v * 150 + t * 30, 100, 62, (0.1 + 0.22 * v) * a * (1 + Math.min(1, Math.abs(lean) / 80) * 1.2));
+        ctx.fillRect(R(x + xx + lean * u), yy, st, st);
       }
     }
+    if (lean < -20) G.world.glow(ctx, x + lean, GROUND - 2, 16, '#c8f0ff', Math.min(0.5, -lean / 220)); // where it has got to
   }
 
   // ---- aliens -----------------------------------------------------------------
@@ -145,14 +144,6 @@
     }
   }
 
-  // An arm of their colours, reaching the long way from them to him, and the hand at the end of it open.
-  function drawHand(ctx, u) {
-    const x0 = BEAM_X - 22, x1 = x0 + (gx + 19 - x0) * u, y = GROUND - 19;
-    for (let x = x0; x > x1; x -= 2) { ctx.fillStyle = hsl(x * 3 + t * 90, 100, 66); ctx.fillRect(R(x), R(y + Math.sin(x * 0.07 + t * 3) * 2), 2, 3); }
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(R(x1) - 3, y, 4, 4);
-    for (let f = -1; f <= 1; f++) ctx.fillRect(R(x1) - 7, y + 1 + f * 3, 4, 1);
-  }
-
   // ---- background ---------------------------------------------------------------
   function drawSky(ctx) {
     for (let i = 0; i < 15; i++) {
@@ -190,7 +181,7 @@
   G.scenes.travelers = {
     enter() {
       G.wearOru(2); // weeks on it: stubble, a patched tunic
-      t = 0; line = 0; chars = 0; state = 'talk'; step = 0; hand = 0; gx = 80; shipY = 18; speak = 0; this.out = false;
+      t = 0; line = 0; chars = 0; state = 'talk'; step = 0; reach = 0; gx = 80; shipY = 18; speak = 0; this.out = false;
       stars = Array.from({ length: 90 }, (_, i) => ({ x: hash(i) * 320, y: hash(i + 99) * 140, p: hash(i + 7) * 6 }));
       off = document.createElement('canvas'); off.width = W; off.height = H; octx = off.getContext('2d');
     },
@@ -232,7 +223,7 @@
       drawSky(c);
       drawGround(c);
       const beamA = clamp((shipY - 30) / 32, 0, 1);
-      drawBeam(c, BEAM_X, shipY + 8, beamA);
+      drawBeam(c, BEAM_X, shipY + 8, beamA, chapter().turnBack ? (gx + 50 - BEAM_X) * G.fx.clamp(reach / 1.1, 0, 1) : 0);
       drawShip(c, BEAM_X, R(shipY));
 
       ALIENS.forEach((al) => {
@@ -249,7 +240,6 @@
       // home, far behind him: its smoke is the one natural thing here, and on the last line he turns to look at it
       G.world.smoke(c, 12, GROUND, t, { h: 80, k: 1.5, a: 0.6 * clamp((t - 1) / 3, 0, 1) });
       const lookBack = state === 'talk' && line === LINES.length - 1;
-      if (chapter().turnBack && state === 'talk' && line === 3) drawHand(c, clamp(hand / 1.1, 0, 1));
       const walking = state === 'board' || step;
       G.drawSpr(c, walking ? G.spr.oru.walk[Math.floor(t * 8) % 4] : (Math.floor(t * 1.6) % 2 ? G.spr.oru.idle2 : G.spr.oru.idle), gx, GROUND + 2, lookBack || G.input.left && step < 0 ? -1 : 1);
 

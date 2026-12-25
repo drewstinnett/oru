@@ -22,14 +22,14 @@ to put it together.
 1. **The warm star comes back.** Chapter 2 ends in black; out of it, the one warm star. It does not go out this time. It opens, and
    everything begins again. The star is Ember.
 2. **It all happens again**, in about two minutes, with the same art and captions. The player remembers; Oru does not, but his body
-   does: he flinches from an open hand and steps back from three eyes.
+   does: when the ship's beam leans out for him, he steps back from it.
 3. **The travelers make the same offer.** No prompt. Board, and it loops. Turn and walk left, and he is out. After a second loop the
    `<` glyph appears.
 4. **The walk back is a walk backward in time.** Colour returns, paw prints reappear one at a time, the mountain draws its smoke back
    in, the snake slides away. Ember's moments pass in reverse, and none can be touched or held.
 5. **No ground.** Past the valley, past the stars, only dark and one small curled light.
-6. **He does not reach for it.** Reaching ended everything. He turns his back and stands still, and it creeps in as Ember did at the
-   campfire, in stops and starts, then curls against him.
+6. **He does not reach for it.** Reaching ended everything. He turns his back and it follows him; if he stops, he sits, and it creeps
+   in as Ember did at the campfire, in stops and starts. Then it curls against him.
 7. **Last image.** The light opens outward and becomes morning at his fire. Ember is asleep beside him. The mountain is quiet. The
    title returns. No words.
 
@@ -41,7 +41,7 @@ title. Jump to a part: `?scene=travelers`, `?scene=back` (`&x=`), `?scene=first`
 Why it holds together:
 - The chase could never work: the oldest light (the cosmic microwave background) arrives from every direction. It cannot be run
   down; it reaches him where he stands.
-- Standing still earned trust (chapter 1), was used against him (chapter 2), and now starts the world.
+- Not chasing is what works: patience earned trust (chapter 1), was used against him (chapter 2), and now starts the world.
 - The travelers stay desperate, never proven wicked. Turning them down means their descendants may never get the light.
 - This replaces separate third- and fourth-dimension levels (above): walking Ember's life backward, ending with no ground, is one walk.
 

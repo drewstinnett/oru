@@ -81,14 +81,22 @@ const path = require('path');
     await p.step(12);
     ok(await p.get('G.dbg.flags().found === undefined'), 'facing it and reaching, it should not come');
     await p.step(20); await shot('10-hint-turn');
-    // turn his back, and stand
-    await press('right', 0.2);
-    ok(await p.step(40, 'G.dbg.flags().found !== undefined'), 'with his back turned and standing still, it should come to him');
+    // turn his back and just keep walking, never stopping: it has to catch up
+    await p.hold('right');
+    await p.step(1); await shot('11a-follow');
+    ok(await p.step(20, 'G.dbg.flags().found !== undefined'), 'walking away from it and never stopping, it should reach him');
+    await p.hold('right', false);
     await p.step(5); await shot('11-curled');
     ok(await p.step(12, is('morning')), 'and open into the morning');
     await p.step(8); await shot('12-morning');
     fail.push(...(await p.page.evaluate(() => window.__slid)).slice(0, 3).map((w) => 'Ember slides: ' + w));
     await Promise.all([p.page.waitForURL(/play\.html/, { timeout: 15000 }), p.step(20, 'G.dbg.done()')]);
+    // and the other way in: turn, then stand
+    const q = await open(browser, 'scene=first', 'chapter3.html');
+    await q.hold('left'); await q.step(3); await q.hold('left', false);
+    await q.hold('right'); await q.step(0.2); await q.hold('right', false);
+    ok(await q.step(15, 'G.dbg.flags().found !== undefined'), 'with his back turned and standing still, it should come to him');
+    p.errors.push(...q.errors);
   } catch (e) { fail.push('threw: ' + e.message.split('\n')[0]); }
   if (p.errors.length) fail.push('page errors: ' + p.errors.slice(0, 3).join('; '));
   await browser.close();
