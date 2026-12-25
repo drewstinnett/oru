@@ -29,7 +29,7 @@ fs.mkdirSync(out, { recursive: true });
   await page.waitForTimeout(1500);
   await page.keyboard.down('ArrowRight'); await page.waitForTimeout(1500); await page.keyboard.up('ArrowRight');
   await page.screenshot({ path: path.join(out, 'chapter2.png') });
-  for (const scene of ['hunt', 'below']) {
+  for (const scene of ['hunt', 'below', 'unmaking']) {
     await page.goto('file://' + root + '/chapter2.html?scene=' + scene);
     await page.keyboard.down('ArrowRight'); await page.waitForTimeout(2500); await page.keyboard.up('ArrowRight');
     await page.screenshot({ path: path.join(out, 'chapter2-' + scene + '.png') });

@@ -245,6 +245,22 @@
     },
   };
 
+  // The end of everything, and it loses an instrument each time the picture loses something. What is left last is Ember's theme, one note
+  // at a time, and at the very end not that. A.intensity: 0 all of it .. 1 only the theme.
+  T.unmaking = {
+    bpm: 92,
+    chords: [[36, [60, 64, 67]], [33, [57, 60, 64]], [29, [57, 60, 65]], [31, [55, 59, 62]]],
+    step(i, t0, sd, o) {
+      const I = A.intensity, bar = Math.floor(i / 16), s = i % 16, [root, ch] = this.chords[bar % 4];
+      if (I < 0.2 && s % 4 === 2) V.hat(t0, 0.05, o);
+      if (I < 0.45 && (s === 0 || s === 7 || s === 10)) V.kick(t0, 0.36, o);
+      if (I < 0.7 && s % 4 === 0) V.bass(root, t0, sd * 3, 0.2, o, 320);
+      if (I < 0.45 && s % 2 === 0) V.arp(ch[(s / 2) % 3] + 12, t0, sd * 1.6, 0.05, o, 2400 - I * 3000, 'triangle');
+      if (I < 0.95 && s === 0) ch.forEach((m) => V.pad(m, t0, sd * 16, 0.05 * (1 - I * 0.6), o, 1700 - I * 1200, 9));
+      if (s % 4 === 0) { const n = (bar * 4 + s / 4) % 8; if (n < THEME.length) V.pluck(THEME[n], t0, 2, 0.12, o, 'triangle', 0.8, 0.5); }
+    },
+  };
+
   T.storm = {
     bpm: 70,
     init(o) { const b = bed(3800, 0.4, 0.10, o); b.g.gain.value = 0.1; },

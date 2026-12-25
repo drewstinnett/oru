@@ -127,6 +127,20 @@
       [Math.round(hcx + 1.2 * s) + 1, Math.round(headY - 2.6 * s) + 1, s > 1 ? 3 : 2], Object.assign({ head: [hcx - 1 * s + 1, headY - 4 * s + 1] }, meta));
   }
 
+  // From above, for the end (unmaking.js), facing right. step: which foot is forward, -1..1. reach: an arm out in front.
+  function paintTop(K, step, reach) {
+    const s = K.s, p = new Painter(24, 24), sk = ramp(K.skin), hr = ramp(K.hair), cl = ramp(K.cloth), tr = ramp(K.trim), c = 12;
+    p.part((t) => t.ell(c + step * 4, c - 3 * s, 2.6, 1.5, tr)); p.part((t) => t.ell(c - step * 4, c + 3 * s, 2.6, 1.5, tr));
+    p.part((t) => t.cap(c, c - 4.6 * s, c - step * 3.5 + 1, c - 5.6 * s, 1.5, sk));
+    p.part((t) => (reach ? t.cap(c, c + 4.4 * s, c + 9, c + 2.6 * s, 1.5, sk) : t.cap(c, c + 4.6 * s, c + step * 3.5 + 1, c + 5.6 * s, 1.5, sk)));
+    p.part((t) => t.ell(c - 0.5, c, 3.2 * s, 5.4 * s, cl));
+    p.part((t) => t.ell(c + 2.4, c, 2.6 * s, 2.8 * s, sk)); p.part((t) => t.ell(c + 0.6, c, 3.6 * s, 3.7 * s, hr));
+    p.px(c + 4.2 * s, c - 1, '#ffffff'); p.px(c + 4.2 * s, c + 1, '#ffffff'); p.px(c + 2.6 * s, c, '#ffffff');   // all three, from here
+    return p.outlined(OUTLINE).bake();
+  }
+  const topCache = {};
+  const getTop = (kind) => topCache[kind] || (topCache[kind] = { walk: [1, 0, -1, 0].map((n) => paintTop(KINDS[kind], n)), reach: paintTop(KINDS[kind], 0, true) });
+
   const cache = {};
   // G.spr2.get('kid') -> { idle, idle2, walk: [4], sneak: [4], wary, ... }, painted on first use
   function get(kind) {
@@ -139,5 +153,5 @@
     return (cache[kind] = S);
   }
 
-  G.spr2 = { get, BANDS, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'place'] };
+  G.spr2 = { get, getTop, BANDS, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'place'] };
 })();

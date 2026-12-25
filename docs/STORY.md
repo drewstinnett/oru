@@ -14,14 +14,35 @@ they blink and purr). Above about 90% a faint hint of depth appears. That is the
 - **Hard-sci-fi footing.** Light cones (you can only receive light from their past), block-universe spacetime,
   and time dilation as the price: the valley ages while Oru does not.
 
-## Where the chase leads
-The chase is not a rescue that fails: it is the cause of everything. Going after Ember's light, back along the light cone and
-then through the third and fourth dimension, Oru is carried toward the earliest light there is, and the earliest light is the
-beginning. The pursuit and the creation are the same event. "Every star is a little old" is the plant; the oldest light is where
-it ends. Never stated; the player is left to put it together.
-- Seed already in the demo: the ending leaves one warm gold star among the cold ones, and the photons are moments of Ember.
-- Open: is Ember the first light, or only what the first light left behind? Does Oru's arrival cause it (a loop), or witness it?
-- Where to land it in the full game: the fourth-dimension levels walk Ember's life backward, and the last of them has no ground.
+## Where the chase leads: chapter 3, the last (agreed 2026-12-24, not built)
+**Ember is the first light**, and **the player has to turn back** to break the loop. The chase is not a rescue that fails: it is the
+cause of everything. "Every star is a little old" is the plant; the oldest light is where it ends. Never stated; the player is left
+to put it together.
+
+1. **The warm star does not go out.** Black, held. It opens, and everything begins again. The star is Ember.
+2. **It all happens again**, in about two minutes, with the same art and captions. The player remembers; Oru does not, but his body
+   does: he flinches from an open hand and steps back from three eyes.
+3. **The travelers make the same offer.** No prompt. Board, and it loops. Turn and walk left, and he is out. After a second loop the
+   `<` glyph appears.
+4. **The walk back is a walk backward in time.** Colour returns, paw prints reappear one at a time, the mountain draws its smoke back
+   in, the snake slides away. Ember's moments pass in reverse, and none can be touched or held.
+5. **No ground.** Past the valley, past the stars, only dark and one small curled light.
+6. **He does not reach for it.** Reaching ended everything. He turns his back and stands still, and it creeps in as Ember did at the
+   campfire, in stops and starts, then curls against him.
+7. **Last image.** The light opens outward and becomes morning at his fire. Ember is asleep beside him. The mountain is quiet. The
+   title returns. No words.
+
+Why it holds together:
+- The chase could never work: the oldest light (the cosmic microwave background) arrives from every direction. It cannot be run
+  down; it reaches him where he stands.
+- Standing still earned trust (chapter 1), was used against him (chapter 2), and now starts the world.
+- The travelers stay desperate, never proven wicked. Turning them down means their descendants may never get the light.
+- This replaces separate third- and fourth-dimension levels (above): walking Ember's life backward, ending with no ground, is one walk.
+
+Open:
+- Is the last morning a changed world, or the loop's gentlest turn? Left unanswered on screen.
+- Chapter 2's playable ending (`unmaking.js`) already walks him home, past paw prints to his ring of stones. The walk back in step 4
+  has to feel different from it: time running backward, not the world falling away.
 
 ## Ember saved him first
 In the valley Ember kills a snake that was crawling toward the sleeping Oru (see NARRATIVE.md, "Ember keeps watch"). It balances
@@ -30,11 +51,12 @@ Open: does it echo in the 4D levels (a night in which Ember is the one who is aw
 
 ## Level 2: the Keepers (rewritten 2026-12-24)
 Lives in its own page, `chapter2.html`, with scenes in `src/ch2/`: `settlement.js` (arrival, the child, the meal, the gate, the cord, the
-night, the waking), `hunt.js`, `below.js` (under the fire, the machine, the end), `people.js` for the characters and `shared.js` for the
+night, the waking), `hunt.js`, `below.js` (under the fire, the machine), `unmaking.js` (the end, played from above), `people.js` for the characters and `shared.js` for the
 light he carries, the fire and the ruins. `src/trust.js` is shared with Ember and `src/rift.js` with the light run. `capture/ch2-check.js` plays
 it through. The hand-off from the fall is wired but off: set `G.chapter.next = 'chapter2.html'` in `play.html` to send the end of level 1
 there, with the names, looks and photons in the URL. Until then chapter 2 is reached by its own link.
-Jump to a part: `?x=1420` the cord, `?x=1560` tied, `?scene=hunt` (`&x=`), `?scene=below` (`&x=1300` for the machine).
+Jump to a part: `?x=1420` the cord, `?x=1560` tied, `?scene=hunt` (`&x=`), `?scene=below` (`&x=1300` for the machine), `?scene=unmaking` (`&x=` a column: 38 the village,
+66 the road, 92 the valley, 120 nearly home).
 - **When:** far future, after our civilization. The time-dilation price from the light-run arrives: the valley aged, Oru did not.
 - **Arc:** trust, betrayal, escape, and the end of the universe. They need the light he still carries: their fire is dying.
 - **The machine** under the fire was built by the old civilization to reach the first light. It was never understood by anyone living; a village
@@ -52,8 +74,7 @@ Jump to a part: `?x=1420` the cord, `?x=1560` tied, `?scene=hunt` (`&x=`), `?sce
 - **The gate** is a threshold: nothing beyond it is shown until he is under the frame, then the fog lifts and they all turn.
 - **The one word** is the animal's own name (whatever the player chose), said by the child at the cord, pointing at his chest.
 - Dropped: the first ending (a light in a second gate, the child left behind), which shipped for a few hours on 2026-12-24.
-- **Open:** chapter 3 begins after the end of everything. The natural opening is the first light, which would make this ending the beginning. How the
-  third- and fourth-dimension levels above follow from that is not decided.
+- **Next:** chapter 3 begins with the warm star that does not go out, which makes this ending the beginning (see "Where the chase leads").
 
 ## Science anchors (researched 2026-11-28)
 Real physics the story can lean on. Nothing here is explained on screen (see NARRATIVE.md); it decides what the

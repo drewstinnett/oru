@@ -10,18 +10,38 @@ const player = (p, marks) => p.page.evaluate((m) => {
   const wrap = (sc) => { const o = sc.update; sc.update = function (dt) { const g = G.dbg.oru(); stuck = G.input.right && Math.abs(g.x - px) < 0.1 ? stuck + 1 : 0; px = g.x; if (stuck > 4 || (sc === G.scenes.hunt && m.some((x) => x - g.x > 8 && x - g.x < 20))) { G.input.jumpPressed = true; stuck = 0; } return o.call(this, dt); }; };
   ['settlement', 'hunt', 'below'].forEach((n) => wrap(G.scenes[n]));
 }, marks);
+// The last part, from above. How he is played: 'good' follows the light, 'still' never moves, 'off' always walks off the edge.
+const walker = (p, how) => p.page.evaluate((h) => {
+  const sc = G.scenes.unmaking, o = sc.update;
+  sc.update = function (dt) {
+    const a = G.dbg.um.aim(), g = G.dbg.oru(), I = G.input;
+    I.left = false; I.right = h === 'good' && a.x - g.x > 2; I.act = h === 'good' && a.y - g.y > 3; I.jump = h === 'off' || (h === 'good' && a.y - g.y < -3);
+    const r = o.call(this, dt); if (G.dbg.flags().turned && !G.dbg.um.route()) window.__noway = true; return r;
+  };
+}, how);
+async function unmade(p, ok, how) {
+  ok(await p.step(6, 'G.dbg.flags().turned'), 'the view should go over the top of him');
+  ok(await p.step(150, 'G.dbg.flags().home !== undefined'), 'he should get to his own ring of stones');
+  ok(!(await p.get('window.__noway')), 'there should have been a way there the whole time');
+  const falls = await p.get('G.dbg.flags().falls'); if (how !== 'good') console.log('       (' + how + ': ' + falls + ' falls, ' + Math.round(await p.get('G.time')) + 's)');
+  if (how === 'good') ok(falls === 0 && (await p.get('G.dbg.flags().got')) > 8, 'following the light should keep him on his feet and give some of it back');
+  else ok(falls > 3, 'he should have fallen, and been set down again');
+  ok(await p.step(40, 'G.dbg.flags().done'), 'the end should run to its end');
+  await p.step(5);
+  ok((await black(p)) === 0, 'it should be black, all of it, and stay black');
+  ok(await p.get("G.curName === 'unmaking'"), 'with no restart');
+}
 const black = (p) => p.get("(() => { const d = document.getElementById('game').getContext('2d').getImageData(0, 0, 320, 180).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, d[i], d[i + 1], d[i + 2]); return m; })()");
 // from the machine's hall to the end; the press is the only thing asked for
-async function toTheEnd(p, ok) {
+async function toTheEnd(p, ok, how) {
+  await walker(p, how);
   ok(await p.step(60, 'G.dbg.flags().offer'), 'he should reach the machine, and the child should hold out a hand');
   await p.hold('right', false); await p.step(20);
   ok(await p.get('G.dbg.flags().endAt === undefined'), 'nothing should happen until he reaches for it');
   await p.tap('act');
   ok(await p.step(1, 'G.dbg.flags().pressed'), 'the press should set it off');
-  ok(await p.step(40, 'G.dbg.flags().done'), 'the end should run to its end');
-  await p.step(5);
-  ok((await black(p)) === 0, 'it should be black, all of it, and stay black');
-  ok(await p.get("G.curName === 'below'"), 'with no restart');
+  ok(await p.step(10, "G.curName === 'unmaking'"), 'and the world should start to go');
+  await unmade(p, ok, how);
 }
 
 const CASES = {
@@ -71,14 +91,15 @@ const CASES = {
   'the hunt and below, played badly, no light left': ['scene=hunt', async (p, ok) => {
     await player(p, []); await p.get('G.ch2.light.lose(999)'); await p.hold('right');
     ok(await p.step(90, "G.curName === 'below'"), 'falling in every gap should still get him there');
-    await toTheEnd(p, ok);
+    await toTheEnd(p, ok, 'off');
   }],
+  'the end: standing still, no light left': ['scene=unmaking', async (p, ok) => { await p.get('G.ch2.light.lose(999)'); await walker(p, 'still'); await unmade(p, ok, 'still'); }],
   'the whole chapter, start to end': ['', async (p, ok) => {
     await player(p, GOOD); await p.hold('right');
     await p.step(8, 'G.dbg.kid().x - G.dbg.oru().x <= 112'); await p.hold('right', false);
     ok(await p.step(70, 'G.dbg.flags().fed'), 'fed'); await p.hold('right');
     for (const s of ['hunt', 'below']) ok(await p.step(120, `G.curName === '${s}'`), 'he should get to: ' + s);
-    await toTheEnd(p, ok);
+    await toTheEnd(p, ok, 'good');
     console.log('       (whole chapter: ' + Math.round(await p.get('G.time')) + 's of play)');
   }],
 };

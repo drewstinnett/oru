@@ -120,9 +120,18 @@ smoke of his own once was, but growing. The child is in front the whole way. Whe
 
 **The end.** The light in the heart of the machine is what they took from him, and if you look long enough it is curled up. He reaches for it, and
 the player makes that press: the game waits as long as it takes. He does not know what it is. It ends everything, because he loved someone.
-The lamps come on and for a moment it is beautiful; then the world above and the hall come apart the way the light run did, farthest first; the
-people go together; the child is last, no longer hunting, arm held out to him; then Oru; then the stars, one at a time, the warm one last.
-Black, silence, no prompt, no caption.
+The lamps come on and for a moment it is beautiful, and then the player plays the end instead of watching it (`unmaking.js`).
+
+**The turn.** Chapter 1 swung the camera behind him; this one goes over him, like the shot at the campfire. The hall folds flat and is a floor, and the floor
+is dropping away. It is a different game: any direction, from above.
+- *The picture runs out* as the universe does, a step at each place: all its colours (the hall), a few (the village), one (the road), outlines (the
+  valley), dots (home). Ember's gold is in all of them. Each mote of it he catches gives the colour back round him for a moment, so the player finds out
+  what that light is worth without being told: the valley is only green where he is carrying Ember.
+- *Where it leads* is home. Their kept fire is a burnt ring; then the road; then the river he once carried Ember over; then paw prints; then his own ring of
+  stones and the worn hide, where the game began. That is all that is left of everything.
+- *The people* are not after him any more. They run where he runs, and go all at once. The child is last, on one tile across a gap, arm held out to him.
+- Then the child, then Oru, then the stars, one at a time, the warm one last. Black, silence, no prompt, no caption.
+- Falling costs light and sets him down further on. Standing still does not stop it. There is always a way, and `ch2-check.js` holds that to be true.
 
 ## Line budget
 Keep `capture/text-budget.js` green. If a new line is added, another has to go. Chapter 2 has a budget of its own: one word.

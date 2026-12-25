@@ -498,6 +498,22 @@
     return p.outlined(OUTLINE).bake();
   }
 
+  // From above and on his feet, facing right. step: which foot is forward, -1..1. Painted on first use, by chapter 2's ending only.
+  function paintTopWalk(step) {
+    const p = new Painter(28, 28), c = 14;
+    p.part((t) => t.ell(c + step * 5, c - 4, 3, 1.9, C.boot)); p.part((t) => t.ell(c - step * 5, c + 4, 3, 1.9, C.boot));
+    p.part((t) => { t.cap(c - 7, c + 7, c - 2, c - 8, 1.5, C.club); t.ell(c - 1.6, c - 8.6, 2.4, 2.4, C.club); });
+    p.part((t) => t.cap(c, c - 7, c - step * 4 + 2, c - 8, 2, C.skin)); p.part((t) => t.cap(c, c + 7, c + step * 4 + 2, c + 8, 2, C.skinFar));
+    p.part((t) => t.ell(c - 1, c, 4.8, 8, C.fur));
+    [[c - 3, c - 5], [c - 1, c + 5], [c - 4, c + 2]].forEach(([x, y]) => { p.over(x, y, C.spot); p.over(x + 1, y, C.spot); });
+    p.part((t) => t.ell(c + 5, c, 2.4, 3, C.beard)); p.part((t) => t.ell(c + 3.6, c, 2.8, 3.2, C.skin));
+    p.part((t) => t.ell(c + 0.6, c, 4.9, 5.3, C.hair));
+    [[c - 3, c - 3], [c - 3.4, c], [c - 3, c + 3]].forEach(([x, y]) => p.overLine(c + 1, c, x, y, C.hair.sh));
+    return p.outlined(OUTLINE).bake();
+  }
+  let topWalk;
+  const getTopWalk = () => topWalk || (topWalk = [1, 0, -1, 0].map(paintTopWalk));
+
   function paintTopEmber(K) {
     const p = new Painter(30, 20);
     p.part((t) => { t.cap(5, 14.5, 3.6, 8.4, 1.7, K.tailCol); t.cap(3.6, 8.4, 9, 4, 1.7, K.tailCol); t.ell(10.6, 3.6, 1.8, 1.8, K.stripe || K.tailCol.sh); }); // tail curled round the back
@@ -577,7 +593,7 @@
   for (const k in FOODS) foods[k] = FOODS[k]().outlined(OUTLINE).bake(); // all four, so setup.html can show them
   const food = foods[G.opts.meat];
 
-  G.spr = { top, oru, oruBack, looks: lookThumbs, look: LOOK, ember, emberBare, heart, food, foods, meat: food };
+  G.spr = { top, getTopWalk, oru, oruBack, looks: lookThumbs, look: LOOK, ember, emberBare, heart, food, foods, meat: food };
   G.spr.cub = ember; // legacy alias
   const POSES_ALL = Object.assign({}, POSES, LIE), paintAny = (P, n) => (P.up !== undefined || P === LIE.lie ? paintOruLie(P, n) : paintOru(P, n));
   G.spr.oruAt = (n) => wornOru[n] || (wornOru[n] = lazySet(paintAny, POSES_ALL, n, [['walk', ['walk0', 'walk1', 'walk2', 'walk3']], ['carryWalk', ['carryWalk0', 'carryWalk1', 'carryWalk2', 'carryWalk3']]]));

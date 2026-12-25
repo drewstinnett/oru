@@ -3,7 +3,7 @@
 // never understood, and for longer than anyone remembers the thing a village has kept its fire on. What they took from him is in its heart.
 // He reaches for it. The game waits for that press; nobody else does it.
 //
-// Then the end of everything: the lights, the world above, the hall, the people (the child last), Oru, and the stars one at a time.
+// The lamps come on, for a moment it is beautiful, and then the view starts to tip: unmaking.js has the rest.
 (function () {
   const G = (window.G = window.G || {});
   G.scenes = G.scenes || {};
@@ -11,10 +11,9 @@
   const GROUND = 150, WORLD = 1560, HOLE_X = 70, MX = 1340, MY = GROUND - 56, RING = 42;
   const sfx = (n, a) => G.audio && G.audio.sfx(n, a);
   const solids = [[300, 30, 12], [520, 26, 18], [760, 34, 14], [980, 40, 20]].map(([x, w, h]) => ({ x, y: GROUND - h, w, h }));
-  // the end, in seconds from the press
-  const E = { lights: 1.6, above: 4.2, hall: 11, folk: 15.6, reach: 13, child: 18, dark: 17.2, oru: 20.6, stars: 22, last: 28.2, black: 29.6, done: 31.5 };
+  const E = { lights: 1.6, turn: 4 };                    // in seconds from the press
 
-  let g, kid, pack, t, cam, flags, shake, flash, buf, mask, wasE;
+  let g, kid, pack, t, cam, flags, shake, flash, mask, wasE;
 
   const since = (e, at, dur) => clamp((e - at) / dur, 0, 1);
   const arc = (x) => { let y = 0; for (const s of solids) { const u = (x - s.x - s.w / 2) / (s.w / 2 + 18); if (Math.abs(u) < 1) y = Math.max(y, (s.h + 7) * (1 - u * u)); } return y; };
@@ -22,7 +21,7 @@
   const scene = {
     enter() {
       C2.light.need(); G.wearOru(0);
-      buf = buf || G.rift.buffer(); mask = mask || G.rift.buffer();
+      mask = mask || G.rift.buffer();
       g = { x: HOLE_X, y: -30, vx: 0, vy: 40, dir: 1, anim: 0, onGround: false };
       // the child first, then the others, all down the same way he came; three more find another way round
       const mk = (kind, i, off) => ({ kind, off, x: HOLE_X - 26 + (i % 3) * 14, y: -40, at: 4.5 + i * 1.1, v: 0, dir: 1 });
@@ -86,11 +85,7 @@
     updateEnd(e) {
       const on = (at) => wasE < at && e >= at;
       if (on(E.lights)) { flash = 0.5; sfx('chime'); sfx('arrive'); }
-      if (on(E.above)) { flash = 1; shake = 1.2; sfx('boom'); }
-      if (on(E.hall)) { flash = 0.9; shake = 0.8; sfx('boom'); }
-      if (on(E.reach)) g.dir = -1;                          // he looks back at them, once
-      if (on(E.done)) { flags.done = true; G.handoff(); }  // only if a page follows; otherwise it stays black
-      if (e > E.above && e < E.dark) shake = Math.max(shake, 0.25);
+      if (on(E.turn)) G.cut('unmaking');                   // no fade: it is the same moment
       wasE = e;
     },
 
@@ -161,45 +156,40 @@
     folkFrame(f, e) {
       const S = G.spr2.get(f.kind);
       if (f.climb) return S.hop;
-      if (f === kid && e >= E.reach) return S.reach;
       if (f === kid && flags.offer) return S.give;
       if (f.y < GROUND - 1) return S.hop;
       return e < 0 && Math.abs(f.v) > 4 ? S.walk[Math.floor(t * 7) % 4] : S.idle; // in step
     },
-    // Someone going: they thin, and what they were made of lifts off them as light.
-    drawGoing(ctx, frame, x, y, dir, gone, seed) {
-      if (gone >= 1) return;
-      const theirs = !!frame.open;                                    // the people go up in the travelers' colours; Oru in Ember's gold
-      ctx.save(); ctx.globalAlpha = 1 - gone; if (theirs) C2.person(ctx, frame, x, y, dir, t, true); else G.drawSpr(ctx, frame, x, y, dir); ctx.restore();
-      if (gone > 0) { for (let i = 0; i < 26; i++) { ctx.globalAlpha = Math.sin(gone * Math.PI); ctx.fillStyle = theirs ? C2.hue(i * 40 + t * 90, 0.66) : i % 3 ? '#ffd27a' : '#fff6dc'; ctx.fillRect(Math.round(x - 8 + hash(seed + i) * 16), Math.round(y - hash(seed + i * 3) * 30 - gone * 34 * hash(i + seed * 2)), 1, 2); } ctx.globalAlpha = 1; }
-    },
     drawPeople(ctx, e) {
-      const goneAll = e < 0 ? 0 : since(e, E.folk, 0.9), goneKid = e < 0 ? 0 : since(e, E.child, 1.3), goneOru = e < 0 ? 0 : since(e, E.oru, 1.5);
       for (const f of [...pack].reverse().concat(kid)) {
         if (t < f.at || f.x - cam < -20 || f.x - cam > G.W + 20) continue;
         if (f.climb) { ctx.fillStyle = '#5a4a3a'; ctx.fillRect(Math.round(f.x - cam) + 4, -6, 1, Math.round(f.y) + 6); }
-        this.drawGoing(ctx, this.folkFrame(f, e), f.x - cam, f.y + 1, f.dir, f === kid ? goneKid : goneAll, f.off + (f.far ? 90 : 0));
+        C2.person(ctx, this.folkFrame(f, e), f.x - cam, f.y + 1, f.dir, t, true);
       }
       const S = G.spr.oru;
-      const fr = e >= 0 ? (e < E.above ? S.point : e < E.reach ? S.idle : S.slump) : flags.down > 0 ? S.crouch : !g.onGround ? S.jump : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.idle;
+      const fr = e >= 0 ? S.point : flags.down > 0 ? S.crouch : !g.onGround ? S.jump : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.idle;
       if (e < 0) C2.cord(ctx, g.x - cam, g.y, g.dir, t * 0.2, true);
-      this.drawGoing(ctx, fr, g.x - cam, g.y + 1, g.dir, goneOru, 7);
-      if (e < E.above) C2.aura(ctx, g.x - cam, g.y - 14, t, 1);
+      G.drawSpr(ctx, fr, g.x - cam, g.y + 1, g.dir);
+      C2.aura(ctx, g.x - cam, g.y - 14, t, 1);
+    },
+
+    // The hall as it stands with every lamp lit and nobody in it, for unmaking.js to tip over. Returns where he and the others are on screen.
+    still(ctx) {
+      if (flags === undefined || flags.endAt === undefined) { this.enter(); g.x = MX - 10; g.y = GROUND; t = 30; kid.x = MX - 74; pack.forEach((f) => { f.at = 0; f.x = f.far ? MX + f.off : kid.x - f.off; }); cam = clamp(g.x - 140, 0, WORLD - G.W); }
+      this.drawHall(ctx, 1); this.drawMachine(ctx, 1, 4);
+      return { oru: g.x - cam, ground: GROUND, heart: [MX - cam, MY], folk: [kid, ...pack].map((f) => ({ kind: f.kind, x: f.x - cam })) };
     },
 
     draw(ctx) {
       const e = this.endT();
       if (shake > 0) ctx.translate(Math.round((Math.random() - 0.5) * 6 * shake), Math.round((Math.random() - 0.5) * 6 * shake));
-      if (e >= E.above) this.drawEnd(ctx, e);
-      else {
-        const lit = e < 0 ? 0 : since(e, E.lights, 0.18);
-        this.drawHall(ctx, lit); this.drawMachine(ctx, lit, e);
-        this.drawPeople(ctx, e);
-        this.drawDark(ctx, lit);
-        if (e < E.lights) for (const f of pack.concat(kid)) if (t >= f.at && Math.abs(f.x - g.x) > 46 && f.v !== undefined) C2.eye(ctx, f.x - cam + f.dir * 3, f.y - (G.spr2.KINDS[f.kind].s > 1 ? 29 : 22), 0.95);
-        if (lit > 0) this.drawMotes(ctx, lit);
-        if (flags.offer && e < 0 && t - flags.offerAt > 1.2 && Math.floor(t * 2.5) % 3 !== 0) C2.glyph(ctx, MX - cam, MY - 28, 'S');
-      }
+      const lit = e < 0 ? 0 : since(e, E.lights, 0.18);
+      this.drawHall(ctx, lit); this.drawMachine(ctx, lit, e);
+      this.drawPeople(ctx, e);
+      this.drawDark(ctx, lit);
+      if (e < E.lights) for (const f of pack.concat(kid)) if (t >= f.at && Math.abs(f.x - g.x) > 46 && f.v !== undefined) C2.eye(ctx, f.x - cam + f.dir * 3, f.y - (G.spr2.KINDS[f.kind].s > 1 ? 29 : 22), 0.95);
+      if (lit > 0) this.drawMotes(ctx, lit);
+      if (flags.offer && e < 0 && t - flags.offerAt > 1.2 && Math.floor(t * 2.5) % 3 !== 0) C2.glyph(ctx, MX - cam, MY - 28, 'S');
       if (flash > 0) { ctx.globalAlpha = clamp(flash, 0, 1); ctx.fillStyle = '#fff6dc'; ctx.fillRect(-6, -6, G.W + 12, G.H + 12); ctx.globalAlpha = 1; }
     },
 
@@ -209,49 +199,6 @@
       ctx.globalAlpha = 1;
     },
 
-    // Above: the valley, the towers, the huts, and the fire going straight up. Then the hall. Both come apart the way the light run did, the
-    // farthest first. Then what is left standing on nothing, and the stars.
-    drawEnd(ctx, e) {
-      const L = buf.x;
-      ctx.fillStyle = '#04030c'; ctx.fillRect(-6, -6, G.W + 12, G.H + 12);
-      if (e < E.hall) {
-        const f = since(e, E.above + 0.8, 5.6);
-        flags.odd = !flags.odd;
-        if (f < 1 && (f === 0 || flags.odd)) this.paintAbove(L, e);          // painted every other frame once it is in pieces: nobody can tell, and it is dear
-        if (f < 1) ctx.drawImage(buf.c, 0, 0);
-        G.rift.shatter(ctx, buf, f, { t, vx: 160, vy: 60 });
-        return;
-      }
-      if (e < E.dark + 2) {
-        const f = since(e, E.hall + 0.5, 5.6);
-        if (f < 1) { L.save(); this.drawHall(L, 1); this.drawMachine(L, 1, e); L.restore(); ctx.drawImage(buf.c, 0, 0); }
-        G.rift.shatter(ctx, buf, f, { t, vx: MX - cam, vy: MY });
-      }
-      const dark = since(e, E.dark, 2);
-      if (dark > 0) { ctx.globalAlpha = dark; ctx.fillStyle = '#04030a'; ctx.fillRect(-6, -6, G.W + 12, G.H + 12); ctx.globalAlpha = 1; this.drawStars(ctx, e, dark); }
-      this.drawPeople(ctx, e);
-      if (e > E.black) { ctx.globalAlpha = since(e, E.black, 0.6); ctx.fillStyle = '#000'; ctx.fillRect(-6, -6, G.W + 12, G.H + 12); ctx.globalAlpha = 1; }
-    },
-    paintAbove(L, e) {
-      const W = G.world;
-      const c = 1430, pal = W.mixPal(W.dusk, W.day, since(e, E.above, 2) * 0.6);
-      L.save(); W.draw(L, c, pal, 144, { t, sun: false, birds: false, flowers: false, erupt: 1 });
-      C2.towers(L, c, pal, 144, 1); C2.road(L, c, 144, 480, 3000); [[1500, 1, '#8a7a60'], [1660, 0.9, '#7a8a6a'], [1720, 1.1, '#9a7a58']].forEach(([x, k, col], i) => C2.hut(L, x - c, 144, k, col, i, true));
-      const w = 5 + since(e, E.above, 5) * 34; [[3, 0.12], [2, 0.2], [1.3, 0.4], [0.8, 1]].forEach(([m, a], i) => { L.globalAlpha = a; L.fillStyle = i === 3 ? '#fffbe8' : '#ffd27a'; L.fillRect(Math.round(160 - w * m / 2), 0, Math.round(w * m), 146); }); L.globalAlpha = 1; // where the kept fire was
-      L.restore();
-    },
-    // They go out one at a time. The last is the one that was always warm.
-    drawStars(ctx, e, a) {
-      const N = 64;
-      for (let i = 0; i < N; i++) {
-        const out = E.stars + Math.sqrt(i / N) * 5;                            // slowly, then faster
-        if (e > out) continue;
-        ctx.globalAlpha = a * (0.6 + 0.4 * Math.sin(t * 2 + i)); ctx.fillStyle = i % 4 ? '#e8eefc' : '#8a90c0'; ctx.fillRect(Math.floor(hash(i * 3.3) * G.W), Math.floor(hash(i * 7.1) * 128), 1, 1);
-      }
-      const last = a * (1 - since(e, E.last, 1.1));
-      if (last > 0) { G.world.glow(ctx, 160, 52, 6, '#ffd27a', 0.22 * last); ctx.globalAlpha = last; ctx.fillStyle = '#ffd27a'; ctx.fillRect(158, 52, 5, 1); ctx.fillRect(160, 50, 1, 5); ctx.fillStyle = '#fff6dc'; ctx.fillRect(160, 52, 1, 1); }
-      ctx.globalAlpha = 1;
-    },
   };
   G.scenes.below = scene;
 })();
