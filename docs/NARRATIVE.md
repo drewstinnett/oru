@@ -183,9 +183,12 @@ snake slides away. Ember's moments play backward in gold and are only light befo
 him, gaining; stand, and he sits, and it comes in stops and starts, as Ember did at the campfire. It is Ember's shape in gold. With no
 ground to read, motes stream past and his footfalls ring, so that walking is seen.
 
-**The last picture** is morning at his own fire, both asleep, the mountain quiet. Then black, then the title. Whether this is a changed
-world is not said.
+**Going round wears it thin.** The second time Ember is already his and the fire is short; the third begins at the mountain; after that
+there is nothing but the star and the offer, and the offer itself starts partway through. The way back is never shortened.
+
+**The last picture** is morning at his own fire: he sits up, Ember curled against him, the mountain quiet. Ember lifts their head and
+looks at him, and then the one new line: YOU LOOKED BACK. It is what they waited for on the rock and the road. Black, and it stays black.
 
 ## Line budget
 Keep `capture/text-budget.js` green. If a new line is added, another has to go. Chapter 2 has a budget of its own: one word.
-Chapter 3 has the two campfire lines, said again, and nothing else.
+Chapter 3 has the two campfire lines, said again, and the last line of the game.

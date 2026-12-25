@@ -1,23 +1,29 @@
 // Chapter 3, first part: the warm star does not go out, and it all happens again. The same valley, the same two lines, much shorter.
 // Standing still earns them, the fire, the mountain, the tracks, and the beam (which is chapter 1's own scene, scenes/travelers.js).
+// And every time round after that there is less of it (G.ch3.loops), as though it were wearing thin.
 (function () {
   const G = (window.G = window.G || {});
   G.scenes = G.scenes || {};
   const { clamp } = G.fx, L = G.ch3, { GROUND, AT } = L;
   const sfx = (n) => G.audio && G.audio.sfx(n);
-  const OPEN = 4.2, CURL_X = AT.fire - 34;
+  const CURL_X = AT.fire - 34;
+  const OPENS = [4.2, 2.6, 1.6, 1];                 // how long the star is held before it opens, by time round
+  // the fire: when each line comes, how long it stays, and when he gets up. The second time it is all closer together.
+  const FIRE = [{ a: 4, ad: 3.4, b: 8, bd: 3.8, end: 12.4 }, { a: 1.5, ad: 2.6, b: 4.3, bd: 3, end: 7.6 }];
+  let open;
   let g, em, cam, t, flags, shake, flash, erupt, calm, wall;
 
   function campfire(dt) {
+    const T = FIRE[Math.min(L.loops, 1)];
     const c = flags.camp, was = c.t, on = (at) => was < at && c.t >= at;
     c.t += dt;
     const sx = AT.fire - 56;
-    if (g.x < sx - 1) { g.vx = 55; g.x = Math.min(sx, g.x + g.vx * dt); g.anim += dt * 7; } else { g.vx = 0; g.dir = 1; g.pose = c.t > 4 && c.t < 8 ? 'sitPoint' : 'sit'; }
+    if (g.x < sx - 1) { g.vx = 55; g.x = Math.min(sx, g.x + g.vx * dt); g.anim += dt * 7; } else { g.vx = 0; g.dir = 1; g.pose = c.t > T.a && c.t < T.b ? 'sitPoint' : 'sit'; }
     L.emberTo(em, c.t < 1.5 ? em.x : CURL_X, CURL_X - em.x > 60 ? 110 : 30, dt); em.dir = 1;
     if (em.x >= CURL_X - 0.5 && !c.curled) { c.curled = true; em.pose = 'sleep'; em.low = false; sfx('purr'); }
-    if (on(4)) G.caption('EVERY STAR IS A LITTLE OLD.', 3.4);
-    if (on(8)) G.caption('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.', 3.8);
-    if (c.t > 12.4) { flags.camp = null; flags.camped = true; g.pose = null; em.pose = null; }
+    if (on(T.a)) G.caption('EVERY STAR IS A LITTLE OLD.', T.ad);
+    if (on(T.b)) G.caption('ORU DOES NOT UNDERSTAND. BUT HE REMEMBERS.', T.bd);
+    if (c.t > T.end) { flags.camp = null; flags.camped = true; g.pose = null; em.pose = null; }
   }
 
   // The mountain. Ember freezes, looks back at him, and bolts.
@@ -46,12 +52,16 @@
       em = { x: AT.rock, y: GROUND - 10, dir: -1, trust: 0, speed: 0, anim: 0, pose: 'wary', low: true, gone: false };
       cam = 0; t = 0; flags = {}; shake = 0; flash = 0; erupt = 0; calm = G.nudge.make(3, 6); wall = G.nudge.wall();
       G.dbg = G.dbg || {}; G.dbg.ember = () => em; G.dbg.oru = () => g; G.dbg.flags = () => flags;
+      open = OPENS[Math.min(L.loops, 3)];
+      if (L.loops >= 1) { flags.friends = true; calm.landed(); em.x = 46; em.y = GROUND; em.pose = null; } // they are already his
+      if (L.loops >= 2) { flags.camped = true; g.x = 620; em.x = 590; cam = g.x - 130; }              // and the mountain is about to go
       const x = +new URLSearchParams(location.search).get('x'); // ?x= skips ahead for testing: friends already, and past the opening
-      if (x) { t = OPEN; g.x = x; em.x = x - 24; em.y = GROUND; flags.friends = true; flags.camped = x > AT.fire - 80; em.pose = null; }
+      if (x) { t = open; g.x = x; em.x = x - 24; em.y = GROUND; flags.friends = true; flags.camped = x > AT.fire - 80; em.pose = null; }
     },
     update(dt) {
       t += dt;
-      if (t < OPEN) return;
+      if (t < open) return;
+      if (L.loops >= 3) { G.cut('travelers'); return; } // there is nothing left of it but the offer
       shake = Math.max(0, shake - dt * 0.7); flash = Math.max(0, flash - dt * 2); flags.hearts = Math.max(0, (flags.hearts || 0) - dt);
       const I = G.input, still = flags.camp || flags.boom && flags.boom.t < 3.2 || g.x >= AT.end;
       if (!still) {
@@ -80,7 +90,7 @@
       cam = clamp(g.x - 130, 0, L.WORLD - G.W);
     },
     draw(ctx) {
-      if (t < OPEN) { this.drawStar(ctx); return; }
+      if (t < open) { this.drawStar(ctx); return; }
       if (shake > 0) ctx.translate(Math.round((Math.random() - 0.5) * 5 * shake), Math.round((Math.random() - 0.5) * 5 * shake));
       const prints = L.PRINTS.map(() => !!flags.boom);
       const o = { at: flags.boom ? Math.max(g.x, L.AT.boom + 70 * clamp(flags.boom.t / 3, 0, 1)) : Math.min(g.x, L.AT.boom - 10), t, erupt, prints, fire: 1, tuft: !!em.gone };
@@ -95,15 +105,15 @@
       const beam = clamp(((flags.endT || 0) - 3.5) / 2.5, 0, 1);
       if (beam > 0) { ctx.fillStyle = `rgba(190,235,255,${beam * 0.55})`; const x = AT.end + 44 - cam; ctx.beginPath(); ctx.moveTo(x - 4, 0); ctx.lineTo(x + 4, 0); ctx.lineTo(x + 24, GROUND); ctx.lineTo(x - 24, GROUND); ctx.fill(); }
       if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.8})`; ctx.fillRect(-6, -6, G.W + 12, G.H + 12); }
-      L.light(ctx, 400, 1 - (t - OPEN) / 1.2); // coming out of it
+      L.light(ctx, 400, 1 - (t - open) / 1.2); // coming out of it
     },
     // Black, and the one warm star. It does not go out. It opens.
     drawStar(ctx) {
       ctx.fillStyle = '#000'; ctx.fillRect(-6, -6, G.W + 12, G.H + 12);
-      const u = clamp((t - 1.8) / (OPEN - 1.8), 0, 1);
+      const from = open * 0.43, u = clamp((t - from) / (open - from), 0, 1);
       L.star(ctx, 160, 52, 1);
       if (u > 0) { G.world.glow(ctx, 160, 52, 6 + u * 90, '#ffc04a', 0.3 * u); L.light(ctx, u * u * u * 340, u * 1.4); }
-      if (t > 1.8 && !flags.opened) { flags.opened = true; sfx('chime'); G.audio && G.audio.scene('valley'); }
+      if (t > from && !flags.opened) { flags.opened = true; sfx('chime'); G.audio && G.audio.scene('valley'); }
     },
   };
 })();

@@ -181,7 +181,7 @@
   G.scenes.travelers = {
     enter() {
       G.wearOru(2); // weeks on it: stubble, a patched tunic
-      t = 0; line = 0; chars = 0; state = 'talk'; step = 0; reach = 0; talk = G.nudge.make(4, 8); gx = 80; shipY = 18; speak = 0; this.out = false;
+      t = 0; line = chapter().firstLine ? chapter().firstLine() : 0; chars = 0; state = 'talk'; step = 0; reach = 0; talk = G.nudge.make(4, 8); gx = 80; shipY = 18; speak = 0; this.out = false;
       stars = Array.from({ length: 90 }, (_, i) => ({ x: hash(i) * 320, y: hash(i + 99) * 140, p: hash(i + 7) * 6 }));
       off = document.createElement('canvas'); off.width = W; off.height = H; octx = off.getContext('2d');
     },

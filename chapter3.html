@@ -67,7 +67,7 @@
 <script src="src/ch3/morning.js"></script>
 <script>
   // Chapter 3, the last, is its own page too. The offer is chapter 1's scene: the ship loops it all, walking off to the left does not.
-  G.chapter = { start: 'again', board: 'loop', turnBack: 'back', hint: () => G.ch3.loops >= 1, fresh: [], next: 'play.html',
+  G.chapter = { start: 'again', board: 'loop', turnBack: 'back', hint: () => G.ch3.loops >= 1, firstLine: () => (G.ch3.loops >= 2 ? 2 : 0), fresh: [], next: null,
     music: { again: 'hush', travelers: 'travelers', loop: 'hush', back: 'loss', first: 'hush', morning: 'camp' },
     stage: { again: 'AGAIN', travelers: 'THE OFFER', back: 'THE WAY BACK', first: 'THE FIRST LIGHT', morning: 'MORNING' } };
 </script>

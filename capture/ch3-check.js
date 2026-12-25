@@ -1,5 +1,5 @@
 // Plays chapter 3 through: the valley again, the offer taken (and it all comes round), then refused, the walk back, the light that cannot
-// be caught, and the morning. The clock is stepped (ch2-lib.js). Set SHOTS=dir to keep a picture of each part. Usage: node ch3-check.js
+// be caught, the morning and its line, and black. The clock is stepped (ch2-lib.js). Set SHOTS=dir to keep a picture of each part. Usage: node ch3-check.js
 const { launch, open } = require('./ch2-lib');
 const path = require('path');
 
@@ -36,33 +36,49 @@ const path = require('path');
       return draw.call(this, c, s, ...r);
     };
   });
-  const again = async () => {
+  // one time round, by how many times it has been: less of it each time. Returns how long it took to get to the offer.
+  const again = async (n) => {
     ok(await p.step(1, is('again')), 'it should all begin again');
-    await p.step(5.4);
-    await p.hold('right'); await p.step(8, 'G.dbg.ember().x - G.dbg.oru().x <= 112'); await p.hold('right', false);
-    ok(await p.step(12, 'G.dbg.flags().friends'), 'standing still should earn them');
-    await p.hold('right');
-    ok(await walk(20, 'G.dbg.flags().camp'), 'he should get to the fire');
-    await p.step(9); await shot('2-camp');
-    ok(await p.step(20, 'G.dbg.flags().boom'), 'the mountain should blow');
-    await p.step(1.5); await shot('3-boom');
+    const t0 = await p.get('G.time');
+    if (n === 0) {
+      await p.step(5.4);
+      await p.hold('right'); await p.step(8, 'G.dbg.ember().x - G.dbg.oru().x <= 112'); await p.hold('right', false);
+      ok(await p.step(12, 'G.dbg.flags().friends'), 'standing still should earn them');
+    } else if (n < 3) ok(await p.get('G.dbg.flags().friends'), 'they should already be his');
+    if (n < 2) {
+      await p.hold('right');
+      ok(await walk(25, 'G.dbg.flags().camp'), 'he should get to the fire');
+      ok(await p.step(10, 'G.cap && /REMEMBERS/.test(G.cap.text)'), 'and both lines should be said'); await shot('2-camp');
+    }
+    if (n < 3) {
+      await p.hold('right');
+      ok(await walk(20, 'G.dbg.flags().boom'), 'the mountain should blow');
+      if (n === 0) { await p.step(1.5); await shot('3-boom'); }
+    }
     ok(await walk(30, is('travelers')), 'and the beam should come');
+    const took = (await p.get('G.time')) - t0;
     await p.hold('right', false);
-    await p.step(6); await shot('4-offer');
+    await p.step(6); await shot('4-offer-' + n);
+    return took;
   };
+  // press through the offer until the ship takes him; the later loops are short, so wait on what happens, never on the clock
   const board = async () => {
-    for (let i = 0; i < 14; i++) { await p.tap('jump'); await p.step(0.6); }
-    ok(await p.step(20, is('loop')), 'taking the offer should send it all round again');
-    await p.step(3); await shot('5-loop');
+    let gone = false;
+    for (let i = 0; i < 30 && !gone; i++) { await p.tap('jump'); gone = await p.step(0.6, is('loop')); }
+    ok(gone, 'taking the offer should send it all round again');
+    await p.step(0.6); await shot('5-loop');
     ok(await p.step(6, is('again')), 'and it should start over');
   };
 
   try {
     await p.step(1); await shot('1-star');
     await watchSlides();
-    await again(); ok(await p.get('!G.chapter.hint()'), 'the first time, only the glint behind him'); await board();
-    ok(await p.get('G.chapter.hint()'), 'once round, there should be a hint');
-    await again(); await shot('6-hint');
+    const took = [await again(0)];
+    ok(await p.get('!G.chapter.hint()'), 'the first time, only the glint behind him');
+    for (let n = 1; n < 4; n++) { await board(); took.push(await again(n)); }
+    console.log('       (each time round: ' + took.map((s) => Math.round(s) + 's').join(', ') + ')');
+    ok(took.every((s, n) => !n || s < took[n - 1]), 'each time round should be shorter than the last');
+    ok(await p.get('G.chapter.hint()'), 'having been round, there should be a hint'); await shot('6-hint');
 
     await p.hold('left'); ok(await p.step(12, is('back')), 'walking left should refuse them');
     await p.step(1.5); await shot('7-back');
@@ -88,9 +104,11 @@ const path = require('path');
     await p.hold('right', false);
     await p.step(5); await shot('11-curled');
     ok(await p.step(12, is('morning')), 'and open into the morning');
-    await p.step(8); await shot('12-morning');
+    ok(await p.step(9, "G.cap && G.cap.text === 'YOU LOOKED BACK.'"), 'the last line should be said'); await p.step(0.6); await shot('12-morning');
     fail.push(...(await p.page.evaluate(() => window.__slid)).slice(0, 3).map((w) => 'Ember slides: ' + w));
-    await Promise.all([p.page.waitForURL(/play\.html/, { timeout: 15000 }), p.step(20, 'G.dbg.done()')]);
+    await p.step(15);
+    ok(await p.get("(() => { const d = document.getElementById('game').getContext('2d').getImageData(0, 0, 320, 180).data; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2]) return false; return true; })()"), 'it should end black, all of it');
+    ok(await p.get("G.curName === 'morning' && /chapter3/.test(location.href)"), 'and stay there');
     // and the other way in: turn, then stand
     const q = await open(browser, 'scene=first', 'chapter3.html');
     await q.hold('left'); await q.step(3); await q.hold('left', false);
@@ -100,6 +118,6 @@ const path = require('path');
   } catch (e) { fail.push('threw: ' + e.message.split('\n')[0]); }
   if (p.errors.length) fail.push('page errors: ' + p.errors.slice(0, 3).join('; '));
   await browser.close();
-  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'ok   chapter 3, both ways, start to title');
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'ok   chapter 3, both ways, start to black');
   process.exit(fail.length ? 1 : 0);
 })();

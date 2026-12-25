@@ -30,13 +30,13 @@ to put it together.
 5. **No ground.** Past the valley, past the stars, only dark and one small curled light.
 6. **He does not reach for it.** Reaching ended everything. He turns his back and it follows him; if he stops, he sits, and it creeps
    in as Ember did at the campfire, in stops and starts. Then it curls against him.
-7. **Last image.** The light opens outward and becomes morning at his fire. Ember is asleep beside him. The mountain is quiet. The
-   title returns. No words.
+7. **Last image.** The light opens outward and becomes morning at his fire. He sits up in it, Ember curled against his side; the
+   mountain is quiet. They lift their head and look at him: **YOU LOOKED BACK.** Black, and it stays black.
 
 Lives in `chapter3.html` with scenes in `src/ch3/`: `again.js` (the valley once more), `loop.js` (the offer taken), `back.js` (the walk
 back), `first.js` (no ground), `morning.js`; `land.js` is the strip of valley both walks share. The offer itself is chapter 1's
-`scenes/travelers.js`, with the walk-away hooks. `capture/ch3-check.js` plays it both ways. Chapter 2 hands on to it, and it ends at the
-title. Jump to a part: `?scene=travelers`, `?scene=back` (`&x=`), `?scene=first`, `?scene=morning`, `?x=600` near the mountain.
+`scenes/travelers.js`, with the walk-away hooks. `capture/ch3-check.js` plays it both ways. Chapter 2 hands on to it, and it ends in
+black. Jump to a part: `?scene=travelers`, `?scene=back` (`&x=`), `?scene=first`, `?scene=morning`, `?x=600` near the mountain.
 
 Why it holds together:
 - The chase could never work: the oldest light (the cosmic microwave background) arrives from every direction. It cannot be run
