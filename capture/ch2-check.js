@@ -36,12 +36,13 @@ const black = (p) => p.get("(() => { const d = document.getElementById('game').g
 // from the machine's hall to the end; the press is the only thing asked for
 async function toTheEnd(p, ok, how) {
   await walker(p, how);
-  ok(await p.step(60, 'G.dbg.trails() > 40'), 'their eyes should leave trails as they come down');
+  await p.get('(() => { const b = G.scenes.below, o = b.update; window.__trail = 0; b.update = function (dt) { o.call(this, dt); window.__trail = Math.max(window.__trail, G.dbg.trails()); }; return true; })()');
   ok(await p.step(60, 'G.dbg.flags().offer'), 'he should reach the machine, and the child should hold out a hand');
   await p.hold('right', false); await p.step(20);
   ok(await p.get(others + '.every((k) => k === 0) && !window.__who.elder'), 'they should all still be ash');
   ok(await p.get('G.dbg.flags().endAt === undefined'), 'nothing should happen until he reaches for it');
   ok(await p.get('window.__wear === 3 && G.dbg.trails() === 0'), 'the worst of it by now, and once they stand still their eyes should leave nothing behind');
+  ok(await p.get('window.__trail > 2 && window.__trail <= 10'), 'and only ever a short smear while they moved');
   await p.tap('act');
   ok(await p.step(1, 'G.dbg.flags().pressed'), 'the press should set it off');
   await p.step(3); ok(await p.get(others + '.length > 0 && ' + others + '.every((k) => k === 5)'), 'and give them all back their colours');

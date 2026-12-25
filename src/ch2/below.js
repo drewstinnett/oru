@@ -15,6 +15,7 @@
 
   let g, kid, pack, t, cam, flags, shake, flash, mask, wasE, wall;
 
+  const TRAIL = 0.12, long = (p) => p.reduce((n, q, i) => (i ? n + Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0), 0);
   const since = (e, at, dur) => clamp((e - at) / dur, 0, 1);
   const arc = (x) => { let y = 0; for (const s of solids) { const u = (x - s.x - s.w / 2) / (s.w / 2 + 18); if (Math.abs(u) < 1) y = Math.max(y, (s.h + 7) * (1 - u * u)); } return y; };
 
@@ -30,7 +31,7 @@
       ['mender', 'keeper', 'mender'].forEach((kind, i) => pack.push({ kind, far: true, off: 62 + i * 17, x: MX + 260 + i * 17, y: GROUND, at: 0, v: 0, dir: -1 }));
       t = 0; cam = 0; flags = {}; shake = 0; flash = 0; wasE = 0; wall = G.nudge.wall();
       G.spr2.ready([kid, ...pack].map((f) => f.kind), ['idle', 'walk', 'hop'], 3); G.spr2.ready(['kid'], ['give'], 3);
-      G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.trails = () => [kid, ...pack].reduce((n, f) => n + (f.trail || []).length, 0); G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => null;
+      G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.trails = () => Math.max(...[kid, ...pack].map((f) => long(f.trail || []))); G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => null;
       const q = new URLSearchParams(location.search), x = +q.get('x');
       if (x && G.scenes[q.get('scene')] === this) { t = 20; g.x = x; g.y = GROUND; flags.landed = true; [kid, ...pack].forEach((f) => { f.at = 0; f.y = GROUND; if (!f.far) f.x = x - 70 - f.off; }); }
     },
@@ -84,13 +85,14 @@
       for (const f of pack) go(f, f.far ? (flags.at ? MX + f.off : f.x) : kid.x - f.off, f.far ? 58 : 66);
     },
 
-    // Where their eyes are, and where they have just been.
+    // Where their eyes have just been: a moment of it, and never more than a few pixels, however fast they are going.
     updateEyes() {
       for (const f of [kid, ...pack]) {
         if (t < f.at || f.v === undefined) continue;
-        f.trail = (f.trail || []).filter((p) => t - p.at < p.life);
-        const x = f.x + f.dir * 3, y = f.y - (G.spr2.KINDS[f.kind].s > 1 ? 28 : 21), l = f.eyeAt || (f.eyeAt = { x, y }), far = Math.hypot(x - l.x, y - l.y);
-        if (far > 0.7) { f.trail.push({ x, y, at: t, life: Math.abs(y - l.y) > Math.abs(x - l.x) * 0.35 ? 1.5 : 0.75 }); f.eyeAt = { x, y }; }
+        const x = f.x + f.dir * 3, y = f.y - (G.spr2.KINDS[f.kind].s > 1 ? 28 : 21), l = f.eyeAt || (f.eyeAt = { x, y });
+        f.trail = (f.trail || []).filter((p) => t - p.at < TRAIL);
+        if (Math.hypot(x - l.x, y - l.y) > 0.7) { f.trail.push({ x, y, at: t }); f.eyeAt = { x, y }; }
+        while (long(f.trail) > 8) f.trail.shift();
       }
     },
 
@@ -201,11 +203,10 @@
       this.drawHall(ctx, lit); this.drawMachine(ctx, lit, e);
       this.drawPeople(ctx, e);
       this.drawDark(ctx, lit);
-      if (e < E.lights) pack.concat(kid).forEach((f, i) => { // near enough to him they are seen, not only their eyes
+      if (e < E.lights) pack.concat(kid).forEach((f) => { // near enough to him they are seen, not only their eyes
         if (t < f.at || !f.trail) return;
-        C2.eyeTrail(ctx, f.trail, cam, t);
-        const moving = f.climb || Math.abs(f.v) > 4, out = moving && (t * 0.31 + i * 0.37) % 1 < 0.16;      // now and then a pair goes out, and only the streak is left. Once they stop, never
-        if (Math.abs(f.x - g.x) > 46 && !out) C2.eye(ctx, f.x - cam + f.dir * 3, f.y - (G.spr2.KINDS[f.kind].s > 1 ? 28 : 21), 0.95);
+        C2.eyeTrail(ctx, f.trail, cam, t, TRAIL);
+        if (Math.abs(f.x - g.x) > 46) C2.eye(ctx, f.x - cam + f.dir * 3, f.y - (G.spr2.KINDS[f.kind].s > 1 ? 28 : 21), 0.95);
       });
       if (lit > 0) this.drawMotes(ctx, lit);
       if (wall.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, '^', t);

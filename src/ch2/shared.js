@@ -220,17 +220,14 @@
     ctx.globalAlpha = 1;
   }
 
-  // And where they have been: two thin streaks that hang in the dark a moment after the eyes have gone by, waver, and go out. `trail` is a
-  // list of { x, y, at, life }, oldest first (below.js keeps it): long where they dropped or climbed, and nothing at all once they stand still.
-  function eyeTrail(ctx, trail, cam, t) {
+  // And a short smear just behind them as they move. `trail` is where they were a moment ago, { x, y, at }, oldest first (below.js keeps it,
+  // and keeps it short: it must never reach from one of them to the next).
+  function eyeTrail(ctx, trail, cam, t, life) {
+    ctx.fillStyle = '#9a94b4';
     for (let i = 1; i < trail.length; i++) {
-      const a = trail[i - 1], b = trail[i], u = (t - b.at) / b.life; if (u >= 1) continue;
-      const n = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)))), lift = u * u * 5;
-      ctx.globalAlpha = 0.62 * (1 - u) ** 1.6; ctx.fillStyle = u < 0.25 ? '#d8d4e0' : u < 0.6 ? '#9a94b4' : '#665f86';
-      for (let k = 0; k < n && n < 14; k++) {
-        const v = k / n, x = a.x + (b.x - a.x) * v - cam, y = a.y + (b.y - a.y) * v;
-        for (const e of [-2, 2]) ctx.fillRect(Math.round(x + e + Math.sin(y * 0.3 + t * 3 + e) * u * 2), Math.round(y - lift + (e > 0 ? 2 : 0) * Math.min(1, u * 6) + Math.sin(x * 0.22 + t * 2.6 + e) * u * 2.4), 1, 1);
-      }
+      const a = trail[i - 1], b = trail[i], n = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y))));
+      ctx.globalAlpha = 0.4 * clamp(1 - (t - b.at) / life, 0, 1);
+      for (let k = 0; k < n; k++) for (const e of [-2, 2]) ctx.fillRect(Math.round(a.x + (b.x - a.x) * k / n + e - cam), Math.round(a.y + (b.y - a.y) * k / n), 1, 1);
     }
     ctx.globalAlpha = 1;
   }
