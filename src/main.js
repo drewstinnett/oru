@@ -119,7 +119,7 @@
     x.fillStyle = '#0b0814'; x.fillRect(0, H, W, BAND);
     x.fillStyle = '#ffb43a'; x.fillRect(0, H, W, 3);
     const T = G.fx.text, tw = G.fx.textWidth, right = (str, y, col, sc) => T(x, str, W - 24 - tw(str, sc), H + y, col, sc);
-    T(x, G.opts.oru + ' & ' + G.opts.name, 24, H + 16, '#fff6c8', 4);
+    T(x, G.TITLE, 24, H + 16, '#fff6c8', 4);
     const site = /github\.io$/.test(location.hostname) ? (location.hostname + location.pathname.replace(/[^/]*$/, '').replace(/\/$/, '')).toUpperCase() : '';
     if (site) T(x, site, 24, H + 54, '#8a82a8', 2);
     if (CH.stage[G.curName]) right(CH.stage[G.curName], 16, '#fff6c8', 3);
@@ -128,9 +128,9 @@
     if (G.audio) G.audio.sfx('blip');
     out.toBlob(async (blob) => {
       if (!blob) return;
-      const name = 'oru-and-ember-' + (G.curName || 'game') + '-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '.png';
+      const name = 'a-little-old-' + (G.curName || 'game') + '-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '.png';
       const file = new File([blob], name, { type: 'image/png' });
-      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: G.opts.oru + ' & ' + G.opts.name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: G.TITLE }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }, 'image/png');

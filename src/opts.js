@@ -18,6 +18,7 @@
 //                                  random, differently each load; ?random=<anything else> is a seed, so the same seed is the same game
 (function () {
   const G = (window.G = window.G || {});
+  G.TITLE = 'A LITTLE OLD'; // the game's name, on the title card and on saved pictures
   // Colours for Oru, [main, second]: skin [lit, shadowed], hair [hair, beard], tunic [fur, spots]. The defaults are the original colours,
   // which is what keeps the default game pixel-for-pixel the same. Shared with setup.html (swatches) and sprites.js (painting).
   const palettes = {

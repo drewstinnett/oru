@@ -28,7 +28,7 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
     return { name: dl.suggestedFilename(), file };
   }
   const viaKey = await grab(() => page.keyboard.press('p'));
-  check(/^oru-and-ember-valley-\d{14}\.png$/.test(viaKey.name), 'P saves a PNG named for the scene and time (' + viaKey.name + ')');
+  check(/^a-little-old-valley-\d{14}\.png$/.test(viaKey.name), 'P saves a PNG named for the scene and time (' + viaKey.name + ')');
   const viaBtn = await grab(() => page.click('#shot'));
   check(viaBtn.name.endsWith('.png'), 'the camera button saves a PNG too');
 
@@ -50,7 +50,7 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
   }, png.toString('base64'));
   check(info.colours > 12, `the frame has real scene colour (${info.colours} tones sampled)`);
   check(info.rule[0] > 200 && info.rule[1] > 140 && info.rule[2] < 100, 'the banner has its gold rule');
-  check(info.bright > 150, `the banner carries light text (${info.bright} bright pixels): the names`);
+  check(info.bright > 150, `the banner carries light text (${info.bright} bright pixels): the title`);
 
   // the landing page previews the game in an iframe: the button must not show there
   await page.goto('file://' + root + '/index.html');

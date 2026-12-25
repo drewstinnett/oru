@@ -71,7 +71,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const apath = path.join(out, 'gronk-demo-audio.webm');
   fs.writeFileSync(apath, Buffer.from(b64, 'base64'));
-  const mp4 = path.join(out, 'oru-and-ember-demo.mp4');
+  const mp4 = path.join(out, 'a-little-old-demo.mp4');
   const r = spawnSync(ffmpeg, ['-y', '-hide_banner', '-loglevel', 'error', '-i', vpath, '-itsoffset', String(audioOffset), '-i', apath,
     '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-b:a', '160k',
     '-shortest', mp4], { encoding: 'utf8' });

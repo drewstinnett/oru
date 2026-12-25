@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://drewstinnett.github.io/oru/"><img src="og.png" width="720" alt="Oru & Ember: a pixel side-scroller. Click to play in your browser."></a>
+  <a href="https://drewstinnett.github.io/oru/"><img src="og.png" width="720" alt="A Little Old: a pixel side-scroller. Click to play in your browser."></a>
 </p>
 
-<h1 align="center">Oru &amp; Ember</h1>
+<h1 align="center">A Little Old</h1>
 
 <p align="center">
   <a href="https://drewstinnett.github.io/oru/"><b>Play in your browser</b></a> &nbsp;·&nbsp;
@@ -24,7 +24,7 @@ Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `
 | Space / Up / W | jump, confirm dialogue |
 | S / Down / E | interact: pet Ember, pick them up at the river |
 | M | mute |
-| P / the camera button | save a picture of the moment to share: the frame at 4x with a banner (names, where you are, photons caught) |
+| P / the camera button | save a picture of the moment to share: the frame at 4x with a banner (the game's title, where you are, photons caught) |
 
 ## Layout
 - `index.html` the landing page (Play / Customise), `play.html` the game itself, `chapter2.html` chapter 2 (its own page, scenes in `src/ch2/`, reachable at `/chapter2.html`), `chapter3.html` chapter 3, the last (scenes in `src/ch3/`, follows chapter 2), `og.png` the link-preview image
@@ -84,7 +84,7 @@ node posters.js [name ...]                                  # render dev/posters
 node posters-check.js                                       # every poster on the front page loads, opens and pages
 node perf-check.js cel 4                                    # draw and frame times per scene with the CPU 4x slower (not in CI)
 FFMPEG=/path/to/ffmpeg node audio-check.js                 # render + measure every music track and SFX
-FFMPEG=/path/to/ffmpeg node record.js                      # bot plays the demo -> out/oru-and-ember-demo.mp4
+FFMPEG=/path/to/ffmpeg node record.js                      # bot plays the demo -> out/a-little-old-demo.mp4
 ```
 `record.js` needs a full ffmpeg (libx264 + aac). Everything under `capture/out` and `capture/shots` is gitignored.
 
