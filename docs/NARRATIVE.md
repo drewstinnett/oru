@@ -117,6 +117,10 @@ The child Oru meets is Ember again, and he is the one being decided about. Same 
 standing still builds it (`src/trust.js`, shared). They bring food and turn their back so he can eat unwatched; they are shy, or overjoyed.
 The people are slightly off (see STORY.md) and turn to look at him all together.
 
+**How long it has been** is only seen. He comes down among gutted towers, a heaved road, dead trees and dust, and it eases as he nears the gate: past it is
+the one place anyone has mended. It is long dead, not freshly burned, so that what the hunt does to it can still be worse. The way through is never in
+doubt: what he must jump is a rock like any other.
+
 **Every kindness is true the first time and something else the second.** Never pointed out:
 - *The food* was bait. *The cord* tied on him is a leash. *The one who keeps watch* over his sleep, upright and rigid like Ember after the
   snake, is facing him and not the dark.

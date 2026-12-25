@@ -11,6 +11,7 @@ const SCENES = [
   ['eruption', 'scene=valley&x=1690', 'ArrowRight:1200'], ['loss', 'scene=loss', ''], ['travelers', 'scene=travelers', ''],
   ['run', 'scene=lightrun&t=2', ''], ['rift', 'scene=lightrun&t=20', ''], ['rift-late', 'scene=lightrun&t=28', ''], ['fall', 'scene=lightrun&t=43', ''],
   ['tunnel', 'scene=lightrun&t=55', ''], ['ending', 'scene=lightrun&end=9&got=60', ''],
+  ['ch2-open', '', 'ArrowRight:1500', 'chapter2.html'], ['ch2-gate', 'x=520', 'ArrowRight:1500', 'chapter2.html'],
   ['ch2-tied', 'x=1560', '', 'chapter2.html'], ['ch2-hunt', 'scene=hunt&x=2560', 'ArrowRight:600', 'chapter2.html'], ['ch2-below', 'scene=below&x=1290', 'ArrowRight:600', 'chapter2.html'],
   ['ch2-end-turn', 'scene=unmaking', '', 'chapter2.html'], ['ch2-end-0', 'scene=unmaking&x=14', 'ArrowRight:400', 'chapter2.html'], ['ch2-end-1', 'scene=unmaking&x=38', 'ArrowRight:400', 'chapter2.html'], ['ch2-end-2', 'scene=unmaking&x=66', 'ArrowRight:400', 'chapter2.html'], ['ch2-end-3', 'scene=unmaking&x=92', 'ArrowRight:400', 'chapter2.html'], ['ch2-end-4', 'scene=unmaking&x=120', 'ArrowRight:400', 'chapter2.html'],
 ];

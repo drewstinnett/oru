@@ -41,6 +41,9 @@
     return Math.round(DAY - (cs && cs.night !== undefined ? 3 : 2) * evening * near);
   };
 
+  // How far gone the world is at x: worst where he comes down, and less and less toward the gate. Past it is the one place anyone mended.
+  const ruinAt = (x) => (x > GATE_X + 20 ? 0.1 : clamp(1.05 - Math.max(0, x - 260) / 620, 0.4, 1));
+
   const heartsAt = (x, y, n = 4) => { for (let i = 0; i < n; i++) hearts.push({ x: x + (i - (n - 1) / 2) * 6, y, vy: -16 - (i % 3) * 5, life: 1.5 }); };
   const startCs = (name, events) => { cs = { name, t: 0, done: {}, events }; };
   const runScript = (c, dt) => { c.t += dt; for (const e of c.events) if (!c.done[e.at] && c.t >= e.at) { c.done[e.at] = true; e.do(); } };
@@ -506,8 +509,9 @@
       if (shake > 0) ctx.translate(Math.round((Math.random() - 0.5) * 5 * shake), Math.round((Math.random() - 0.5) * 5 * shake));
       // dawn at the start, evening on the way to the fire, and then night
       const pp = flags.taken ? 1 : Math.max(1 - clamp(t / 40, 0, 1), clamp((g.x - 1250) / 260, 0, 1));
-      const pal = W.mixPal(W.day, W.dusk, pp);
-      W.draw(ctx, cam, pal, GROUND, { t, sun: pp < 0.85, birds: pp < 0.3, flowers: true });
+      const gone = 1 - 0.78 * clamp((g.x - 330) / 420, 0, 1);                  // the light and the air, all of it at once
+      const pal = W.mixPal(W.mixPal(W.day, W.blight, gone), W.dusk, pp * (1 - gone * 0.25));
+      W.draw(ctx, cam, pal, GROUND, { t, sun: pp < 0.85, birds: pp < 0.3 && gone < 0.4, flowers: true, ruinAt, haze: gone });
       if (pp > 0.45) {
         for (const s of stars) {
           ctx.fillStyle = Math.sin(t * 2 + s.p) > 0 ? '#fff6dc' : '#8a80b0';
@@ -516,8 +520,9 @@
         }
         ctx.globalAlpha = 1;
       }
-      C2.towers(ctx, cam, pal, GROUND, pp);
-      C2.road(ctx, cam, GROUND, 480, WORLD);
+      C2.towers(ctx, cam, pal, GROUND, pp, null, (x) => clamp(1.15 - Math.max(0, x - 200) / 560, 0.42, 1));
+      C2.wreck(ctx, cam, GROUND, 0, 600, pal, ruinAt);
+      C2.road(ctx, cam, GROUND, 600, WORLD);
       this.drawHuts(ctx);
       this.gateBack(ctx);
       this.drawFossil(ctx);

@@ -89,27 +89,66 @@
     ctx.globalAlpha = 1;
   }
 
-  // Far ruins: broken towers, bigger and nearer than the hills, grown over.
+  // Far ruins: broken towers, bigger and nearer than the hills, grown over. hurt(x): 0..1, how gutted the ones there are; at 0.3 only the
+  // crown is gone, at 1 whole floors are, and the sky shows through with the beams bent across it.
   const TOWERS = Array.from({ length: 48 }, (_, i) => ({ x: i * 96 + hash(i * 7) * 50, w: 14 + hash(i + 2) * 22, h: 36 + hash(i + 5) * 76, cut: hash(i + 8), vine: hash(i + 11) }));
-  function towers(ctx, cam, pal, ground, night, fall) { // fall(i): 0..1, how far that tower has gone over
-    const par = 0.55, col = mix(pal.mtn, '#1c1830', 0.55), hi = mix(pal.hill, '#2c3a2c', 0.4);
+  function towers(ctx, cam, pal, ground, night, fall, hurt) { // fall(i): 0..1, how far that tower has gone over
+    const par = 0.55, col = mix(pal.mtn, '#1c1830', 0.55), hi = mix(pal.hill, '#2c3a2c', 0.4), dk = mix(col, '#000000', 0.25);
     TOWERS.forEach((tw, i) => {
       const x = Math.round(tw.x - cam * par);
       if (x < -120 || x > G.W + 10) return;
-      const h = Math.round(tw.h), w = Math.round(tw.w), top = -h, f = fall ? fall(i) : 0;
-      if (f >= 1) { // down: a heap of itself
+      const h = Math.round(tw.h), w = Math.round(tw.w), top = -h, bad = hurt ? hurt(tw.x) : 0.3, f = Math.max(fall ? fall(i) : 0, bad > 0.6 && tw.vine > 0.6 ? 0.34 : 0);
+      if (f >= 1 || (bad > 0.7 && tw.cut < 0.25)) { // down: a heap of itself
         ctx.fillStyle = col; for (let j = 0; j < 5; j++) ctx.fillRect(x - h + j * Math.round(h / 5), ground - 5 - Math.round(hash(i + j) * 7), Math.round(h / 5) + 3, 14);
+        ctx.fillStyle = dk; for (let j = 0; j < 4; j++) ctx.fillRect(x - h + 6 + Math.round(j * h / 4), ground - 14 - Math.round(hash(i * 3 + j) * 6), 1, 12);   // the beams still standing out of it
         return;
       }
       ctx.save(); ctx.translate(x, ground); if (f > 0) ctx.rotate(-f * f * Math.PI / 2);
-      ctx.fillStyle = col; ctx.fillRect(0, top, w, h);
-      ctx.fillRect(2, top - 3 - Math.round(tw.cut * 5), Math.max(3, w - 9), 8);   // the broken crown
-      ctx.fillStyle = mix(col, '#000000', 0.25);
-      for (let yy = top + 6; yy < -6; yy += 9) for (let xx = 3; xx < w - 3; xx += 6) ctx.fillRect(xx, yy, 2, 3); // dark windows
-      ctx.fillStyle = hi; ctx.fillRect(0, top + 2, 2, Math.round(h * tw.vine)); ctx.fillRect(w - 3, top + 4, 3, Math.round(h * tw.vine * 0.6)); // the green coming down
-      if (night > 0.5 && tw.cut > 0.7) { ctx.fillStyle = '#ffb24a'; ctx.globalAlpha *= 0.8; ctx.fillRect(4, top + 12, 2, 3); } // a lit window: someone is home
+      for (let yy = top, k = 0; yy < 0; yy += 9, k++) { // floor by floor
+        const fh = Math.min(9, -yy), r = hash(i * 17 + k * 3), up = 1 - k * 9 / h, gone = bad > 0.35 && r < (bad - 0.25) * (0.35 + up * 0.75);
+        ctx.fillStyle = col;
+        if (!gone) { ctx.fillRect(0, yy, w, fh); ctx.fillStyle = dk; if (yy > top && yy < -8) for (let xx = 3; xx < w - 3; xx += 6) ctx.fillRect(xx, yy + 6, 2, 3); continue; }   // dark windows
+        const side = hash(i * 5 + k) < 0.5, keep = Math.round(w * (0.2 + hash(i + k * 7) * 0.35));
+        ctx.fillRect(side ? 0 : w - keep, yy, keep, fh); ctx.fillRect(side ? w - 2 : 0, yy, 2, fh);                                  // one side, and one column
+        ctx.fillRect(0, yy + fh - 1, w, 1); if (r > 0.12) for (let q = 0; q < w - keep; q += 2) ctx.fillRect(side ? keep + q : q, yy + 1 + Math.round(q * 0.4 * (r > 0.3 ? 1 : 0.5)) % 8, 2, 1); // the floor, and a beam sagging across the hole
+      }
+      ctx.fillStyle = col; for (let q = 0; q < w; q += 3) { const n = Math.round(hash(i * 3 + q) * (4 + bad * 9)); ctx.fillRect(q, top - n, hash(q + i) < bad * 0.6 ? 1 : 3, n); }   // the broken crown
+      const g = 1 - Math.max(0, bad - 0.3);                                                                                          // the green coming down: less of it where nothing lives
+      ctx.fillStyle = hi; ctx.fillRect(0, top + 2, 2, Math.round(h * tw.vine * g)); ctx.fillRect(w - 3, top + 4, 3, Math.round(h * tw.vine * 0.6 * g));
+      if (night > 0.5 && tw.cut > 0.7 && bad < 0.6) { ctx.fillStyle = '#ffb24a'; ctx.globalAlpha *= 0.8; ctx.fillRect(4, top + 12, 2, 3); } // a lit window: someone is home
       ctx.restore();
     });
+  }
+
+  // Where nobody has mended it: the old road heaved up in slabs, its own rubble along it, and what was left standing on it. Nothing here
+  // is in his way; what he has to jump is a rock like any other (drawSolids).
+  const HULKS = [[128, 0], [322, 1], [508, 0]];
+  function wreck(ctx, cam, ground, x0, x1, pal, k) { // k(x): how bad it is there
+    const rust = mix('#7a4a34', pal.dirt, 0.35), rustHi = mix('#a8683e', pal.dirt, 0.3), dark = mix('#241c24', pal.mtn, 0.15);
+    HULKS.forEach(([wx, kind]) => { // on the far side of the road, sunk to the axles
+      const x = Math.round(wx - cam), y = ground + 1; if (x < -50 || x > G.W + 50) return;
+      ctx.fillStyle = rust; ctx.fillRect(x - 19, y - 7, 38, 8); ctx.fillRect(x - 11 + kind * 5, y - 13, 19, 6); ctx.fillRect(x - 21, y - 5, 3, 5);
+      ctx.fillStyle = rustHi; ctx.fillRect(x - 19, y - 7, 12, 1); ctx.fillRect(x + 9, y - 7, 8, 1); ctx.fillRect(x - 11 + kind * 5, y - 13, 19, 1);
+      ctx.fillStyle = dark; ctx.fillRect(x - 9 + kind * 5, y - 11, 6, 4); ctx.fillRect(x - 1 + kind * 5, y - 11, 7, 4); ctx.fillRect(x - 15, y - 3, 7, 4); ctx.fillRect(x + 7, y - 3, 7, 4); ctx.fillRect(x + 1, y - 5, 4, 2);
+      ctx.fillStyle = pal.dirt; for (let i = 0; i < 44; i++) { const h = Math.round(1.5 + Math.sin(i * 0.3 + kind) * 1.5 + hash(i + wx)); ctx.fillRect(x - 22 + i, y + 1 - h, 1, h); }
+      ctx.fillStyle = pal.grass; [-14, 3, 15].forEach((d) => { ctx.fillRect(x + d, y - 9, 1, 4); ctx.fillRect(x + d + 1, y - 7, 1, 3); });                    // it grows through them now
+    });
+    for (let i = 0, x = x0; x < x1; i++) { // slabs, each one tipped its own way, with the ground showing between
+      const w = 17 + Math.round(hash(i * 1.9) * 14), bad = k(x), sx = Math.round(x - cam); x += w + 1 + Math.round(hash(i + 3) * 7 * bad);
+      if (sx > G.W || sx + w < 0 || hash(i * 7.7) < bad * 0.22) continue;
+      const tilt = (hash(i * 4.1) - 0.5) * 0.34 * bad, lift = hash(i * 2.7) * 2 * bad;
+      for (let q = 0; q < w; q++) {
+        const px = sx + q, y = Math.round(ground + 2 - lift + (q - w / 2) * tilt), crack = Math.abs(q - w * (0.3 + hash(i) * 0.4)) < 0.6;
+        ctx.fillStyle = crack ? '#2c2834' : '#4a4656'; ctx.fillRect(px, y, 1, 7); if (!crack) { ctx.fillStyle = '#5e5a6a'; ctx.fillRect(px, y, 1, 1); }
+        if (q > 4 && q < 13 && i % 2) { ctx.fillStyle = '#85784e'; ctx.fillRect(px, y + 3, 1, 1); }
+      }
+    }
+    for (let i = 0; x0 + i * 13 < x1; i++) { // rubble
+      const wx = x0 + i * 13 + hash(i * 3.3) * 11, x = Math.round(wx - cam); if (x < -8 || x > G.W + 4 || hash(i * 5.9) > k(wx)) continue;
+      const s = 2 + Math.round(hash(i * 2.1) * 3), y = ground + 1 + (i % 3) * 4;
+      ctx.fillStyle = '#3e3a48'; ctx.fillRect(x, y - s + 1, s + 1, s); ctx.fillStyle = '#6c6876'; ctx.fillRect(x, y - s + 1, s, 1);
+      if (hash(i) > 0.8) { ctx.fillStyle = rust; ctx.fillRect(x + 1, y - s - 5, 1, 6); ctx.fillRect(x + 2, y - s - 6, 2, 1); }                                // a bent rod
+    }
   }
 
   function hut(ctx, x, ground, k, col, i, open) {
@@ -174,5 +213,5 @@
   // A curled animal: the shape these people see in the stars, and the shape the light makes in the heart of the machine.
   const CURL = [[0, 10], [8, 4], [17, 2], [26, 6], [31, 14], [30, 23], [23, 29], [15, 28], [11, 22], [14, 17], [-6, 14], [-2, 8], [-9, 21]];
 
-  G.ch2 = { hue, person, CURL, light, aura, stream, flame, towers, hut, road, ash, cord, eye, glyph };
+  G.ch2 = { hue, person, CURL, light, aura, stream, flame, towers, wreck, hut, road, ash, cord, eye, glyph };
 })();

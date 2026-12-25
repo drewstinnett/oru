@@ -24,6 +24,13 @@
     canopy: '#2a3b39', trunk: '#2a2220', grass: '#41604a', grassHi: '#547258', dirt: '#4a3a34',
     rock: '#5a5a66', cloud: '#505872', sun: '#7d86a0', water: '#2a3c58',
   };
+  // The far future: long dead, not freshly burned. Dust in the air, the green gone to straw.
+  const blight = {
+    sky: ['#7e8a94', '#979d9c', '#b2ac9c', '#c8b698', '#d4b88a'],
+    mtn: '#86828c', mtnHi: '#a09a9c', volc: '#6a6270', hill: '#8a8060', hillDk: '#726a4e',
+    canopy: '#66653f', trunk: '#4a3e38', grass: '#85804a', grassHi: '#a89e5e', dirt: '#77604a',
+    rock: '#8e867e', cloud: '#bcb0a2', sun: '#f0d6a4', water: '#6a7a78',
+  };
   const KEYS = ['mtn', 'mtnHi', 'volc', 'hill', 'hillDk', 'canopy', 'trunk', 'grass', 'grassHi', 'dirt', 'rock', 'cloud', 'sun', 'water'];
 
   // t is quantised so the baked-tree cache stays small.
@@ -68,6 +75,18 @@
   function trees(pal) {
     const k = pal.canopy + pal.trunk;
     return treeCache[k] || (treeCache[k] = bakeTrees(pal));
+  }
+
+  // What is left of them where everything died: a bare one, a snapped one, a stump.
+  const deadCache = {};
+  function deadTrees(pal) {
+    if (deadCache[pal.trunk]) return deadCache[pal.trunk];
+    const tr = ramp(mix(pal.trunk, '#8a8078', 0.22)), out = [];
+    const make = (w, h, caps) => { const p = new Painter(w, h); caps.forEach((c) => p.cap(...c, tr)); out.push(p.bake()); };
+    make(44, 60, [[22, 59, 21, 26, 2.6], [21, 30, 24, 8, 1.6], [22, 34, 9, 20, 1.3], [9, 20, 5, 11, 0.8], [22, 24, 34, 13, 1.2], [34, 13, 40, 11, 0.7], [23, 16, 17, 5, 0.8], [33, 14, 34, 5, 0.6]]);
+    make(44, 40, [[14, 39, 15, 16, 2.8], [15, 16, 13, 12, 1.4], [16, 17, 18, 11, 1], [17, 17, 36, 32, 1.8], [36, 32, 42, 38, 1], [30, 27, 36, 24, 0.7]]);   // snapped, its top hanging
+    make(20, 14, [[10, 13, 10, 6, 3], [8, 6, 7, 3, 1], [12, 6, 13, 2, 0.9]]);
+    return (deadCache[pal.trunk] = out);
   }
 
   // ---- primitives -------------------------------------------------------------
@@ -182,11 +201,12 @@
     }
 
     // trees and bushes
-    const tr = trees(pal);
+    const tr = trees(pal), ruin = opts.ruinAt, dead = ruin && deadTrees(pal); // ruinAt(x): 0..1, how far gone the world is there (chapter 2)
+    if (opts.haze > 0) { [[60, 0.5], [40, 0.7], [22, 1]].forEach(([h, k]) => { ctx.globalAlpha = opts.haze * 0.22 * k; ctx.fillStyle = pal.sky[4]; ctx.fillRect(0, ground - h - 14, W, h + 14); }); ctx.globalAlpha = 1; }
     for (let i = -1; i < 11; i++) {
       const base = Math.floor((cam * 0.7) / 80) + i;
       const kind = Math.floor(hash(base + 3) * 3);
-      const spr = tr[kind];
+      const spr = ruin && hash(base + 21) < ruin((base * 80 - 160) / 0.7 + 160) * 1.1 ? dead[kind] : tr[kind]; // by where it is when he is beside it
       const tx = base * 80 + hash(base) * 40 - cam * 0.7;
       ctx.drawImage(spr.r, Math.round(tx - spr.w / 2), ground - spr.h + 2 - (kind === 2 ? 0 : 0), spr.w, spr.h);
     }
@@ -197,7 +217,9 @@
     const dirtDk = mix(pal.dirt, '#1a0c20', 0.28), dirtHi = mix(pal.dirt, '#ffe8c0', 0.16);
     for (let x = 0; x < W; x++) {
       const wx = Math.floor(x + cam);
-      ctx.fillStyle = pal.grass; ctx.fillRect(x, ground, 1, 4);
+      const bare = ruin && hash(Math.floor(wx / 9 + Math.sin(wx * 0.3) * 0.4) * 3.1) < ruin(wx) * 0.75; // worn through to the dust
+      ctx.fillStyle = bare ? dirtDk : pal.grass; ctx.fillRect(x, ground, 1, bare ? 2 : 4);
+      if (bare) { ctx.fillStyle = dirtHi; ctx.fillRect(x, ground, 1, 1); if (hash(wx * 2.3) > 0.9) { ctx.fillStyle = pal.rock; ctx.fillRect(x, ground - 1, 2, 1); } continue; }
       ctx.fillStyle = pal.grassHi; ctx.fillRect(x, ground, 1, 1);
       if (hash(wx * 1.7) > 0.55) ctx.fillRect(x, ground - 1, 1, 1 + (hash(wx) > 0.85 ? 1 : 0));
       ctx.fillStyle = mix(pal.grass, '#1a0c20', 0.3); ctx.fillRect(x, ground + 4, 1, 1);
@@ -208,7 +230,7 @@
         ctx.fillStyle = hash(wx) > 0.5 ? dirtHi : dirtDk; ctx.fillRect(x, py, 2, 1);
         ctx.fillStyle = dirtDk; ctx.fillRect(x, py + 1, 2, 1);
       }
-      if (opts.flowers !== false && hash(wx + 77) > 0.975) {
+      if (opts.flowers !== false && hash(wx + 77) > 0.975 && !(ruin && ruin(wx) > 0.3)) {
         const c = ['#ff6a9a', '#ffe36a', '#ffffff', '#b48aff'][Math.floor(hash(wx + 5) * 4)];
         ctx.fillStyle = pal.grass; ctx.fillRect(x, ground - 2, 1, 2);
         ctx.fillStyle = c; ctx.fillRect(x - 1, ground - 4, 3, 1); ctx.fillRect(x, ground - 5, 1, 3);
@@ -325,5 +347,5 @@
     ctx.globalAlpha = 1;
   }
 
-  G.world = { shadow, glow, day, warm: day, dusk, storm, mixPal, draw, drawSolids, fore, river, fire, smoke, rain, ellFill };
+  G.world = { blight, shadow, glow, day, warm: day, dusk, storm, mixPal, draw, drawSolids, fore, river, fire, smoke, rain, ellFill };
 })();
