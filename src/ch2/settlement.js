@@ -125,7 +125,7 @@
         fleeing: 0, anim: 0, speed: 0, prevX: 253, onGround: true, lookT: 0, lookCd: 0, idle: 0, batLove: 0, sprite: null };
       // the others: where they stand and what they are doing. The children's game is the echo; nobody remarks on it.
       folks = [
-        { kind: 'elder', x: GATE_X + 70, y: GROUND, dir: -1, pose: 'idle' },
+        { kind: 'elder', x: GATE_X + 176, y: GROUND, dir: -1, pose: 'idle' },
         { kind: 'kidB', x: 880, y: GROUND, dir: 1, pose: 'swat', game: 'a' },
         { kind: 'kidC', x: 902, y: GROUND, dir: -1, pose: 'wary', game: 'b' },
         { kind: 'mender', x: FOSSIL_X + 44, y: GROUND, dir: -1, pose: 'point' },
@@ -212,7 +212,7 @@
     updateOru(dt, I) {
       let move = cs ? 0 : (I.right ? 1 : 0) - (I.left ? 1 : 0);
       // the gate is shut until the child opens it: nobody walks into a place that has not asked them in
-      if (!flags.open && g.x >= GATE_X - 12 && move > 0) move = 0;
+      if (!flags.open && g.x >= GATE_X - 28 && move > 0) move = 0;
       g.vx = move * 70;
       if (move) { g.dir = move; g.anim += dt * 8; }
       if (!cs && I.jumpPressed && g.onGround) { g.vy = -190; sfx('jump'); }
@@ -258,7 +258,7 @@
         kid.lookCd = 5; kid.lookT = 0;
         if (Math.random() < 0.28) { // too much happiness at once: they hop round him, and whoever is near joins in
           kid.joy = 1.8; kid.joyHop = 0; heartsAt(kid.x, kid.y - 26, 4); sfx('chime');
-          folks.forEach((f) => { if (Math.abs(f.x - g.x) < 170 && !f.keeper) f.joy = 1.4 + hash(f.x) * 0.8; });
+          folks.forEach((f) => { if (flags.through && Math.abs(f.x - g.x) < 170 && !f.keeper) f.joy = 1.4 + hash(f.x) * 0.8; });
         } else kid.backoff = 0.7;
       }
       if (bond >= 2 && Math.abs(g.vx) < 1 && g.onGround && Math.abs(dx) < 70 && !cs) {
@@ -311,38 +311,48 @@
     // ---- drawing -------------------------------------------------------------------
     draw(ctx) { this.drawScene(ctx); },
 
-    // The gate: a rusted frame from the old world with cloth hung in it, shut until the child draws it aside. Drawn in two layers: the
-    // cloth goes behind the people, the frame goes in front of them, so that he is seen to walk under it.
-    gateBack(ctx, wx) {
-      const x = Math.round(wx - cam);
-      if (x < -50 || x > G.W + 50) return;
-      const open = flags.open ? clamp((t - (flags.openT || (flags.openT = t))) / 1.2, 0, 1) : 0;
-      const cw = Math.round(22 * (1 - open));
-      ctx.fillStyle = '#2f9aa0'; ctx.fillRect(x - 10, GROUND - 68, cw, 68);
-      ctx.fillStyle = '#f2d9a0'; ctx.fillRect(x - 10, GROUND - 68, cw, 2); ctx.fillRect(x - 10, GROUND - 8, cw, 2);
-      if (open > 0) { ctx.fillStyle = '#2f9aa0'; ctx.fillRect(x - 12, GROUND - 68, 3, 40); ctx.fillRect(x + 9, GROUND - 68, 3, 40); }   // drawn aside
-      for (let i = 0; i < 4; i++) { ctx.fillStyle = ['#c8562a', '#e8c24a', '#2f9aa0', '#f2d9a0'][i]; ctx.fillRect(x - 16 + i * 10, GROUND - 68, 2, 9 + (i % 2) * 4); } // tied scraps
+    // The gate: a rusted frame from the old world, standing across the road, so that it is seen at an angle: one post on the far side of
+    // the road and behind everyone, the other on the near side and in front of them, and the way through runs between the two.
+    // At u = 0 the near post, at u = 1 the far one: where that part of the frame is on screen, its top and its foot.
+    gateAt(u) { return [Math.round(GATE_X - cam - 16 + 31 * u), Math.round(GROUND - 80 + 8 * u), Math.round(GROUND + 9 - 10 * u)]; },
+    gatePost(ctx, u, w) {
+      const [x, y0, y1] = this.gateAt(u);
+      ctx.fillStyle = u ? '#5e2c1c' : '#7a3a22'; ctx.fillRect(x, y0, w, y1 - y0); ctx.fillStyle = u ? '#8a4a2c' : '#b8643a'; ctx.fillRect(x, y0, 1, y1 - y0);
+      ctx.fillStyle = '#c8562a'; ctx.fillRect(x, y0 + 34 - u * 14, w, 3);                                                                     // rust through
+      ctx.fillStyle = '#3a7a3e'; ctx.fillRect(x + (u ? w - 1 : -1), y0 + 14, 2, 26);                                                          // vines
+      ctx.fillStyle = u ? '#4a4656' : '#5e5a6c'; ctx.fillRect(x - 2, y1 - 2, w + 4, 3); ctx.fillStyle = '#6e6a7e'; ctx.fillRect(x - 2, y1 - 2, w + 4, 1);   // its footing
     },
-    gateFront(ctx, wx) {
-      const x = Math.round(wx - cam);
-      if (x < -50 || x > G.W + 50) return;
-      const post = '#7a3a22', hi = '#b8643a';
-      ctx.fillStyle = post; ctx.fillRect(x - 15, GROUND - 74, 4, 76); ctx.fillRect(x + 12, GROUND - 74, 4, 76); ctx.fillRect(x - 17, GROUND - 76, 36, 5);
-      ctx.fillStyle = hi; ctx.fillRect(x - 15, GROUND - 74, 1, 76); ctx.fillRect(x - 17, GROUND - 76, 36, 1);
-      ctx.fillStyle = '#c8562a'; ctx.fillRect(x - 15, GROUND - 40, 4, 3); ctx.fillRect(x + 12, GROUND - 58, 4, 3);                // rust through
-      ctx.fillStyle = '#3a7a3e'; ctx.fillRect(x - 16, GROUND - 56, 2, 26); ctx.fillRect(x + 14, GROUND - 66, 2, 22);             // vines
-      ctx.globalAlpha = 0.3; ctx.fillStyle = '#120818'; ctx.fillRect(x - 11, GROUND - 71, 23, 4); ctx.globalAlpha = 1;            // the shadow under the lintel
+    gateBack(ctx) {
+      const X = GATE_X - cam;
+      if (X < -50 || X > G.W + 50) return;
+      const open = flags.open ? clamp((t - (flags.openT || (flags.openT = t))) / 1.2, 0, 1) : 0;
+      this.gatePost(ctx, 1, 4);
+      for (let i = 0; i < 31; i++) {                                                                                                          // the cloth, drawn aside to the far post
+        const u = i / 31, [x, y0, y1] = this.gateAt(u); if (u < open * 0.84) continue;
+        const h = y1 - y0 - 10; ctx.fillStyle = Math.sin(i * (0.9 + open)) > 0.3 ? '#28868c' : '#2f9aa0'; ctx.fillRect(x, y0 + 5, 1, h);
+        ctx.fillStyle = '#f2d9a0'; ctx.fillRect(x, y0 + 5, 1, 2); ctx.fillRect(x, y0 + h - 2, 1, 2);
+      }
+    },
+    gateFront(ctx) {
+      const X = GATE_X - cam;
+      if (X < -50 || X > G.W + 50) return;
+      this.gatePost(ctx, 0, 5);
+      for (let i = -3; i < 37; i++) {                                                                                                         // the lintel, over his head
+        const [x, y] = this.gateAt(i / 31);
+        ctx.fillStyle = '#7a3a22'; ctx.fillRect(x, y - 3, 1, 6); ctx.fillStyle = '#b8643a'; ctx.fillRect(x, y - 3, 1, 1); ctx.fillStyle = '#4e2416'; ctx.fillRect(x, y + 2, 1, 1);
+      }
+      for (let i = 0; i < 4; i++) { const [x, y] = this.gateAt(0.2 + i * 0.2); ctx.fillStyle = ['#c8562a', '#e8c24a', '#2f9aa0', '#f2d9a0'][i]; ctx.fillRect(x, y + 3, 2, 7 + (i % 2) * 4); } // tied scraps
     },
 
-    // Until he is under the frame, nothing beyond it is to be seen: a fog stands where the settlement is. It thins over a second
-    // once he is through.
+    // Until he is through the frame, nothing beyond it is to be seen: a fog stands where the settlement is, right down to the road, and
+    // nobody is drawn inside it. It thins over a second once he is through.
     drawFog(ctx, pal) {
       const a = flags.through ? 1 - clamp((t - flags.throughAt) / 1.2, 0, 1) : 1;
       if (a <= 0) return;
-      const x0 = Math.round(GATE_X + 26 - cam);
+      const x0 = Math.round(GATE_X + 26 - cam), h = GROUND + 2;
       ctx.fillStyle = pal.sky[4];
-      for (let i = 0; i < 12; i++) { ctx.globalAlpha = a * 0.97 * ((i + 1) / 12); ctx.fillRect(x0 + i * 4, 0, 4, GROUND - 2); } // it thickens over the first few pixels
-      ctx.globalAlpha = a * 0.97; ctx.fillRect(x0 + 48, 0, G.W, GROUND - 2);
+      for (let i = 0; i < 12; i++) { ctx.globalAlpha = a * ((i + 1) / 12); ctx.fillRect(x0 + i * 4, 0, 4, h); } // it thickens over the first few pixels
+      ctx.globalAlpha = a; ctx.fillRect(x0 + 48, 0, G.W, h);
       ctx.globalAlpha = 1;
     },
 
@@ -465,7 +475,7 @@
       C2.towers(ctx, cam, pal, GROUND, pp);
       C2.road(ctx, cam, GROUND, 480, WORLD);
       this.drawHuts(ctx);
-      this.gateBack(ctx, GATE_X);
+      this.gateBack(ctx);
       this.drawFossil(ctx);
       this.drawDrawing(ctx);
       this.drawOldDrawing(ctx);
@@ -473,7 +483,7 @@
       W.drawSolids(ctx, solids, cam, pal);
       if (cs && cs.food) G.drawSpr(ctx, G.spr.food, cs.food.x - cam, GROUND + 1, 1);
 
-      for (const f of folks) {
+      if (flags.through) for (const f of folks) {
         const S = G.spr2.get(f.kind);
         W.shadow(ctx, f.x - cam, f.y + 1, 9);
         C2.person(ctx, S[f.joy > 0 ? (f.onGround ? 'happy' : 'hop') : f.pose], f.x - cam, f.y + 1, f.dir, t, flags.taken);
@@ -487,7 +497,7 @@
       // what they see in him: it lifts off him near the fire, and plainly when the word is said
       const near = clamp((g.x - (FIRE_X - 260)) / 180, 0, 1), shine = cs && cs.shine !== undefined ? clamp((cs.t - cs.shine) / 0.6, 0, 1) * clamp((cs.shine + 5 - cs.t) / 2, 0, 1) : 0;
       if (near > 0) C2.aura(ctx, g.x - cam, g.y - 14, t, 0.35 * near + 0.65 * Math.max(shine, flags.taken ? 1 : 0));
-      this.gateFront(ctx, GATE_X);
+      this.gateFront(ctx);
       W.fore(ctx, cam, pal, GROUND, t);
       for (const h of hearts) { ctx.globalAlpha = clamp(h.life, 0, 1); G.drawSpr(ctx, G.spr.heart, h.x - cam, h.y, 1); }
       ctx.globalAlpha = 1;

@@ -54,9 +54,11 @@ const CASES = {
     ok(await p.step(12, "G.dbg.cs() && G.dbg.cs().name === 'give'"), 'standing still at a distance should earn trust and start the meal');
     ok(await p.step(60, 'G.dbg.flags().fed && G.dbg.flags().open'), 'the meal should end with the gate opened');
     ok(await p.get('!G.dbg.flags().through'), 'nothing beyond the gate should be revealed before he is under it');
-    await p.hold('right');
+    await p.hold('right'); await p.step(15, 'G.dbg.oru().x > 630');
+    ok(await p.get("Object.keys(window.__who).join() === 'kid'"), 'and nobody seen in the fog, only the child beside him');
     ok(await p.get('window.__open === false'), 'by day the third eye should be closed');
     ok(await p.step(15, 'G.dbg.flags().through'), 'passing under the gate should reveal the settlement');
+    await p.step(0.2); ok(await p.get('window.__who.elder'), 'and the first of them is waiting there');
   }],
   'the cord, the word, the sleep, the waking': ['x=1400', async (p, ok) => {
     await p.hold('right');

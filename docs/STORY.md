@@ -77,7 +77,8 @@ Jump to a part: `?x=1420` the cord, `?x=1560` tied, `?scene=hunt` (`&x=`), `?sce
 - **They descend from the travelers.** Mostly human, with what is left of them: a third eye (closed by day, open from the night they turn), colour under
   the skin, hair that floats (`bakeAll` in `people.js`, `person` in `shared.js`). Open: did the travelers stay, and is the machine theirs, or built to follow
   them? "The vehicle they could not drive themselves" (below) may be the same question.
-- **The gate** is a threshold: nothing beyond it is shown until he is under the frame, then the fog lifts and they all turn.
+- **The gate** is a threshold: it stands across the road, one post nearer than him and one further, so that he goes through the middle of it.
+  Nothing and nobody beyond it is shown until he has, then the fog lifts and they all turn.
 - **The one word** is the animal's own name (whatever the player chose), said by the child at the cord, pointing at his chest.
 - Dropped: the first ending (a light in a second gate, the child left behind), which shipped for a few hours on 2026-12-24.
 - **Next:** chapter 3 begins with that warm star coming back, which makes this ending the beginning (see "Where the chase leads").
