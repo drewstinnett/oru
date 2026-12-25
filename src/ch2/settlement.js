@@ -8,7 +8,7 @@
 //
 // Beats: arrival at dawn -> the child, and food left out that he takes only once their back is turned -> the gate opens -> the settlement
 // (a fossil, a kept fire, a drawing, children playing a game they cannot explain) -> the cord, and the one word -> he sleeps -> he wakes
-// tied at the fire -> he pulls free, and runs (hunt.js). See docs/STORY.md "Level 2". The text budget for this chapter is one word.
+// tied at the fire -> the elder loosens the knot, he pulls free, and runs (hunt.js). See docs/STORY.md "Level 2". The text budget for this chapter is one word.
 (function () {
   const G = (window.G = window.G || {});
   G.scenes = G.scenes || {};
@@ -29,6 +29,17 @@
   const groundAt = () => GROUND;
 
   let g, kid, folks, cam, t, cs, flags, bond, hearts, stars, strain, shake, flash;
+
+  // How much of someone is left (see people.js). The fire takes it: by day only from the one who sits beside it, in the evening from anyone
+  // who comes near, and on the night they turn, all of it, while he watches. The elder alone keeps theirs, and is the one who helps.
+  const leftOf = (f) => {
+    const { DAY, FULL } = G.spr2;
+    if (f.kind === 'elder') return flags.taken ? FULL : DAY;
+    if (flags.taken) return Math.round(3 * (1 - clamp((t - flags.takenAt - 1.4) / 3.2, 0, 1)));
+    if (f.keeper) return cs && cs.night !== undefined ? 1 : 2;
+    const evening = clamp((g.x - 1250) / 260, 0, 1), near = clamp(1.15 - Math.abs(f.x - FIRE_X) / 200, 0, 1);
+    return Math.round(DAY - (cs && cs.night !== undefined ? 3 : 2) * evening * near);
+  };
 
   const heartsAt = (x, y, n = 4) => { for (let i = 0; i < n; i++) hearts.push({ x: x + (i - (n - 1) / 2) * 6, y, vy: -16 - (i % 3) * 5, life: 1.5 }); };
   const startCs = (name, events) => { cs = { name, t: 0, done: {}, events }; };
@@ -129,7 +140,7 @@
         { kind: 'kidB', x: 880, y: GROUND, dir: 1, pose: 'swat', game: 'a' },
         { kind: 'kidC', x: 902, y: GROUND, dir: -1, pose: 'wary', game: 'b' },
         { kind: 'mender', x: FOSSIL_X + 44, y: GROUND, dir: -1, pose: 'point' },
-        { kind: 'elder', x: 1150, y: GROUND, dir: 1, pose: 'idle' },
+        { kind: 'keeper', x: 1150, y: GROUND, dir: 1, pose: 'idle' },
         { kind: 'keeper', x: FIRE_X + 66, y: GROUND, dir: -1, pose: 'sit', keeper: true },
         { kind: 'mender', x: 1980, y: GROUND, dir: -1, pose: 'idle' },
       ].map((f) => Object.assign({ vy: 0, joy: 0, hopT: 0, onGround: true, vx: 0 }, f));
@@ -152,13 +163,39 @@
       cs = null; flags.taken = true; flags.takenAt = t; strain = 0;
       Object.assign(g, { x: TIED_X, y: GROUND, vx: 0, dir: -1, sprite: 'sitSleep' });
       Object.assign(kid, { x: TIED_X + 36, y: GROUND, vx: 0, dir: -1, state: 'cs', sprite: 'idle', joy: 0, swipe: 0, backoff: 0 }); kid.prevX = kid.x;
-      [-96, -74, -52, -34, 108, 126, 146].forEach((dx, i) => Object.assign(folks[i], { x: FIRE_X + dx, y: GROUND, dir: dx > 50 ? -1 : 1, pose: 'idle', game: null, keeper: false, joy: 0 }));
+      // the others across the fire from him, the child on his side of it, between him and the way out; and the elder, apart from all of them
+      const [elder, ...rest] = folks, calm = { y: GROUND, pose: 'idle', game: null, keeper: false, joy: 0, v: 0 };
+      rest.forEach((f, i) => Object.assign(f, calm, { x: FIRE_X - 32 - i * 18, dir: 1 }));
+      Object.assign(elder, calm, { x: FIRE_X + 132, dir: -1 });
+      // paint what the next few seconds need now, while it is black, rather than one at a time in front of the player
+      const paint = (kind, poses, ks) => poses.forEach((p) => [G.spr2.get(kind)[p]].flat().forEach((s) => ks.forEach((k) => { for (let n = 0; n < (k < G.spr2.DAY ? 1 : G.spr2.BANDS); n++) s.at(n, k); })));
+      new Set(rest.map((f) => f.kind).concat('kid')).forEach((k) => paint(k, ['idle'], [0, 1, 2, 3]));
+      paint('elder', ['idle', 'walk', 'give', 'tie', 'hold'], [G.spr2.FULL]);
       G.audio && G.audio.scene('machine');
     },
 
     // Tied, he can only pull. Holding away from the fire strains the cord until it goes; standing still, or giving in to it, lets it
     // slacken, and the light goes on running out of him. Nobody touches him: they only watch. No prompt.
+    // The knot is another matter: the elder comes to the post and works it loose, and only then can it give.
+    updateElder(dt) {
+      const e = folks[0], since = t - flags.takenAt, was = e.x;
+      if (flags.snapped) e.pose = 'hold', e.dir = -1;                         // and stands in the way of all the rest
+      else if (since > 1.8) {
+        e.x = Math.max(POST_X + 15, e.x - 34 * dt); e.dir = -1;
+        if (e.x === POST_X + 15 && !flags.loose) {
+          flags.atKnot = flags.atKnot || t; e.pose = Math.floor(t * 3.5) % 2 ? 'give' : 'tie';
+          if (t - flags.atKnot > 1.8) { flags.loose = true; flags.looseAt = t; sfx('blip'); }
+        } else if (flags.loose) e.pose = 'idle';
+      }
+      e.v = (e.x - was) / Math.max(dt, 0.001);
+      folks.forEach((f, i) => { // they start after him all together, and all together they are stopped
+        if (!i) return;
+        const to = flags.snapped && t - flags.snapAt > 0.25 ? POST_X - 6 - i * 13 : f.x, step = clamp(to - f.x, 0, 90 * dt); f.x += step; f.v = step / Math.max(dt, 0.001);
+      });
+    },
+
     updateTied(dt, I) {
+      this.updateElder(dt);
       const awake = t - flags.takenAt > 2.6, pull = awake && !flags.snapped && I.right;
       if (awake && (I.right || I.left || I.jumpPressed)) flags.up = true;
       g.sprite = flags.up || flags.snapped ? null : t - flags.takenAt > 1.6 ? 'sit' : 'sitSleep';
@@ -169,14 +206,14 @@
         return;
       }
       C2.light.lose(dt * (pull ? 0.5 : 1.1));
-      strain = clamp(strain + dt * (pull ? 0.36 : -0.5), 0, 1);
+      strain = clamp(strain + dt * (pull ? 0.42 : -0.5), 0, flags.loose ? 1 : 0.55);
       if (flags.up) g.dir = pull ? 1 : I.left ? -1 : g.dir;
       g.vx = 0; g.x = TIED_X + strain * 13 + (pull ? Math.sin(t * 30) * 0.6 : 0);
       if (pull) { g.anim += dt * 7; shake = Math.max(shake, strain * 0.25); if (Math.floor(t * 2.2) !== Math.floor((t - dt) * 2.2)) sfx('blipLow'); }
       if (strain >= 1) {
         flags.snapped = true; flags.snapAt = t; shake = 1; flash = 0.7; sfx('hit'); sfx('hiss');
         kid.sprite = 'grab'; kid.dir = -1;                                  // the first to move is the one who fed him
-        folks.forEach((f) => { f.pose = 'grab'; f.dir = g.x >= f.x ? 1 : -1; });
+        folks.slice(1).forEach((f) => { f.pose = 'grab'; f.dir = 1; });
       }
     },
 
@@ -206,7 +243,7 @@
         flags.through = true; flags.throughAt = t; sfx('chime');
         folks.forEach((f) => { f.lag = 0.6; });                                   // everyone turns to look at him, together
       }
-      cam = clamp(g.x - 130, 0, WORLD - G.W);
+      cam = clamp(g.x - (flags.taken ? 186 : 130), 0, WORLD - G.W);
     },
 
     updateOru(dt, I) {
@@ -291,7 +328,7 @@
         const dx = g.x - f.x;
         // They turn to watch the stranger, and every one of them turns after the same pause, so that they turn together: a person who
         // sees him a moment before the rest, and looks first, is exactly what is missing. (The child alone is quick and their own.)
-        if (!f.game && !f.keeper && !flags.snapped && Math.abs(dx) < 230 && f.joy <= 0) {
+        if (!f.game && !f.keeper && !flags.taken && Math.abs(dx) < 230 && f.joy <= 0) {
           const want = dx >= 0 ? 1 : -1;
           if (want === f.dir) f.lag = 0.6;
           else { f.lag = (f.lag === undefined ? 0.6 : f.lag) - dt; if (f.lag <= 0) { f.dir = want; f.lag = 0.6; } }
@@ -450,7 +487,7 @@
       const gr = ctx.createRadialGradient(fx, fy, 6, fx, fy, r);
       gr.addColorStop(0, 'rgba(4,3,10,0.15)'); gr.addColorStop(0.8, 'rgba(4,3,10,1)'); gr.addColorStop(1, 'rgba(4,3,10,1)');
       ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.fillRect(0, 0, G.W, G.H); ctx.restore();
-      if (cs.eyes !== undefined) { // coming on in the dark, one of them after another. By day there were two eyes to a face
+      if (cs.eyes !== undefined) { // coming on in the dark, one of them after another. By day there were three eyes to a face
         [[-128, 27], [-104, 31], [-90, 22], [64, 31], [82, 22], [98, 30], [122, 25]].forEach(([dx, up], i) => C2.eye(ctx, FIRE_X + dx - cam, GROUND - up, clamp((cs.t - cs.eyes - 0.3 * i) / 0.5, 0, 1)));
       }
       if (black > 0) { ctx.fillStyle = `rgba(4,3,10,${black})`; ctx.fillRect(0, 0, G.W, G.H); }
@@ -484,13 +521,15 @@
       if (cs && cs.food) G.drawSpr(ctx, G.spr.food, cs.food.x - cam, GROUND + 1, 1);
 
       if (flags.through) for (const f of folks) {
+        if (f.x - cam < -20 || f.x - cam > G.W + 20) continue;
         const S = G.spr2.get(f.kind);
         W.shadow(ctx, f.x - cam, f.y + 1, 9);
-        C2.person(ctx, S[f.joy > 0 ? (f.onGround ? 'happy' : 'hop') : f.pose], f.x - cam, f.y + 1, f.dir, t, flags.taken);
+        const fr = Math.abs(f.v || 0) > 6 ? (flags.snapped ? S.run : S.walk)[Math.floor(t * (flags.snapped ? 11 : 6)) % 4] : S[f.joy > 0 ? (f.onGround ? 'happy' : 'hop') : f.pose];
+        C2.person(ctx, fr, f.x - cam, f.y + 1, f.dir, t, leftOf(f));
       }
       this.drawFog(ctx, pal);                                  // under the child and Oru, over everyone and everything else
       W.shadow(ctx, kid.x - cam, kid.y + 1, 8);
-      C2.person(ctx, kidFrame(), kid.x - cam, kid.y + 1, kid.dir, t, flags.taken);
+      C2.person(ctx, kidFrame(), kid.x - cam, kid.y + 1, kid.dir, t, leftOf(kid));
       G.drawSpr(ctx, oruFrame(), g.x - cam, g.y + 1, g.dir);
       if (flags.taken) this.drawTied(ctx);
       else if (flags.cord) C2.cord(ctx, g.x - cam, g.y + (g.sprite ? 4 : 0), g.dir, t);
@@ -517,11 +556,18 @@
       if (flash > 0) { ctx.fillStyle = `rgba(255,246,220,${flash * 0.7})`; ctx.fillRect(-6, -6, G.W + 12, G.H + 12); }
     },
 
+    // What the fire has of the others: the last of their colour, going the same way as his light.
+    drawDrain(ctx) {
+      const a = 1 - 0.75 * clamp((t - flags.takenAt - 3) / 4, 0, 1);
+      [kid, ...folks.slice(1)].forEach((f, i) => C2.stream(ctx, f.x - cam, f.y - (G.spr2.KINDS[f.kind || 'kid'].s > 1 ? 26 : 19), FIRE_X - cam, GROUND - 30, t + i * 0.31, a, 9, (j) => C2.hue(j * 40 + i * 50 + t * 60, 0.62)));
+    },
+
     // The cord from his belt to the post, slack or taut, and the light running down it into the fire.
     drawTied(ctx) {
+      this.drawDrain(ctx);
       const x0 = g.x - cam, y0 = g.y - 13, x1 = POST_X - cam, y1 = GROUND - 17;
       if (flags.snapped) { C2.cord(ctx, x0, g.y, 1, t, true); return; }
-      const sag = 7 * (1 - strain), n = Math.round(x0 - x1);
+      const sag = (flags.loose ? 11 : 7) * (1 - strain), n = Math.round(x0 - x1);
       for (let i = 0; i <= n; i++) {
         const u = i / n, y = y1 + (y0 - y1) * u + Math.sin(u * Math.PI) * sag + (strain > 0.4 ? Math.sin(t * 40 + i) * strain * 0.7 : 0);
         ctx.fillStyle = strain > 0.7 && i % 4 === 0 ? '#f2d9a0' : '#2f9aa0'; ctx.fillRect(Math.round(x1 + i), Math.round(y), 1, 2);

@@ -26,8 +26,8 @@
       // the child first, then the others, all down the same way he came; three more find another way round
       const mk = (kind, i, off) => ({ kind, off, x: HOLE_X - 26 + (i % 3) * 14, y: -40, at: 4.5 + i * 1.1, v: 0, dir: 1 });
       kid = mk('kid', 0, 0);
-      pack = ['kidB', 'mender', 'keeper', 'elder', 'kidC'].map((k, i) => mk(k, i + 1, 17 + i * 15));
-      ['mender', 'elder', 'keeper'].forEach((kind, i) => pack.push({ kind, far: true, off: 62 + i * 17, x: MX + 260 + i * 17, y: GROUND, at: 0, v: 0, dir: -1 }));
+      pack = ['kidB', 'mender', 'keeper', 'mender', 'kidC'].map((k, i) => mk(k, i + 1, 17 + i * 15));
+      ['mender', 'keeper', 'mender'].forEach((kind, i) => pack.push({ kind, far: true, off: 62 + i * 17, x: MX + 260 + i * 17, y: GROUND, at: 0, v: 0, dir: -1 }));
       t = 0; cam = 0; flags = {}; shake = 0; flash = 0; wasE = 0;
       G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => null;
       const q = new URLSearchParams(location.search), x = +q.get('x');
@@ -160,11 +160,13 @@
       if (f.y < GROUND - 1) return S.hop;
       return e < 0 && Math.abs(f.v) > 4 ? S.walk[Math.floor(t * 7) % 4] : S.idle; // in step
     },
+    // The press lets go of everything the fire ever took. It comes back into them as the lamps come on.
     drawPeople(ctx, e) {
+      const back = Math.round(since(e, E.lights, 0.9) * G.spr2.FULL);
       for (const f of [...pack].reverse().concat(kid)) {
         if (t < f.at || f.x - cam < -20 || f.x - cam > G.W + 20) continue;
         if (f.climb) { ctx.fillStyle = '#5a4a3a'; ctx.fillRect(Math.round(f.x - cam) + 4, -6, 1, Math.round(f.y) + 6); }
-        C2.person(ctx, this.folkFrame(f, e), f.x - cam, f.y + 1, f.dir, t, true);
+        C2.person(ctx, this.folkFrame(f, e), f.x - cam, f.y + 1, f.dir, t, back);
       }
       const S = G.spr.oru;
       const fr = e >= 0 ? S.point : flags.down > 0 ? S.crouch : !g.onGround ? S.jump : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.idle;
@@ -177,7 +179,7 @@
     still(ctx) {
       if (flags === undefined || flags.endAt === undefined) { this.enter(); g.x = MX - 10; g.y = GROUND; t = 30; kid.x = MX - 74; pack.forEach((f) => { f.at = 0; f.x = f.far ? MX + f.off : kid.x - f.off; }); cam = clamp(g.x - 140, 0, WORLD - G.W); }
       this.drawHall(ctx, 1); this.drawMachine(ctx, 1, 4);
-      return { oru: g.x - cam, ground: GROUND, heart: [MX - cam, MY], folk: [kid, ...pack].map((f) => ({ kind: f.kind, x: f.x - cam })) };
+      return { oru: g.x - cam, ground: GROUND, heart: [MX - cam, MY], folk: [kid, ...pack].map((f) => ({ kind: f.kind, x: f.x - cam })).concat({ kind: 'elder', x: -24 }) };   // and the elder, only now catching up
     },
 
     draw(ctx) {

@@ -38,12 +38,17 @@ async function toTheEnd(p, ok, how) {
   await walker(p, how);
   ok(await p.step(60, 'G.dbg.flags().offer'), 'he should reach the machine, and the child should hold out a hand');
   await p.hold('right', false); await p.step(20);
+  ok(await p.get(others + '.every((k) => k === 0) && !window.__who.elder'), 'they should all still be ash');
   ok(await p.get('G.dbg.flags().endAt === undefined'), 'nothing should happen until he reaches for it');
   await p.tap('act');
   ok(await p.step(1, 'G.dbg.flags().pressed'), 'the press should set it off');
+  await p.step(3); ok(await p.get(others + '.length > 0 && ' + others + '.every((k) => k === 5)'), 'and give them all back their colours');
   ok(await p.step(10, "G.curName === 'unmaking'"), 'and the world should start to go');
   await unmade(p, ok, how);
 }
+
+// how much of their colour is left in those on screen (ch2-lib's __who): the elder, and everybody else
+const others = 'Object.entries(window.__who).filter(([k]) => k !== "elder").flatMap((e) => e[1])';
 
 const CASES = {
   'trust: spooked by walking, earned by standing': ['', async (p, ok) => {
@@ -56,7 +61,7 @@ const CASES = {
     ok(await p.get('!G.dbg.flags().through'), 'nothing beyond the gate should be revealed before he is under it');
     await p.hold('right'); await p.step(15, 'G.dbg.oru().x > 630');
     ok(await p.get("Object.keys(window.__who).join() === 'kid'"), 'and nobody seen in the fog, only the child beside him');
-    ok(await p.get('window.__open === false'), 'by day the third eye should be closed');
+    ok(await p.get(others + '.every((k) => k === 4)'), 'by day the child should have all their colours, and the third eye open');
     ok(await p.step(15, 'G.dbg.flags().through'), 'passing under the gate should reveal the settlement');
     await p.step(0.2); ok(await p.get('window.__who.elder'), 'and the first of them is waiting there');
   }],
@@ -66,9 +71,16 @@ const CASES = {
     ok(await p.step(30, 'G.dbg.flags().cord'), 'the cord should be tied on');
     ok(await p.get('G.dbg.cs().night === undefined'), 'and before he sleeps');
     ok(await p.step(5, 'G.cap && G.cap.text === G.opts.name.toUpperCase() || G.cap && G.cap.text === G.opts.name'), 'the one word should be said');
-    ok(await p.get('window.__open === false'), 'their third eye should still be closed');
+    ok(await p.get(others + '.every((k) => k > 0 && k < 4)'), 'this near the fire they should be paler, but still themselves');
     ok(await p.step(60, 'G.dbg.flags().taken'), 'he should wake tied at the fire');
-    await p.step(1); ok(await p.get('window.__open === true'), 'and open from then on');
+    await p.hold('right', false); await p.step(6);
+    ok(await p.get(others + '.length > 4 && ' + others + '.every((k) => k === 0)'), 'the fire should have had all their colour, everybody the same');
+    ok(await p.get('window.__who.elder.join() === "5"'), 'except the elder');
+  }],
+  'tied: pulling is no use until the elder has the knot loose': ['x=1560', async (p, ok) => {
+    await p.hold('right'); ok(await p.step(12, 'G.dbg.flags().loose'), 'the elder should come and work the knot loose');
+    ok(await p.get('!G.dbg.flags().snapped'), 'and it should not give before that');
+    ok(await p.step(4, 'G.dbg.flags().snapped'), 'but soon after, if he pulls');
   }],
   'tied: standing still never frees him, pulling does': ['x=1560', async (p, ok) => {
     const n0 = await p.get('G.ch2.light.n');
@@ -81,6 +93,7 @@ const CASES = {
   }],
   'the hunt: run well and nobody touches him': ['scene=hunt', async (p, ok) => {
     await player(p, GOOD); await p.hold('right');
+    await p.step(9); ok(await p.get(others + '.length > 2 && ' + others + '.every((k) => k === 0) && !window.__who.elder'), 'what comes after him should all be ash, and the elder not among them');
     ok(await p.step(60, 'G.dbg.flags().broke'), 'the road should give way');
     ok(await p.get('!G.dbg.flags().hurt'), 'a clean run should cost no light');
     ok(await p.step(6, "G.curName === 'below'"), 'and he should fall into the dark');

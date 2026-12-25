@@ -54,6 +54,7 @@
     run2: { hd: 1, hx: 2, legs: [L(7, 1), L(-6, 2, 1)], arms: [[7, 2], [4, 3]] },
     run3: { hd: 1, hx: 2, dy: -2, legs: [L(3, 3, 2), L(-3, 5, 3)], arms: [[8, 1], [5, 3]] },
     grab:  { hd: 1, hx: 2.5, legs: [L(-5, 0, 1), L(5)], arms: [[8, 0], [10, 2]], mouth: 1 },  // both hands out for him
+    hold:  { hd: -1, legs: [L(-4), L(4)], arms: [[-9, 0], [9, 0]] },                  // arms wide, in the way: nobody gets past
     reach: { hx: 1, legs: [L(-2), L(2)], arms: [[-1, 8], [9, 0]] },                   // an arm held out after someone who is going
     place: { crouch: 6, dy: 5, hd: 0, legs: [L(-3, 0, 5), L(4, 0, 5)], arms: [[3, 5], [8, 8]] },
     tie:   { legs: [L(-1), L(1)], arms: [[4, -3], [6, -2]] },
@@ -61,28 +62,31 @@
     sit:   { dy: 5, crouch: 4, sit: true, legs: [L(0), L(0)], arms: [[4, 6], [6, 6]] },
   };
 
-  // Whose descendants they are is never said. By day: a closed line on the forehead, a shift of colour in the hair, a few strands that
-  // float (G.ch2.person draws those). From the night they turn, the third eye is open and the travelers' bands move under the skin.
-  // A pose is painted once; the skin's pixels are remembered, and each of the BANDS colour steps is that same picture, tinted.
-  const BANDS = 8;
+  // Whose descendants they are is never said. While they are kind it is all there to see: a third eye, open, and the travelers' bands moving
+  // under the skin. What turns them is the fire they live on, and it does it by taking that out of them, until they are every one the same
+  // ash, whoever they were, and the eye has shut. It is the loss that is frightening, never the colours: keep it that way round.
+  // sprite.at(n, k): colour step n of BANDS, and how much of them is left, k: 0 ash .. DAY as they are .. FULL, brighter than by day.
+  // A pose is painted once; each look is that same picture, coloured again, the first time it is asked for.
+  const BANDS = 8, DAY = 4, FULL = 5;
+  const ASH = { skin: ramp('#96929c'), far: ramp('#96929c', { sh: 0.5, hi: 0.1 }), hair: ramp('#4c4954'), cloth: ramp('#6c6974'), trim: ramp('#807d88') };
   function bakeAll(p, sets, at, meta) {
-    const o = p.outlined(OUTLINE), [ex, ey, w] = at, skin = [], hair = [];
-    for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const c = o.g[y][x]; if (sets.skin.has(c)) skin.push([x, y, c]); else if (sets.hair.has(c)) hair.push([x, y, c]); }
-    const mixTo = G.fx.mix, hue = G.ch2.hue;
-    hair.forEach(([x, y, c]) => { o.g[y][x] = mixTo(c, hue(200 + y * 12, 0.45), 0.09); });
-    for (let i = 0; i < w; i++) { o.px(ex + i, ey - 1, sets.bare); o.px(ex + i, ey, sets.line); }      // closed
-    const day = Object.assign(o.bake(1), meta), steps = [];
-    day.open = (n) => {
-      n = ((n % BANDS) + BANDS) % BANDS;
-      if (steps[n]) return steps[n];
-      const q = new Painter(o.w, o.h);
-      for (let y = 0; y < o.h; y++) q.g[y] = o.g[y].slice();
-      skin.forEach(([x, y, c]) => { q.g[y][x] = mixTo(c, hue(n * (360 / BANDS) + y * 13, 0.56), 0.36); });
-      hair.forEach(([x, y, c]) => { q.g[y][x] = mixTo(c, hue(n * (360 / BANDS) + y * 13 + 70, 0.5), 0.2); });
-      q.rect(ex - 1, ey - 2, w + 1, 3, OUTLINE); q.rect(ex, ey - 2, w, 2, '#ffffff'); q.px(ex + w - 1, ey - 1, hue(n * 45 + 100, 0.3));   // open, and looking
-      return (steps[n] = Object.assign(q.bake(1), meta));
+    const o = p.outlined(OUTLINE), [ex, ey, w] = at, mixTo = G.fx.mix, hue = G.ch2.hue, looks = {};
+    const make = (n, k) => {
+      const q = new Painter(o.w, o.h), full = k === FULL, a = Math.min(1, k / DAY), turn = n * (360 / BANDS);
+      for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) {
+        const c = o.g[y][x], grey = sets.ash.get(c);
+        let lit = c;
+        if (k && sets.skin.has(c)) lit = mixTo(c, full ? hue(turn + y * 13, 0.56) : hue(turn + y * 9, 0.7), full ? 0.36 : 0.17);
+        else if (k && sets.hair.has(c)) lit = mixTo(c, hue(turn + y * 13 + 70, 0.5), full ? 0.2 : 0.12);
+        q.g[y][x] = !grey || a === 1 ? lit : a === 0 ? grey : mixTo(grey, lit, a);
+      }
+      if (k > 1) { q.rect(ex - 1, ey - 2, w + 1, 3, OUTLINE); q.rect(ex, ey - 2, w, 2, '#ffffff'); q.px(ex + w - 1, ey - 1, hue(n * 45 + 100, 0.3)); } // open, and looking
+      else for (let i = 0; i < w; i++) { q.px(ex + i, ey - 1, ASH.skin.base); q.px(ex + i, ey, ASH.skin.dk); }                                          // shut
+      return Object.assign(q.bake(1), meta, { left: k });
     };
-    return day;
+    const ash = make(0, 0);
+    ash.at = (n, k) => { if (!k) return ash; n = k < DAY ? 0 : ((n % BANDS) + BANDS) % BANDS; /* going pale, the colours stop moving */ const id = k * BANDS + n; return looks[id] || (looks[id] = make(n, k)); };
+    return ash;
   }
 
   function paint(K, P, meta) {
@@ -123,7 +127,9 @@
     const [hx2, hy2] = arm(cx, P.arms[1], sk);
     if (P.stick) { p.line(hx2, gy, hx2, hy2 - 9 * s, '#c8a66a'); p.line(hx2 + 1, gy, hx2 + 1, hy2 - 9 * s, '#8a6a3a'); p.px(hx2, hy2 - 10 * s, '#fff6dc'); } // the point
     const tones = (...rs) => new Set(rs.flatMap((q) => [q.hi, q.base, q.sh, q.dk]));
-    return bakeAll(p, { skin: tones(sk, skFar), hair: tones(hr), bare: sk.base, line: sk.dk },
+    const ash = new Map([['#7a2030', ASH.hair.dk]]);
+    [[cl, ASH.cloth], [tr, ASH.trim], [hr, ASH.hair], [skFar, ASH.far], [sk, ASH.skin]].forEach(([from, to]) => ['hi', 'base', 'sh', 'dk'].forEach((k) => ash.set(from[k], to[k])));
+    return bakeAll(p, { skin: tones(sk, skFar), hair: tones(hr), ash },
       [Math.round(hcx + 1.2 * s) + 1, Math.round(headY - 2.6 * s) + 1, s > 1 ? 3 : 2], Object.assign({ head: [hcx - 1 * s + 1, headY - 4 * s + 1] }, meta));
   }
 
@@ -135,6 +141,7 @@
     p.part((t) => (reach ? t.cap(c, c + 4.4 * s, c + 9, c + 2.6 * s, 1.5, sk) : t.cap(c, c + 4.6 * s, c + step * 3.5 + 1, c + 5.6 * s, 1.5, sk)));
     p.part((t) => t.ell(c - 0.5, c, 3.2 * s, 5.4 * s, cl));
     p.part((t) => t.ell(c + 2.4, c, 2.6 * s, 2.8 * s, sk)); p.part((t) => t.ell(c + 0.6, c, 3.6 * s, 3.7 * s, hr));
+    for (let i = 0; i < 15; i++) { const k = i % 5, r = Math.floor(i / 5) - 1; p.px(c - 2 - k, c + r * (2 + (k > 2 ? 1 : 0)), G.ch2.hue(r * 100 + k * 16 + K.cloth.charCodeAt(2) * 30, 0.62)); } // the coloured strands, streaming back
     p.px(c + 4.2 * s, c - 1, '#ffffff'); p.px(c + 4.2 * s, c + 1, '#ffffff'); p.px(c + 2.6 * s, c, '#ffffff');   // all three, from here
     return p.outlined(OUTLINE).bake();
   }
@@ -153,5 +160,5 @@
     return (cache[kind] = S);
   }
 
-  G.spr2 = { get, getTop, BANDS, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'place'] };
+  G.spr2 = { get, getTop, BANDS, DAY, FULL, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'place'] };
 })();

@@ -105,9 +105,15 @@ The people are slightly off (see STORY.md) and turn to look at him all together.
   cruel. They are desperate, and nobody there would say it was wrong.
 - *The hand held out* at the machine is the same gesture as the meal.
 
-**Whose children they are.** The travelers' (chapter 1), a very long way down, and it is only ever seen. By day: a closed line on the forehead, a
-few strands of hair that float, an old drawing of someone tall under a disc. The eyes that come on in the dark come in threes. From the waking on, the
-third eye is open and the travelers' bands move under the skin; when they go, they go up in those colours. Nobody remarks on any of it.
+**Whose children they are.** The travelers' (chapter 1), a very long way down, and it is only ever seen: a third eye, colours that move under the
+skin, hair that floats, an old drawing of someone tall under a disc. It is there from the first, while they are kind. Nobody remarks on it.
+
+**What turns them is the fire.** The nearer they are to it, the paler. The eyes that come on in the dark come in twos: the third has shut. When he
+wakes, the last of their colour is running into the fire beside his own light, and then they are all the same ash. It is the loss that is
+frightening. The colours never are, and what hunts him is never a kind of person. The press gives them back, and when they go, they go up in them.
+
+**Not everyone.** The elder is the only colour left at the fire. They work the knot loose, and stand with their arms out in front of the rest. Pulling is
+still his to do: until the knot is loose it will not give, and after that it gives only if he pulls.
 
 **The verb turns.** Standing still is what earned their trust; tied at the fire, standing still is what feeds it. He gets free by pulling
 away for as long as it takes. No prompt says so.

@@ -1,6 +1,7 @@
 // Chapter 2: the hunt. The cord has gone and they come after him, the child who fed him always in front, every one of them running the same
 // way. Behind them the fire has been given more light than it can hold. Three stages, each worse: the huts, where people come out of every
 // door he passes; the ruins, where the road has gone in places and the towers come down; and then the road itself.
+// The fire has had everything that was theirs: they are all one ash now, whoever they were. The elder, who let him go, is not with them.
 // Being caught costs him light and a stumble. Falling in a gap costs the same. Neither ever starts him again.
 (function () {
   const G = (window.G = window.G || {});
@@ -13,7 +14,7 @@
     [1600, 26, 12], [1920, 28, 16], [2300, 24, 14], [2700, 26, 10],            // what has come down already
   ].map(([x, w, h]) => ({ x, y: GROUND - h, w, h }));
   const PITS = [[1420, 1452], [1760, 1798], [2080, 2116], [2500, 2542]];
-  const HUTS = [[190, 1, '#8a7a60', 'elder'], [350, 0.85, '#7a8a6a', 'kidB'], [560, 1.1, '#9a7a58', 'mender'], [690, 0.9, '#8a8a78', 'keeper'], [900, 1, '#8a7a60', 'kidC'], [1000, 1.1, '#7a8a6a', 'elder'], [1190, 1, '#9a7a58', 'mender']];
+  const HUTS = [[190, 1, '#8a7a60', 'keeper'], [350, 0.85, '#7a8a6a', 'kidB'], [560, 1.1, '#9a7a58', 'mender'], [690, 0.9, '#8a8a78', 'keeper'], [900, 1, '#8a7a60', 'kidC'], [1000, 1.1, '#7a8a6a', 'keeper'], [1190, 1, '#9a7a58', 'mender']];
   const TOPPLE = [1360, 1700, 2030, 2400, 2660, 2880];                          // where he is when each tower goes
 
   let g, kid, pack, t, cam, flags, shake, flash, fallAt, topple, chunks;
@@ -136,7 +137,7 @@
       [...pack].reverse().concat(kid).forEach((a) => {
         if (a.x - cam < -20 || a.x - cam > G.W + 20) return;
         W.shadow(ctx, a.x - cam, GROUND + 1, 9);
-        C2.person(ctx, this.frameOf(a), a.x - cam, a.y + 1, 1, t, true);
+        C2.person(ctx, this.frameOf(a), a.x - cam, a.y + 1, 1, t, 0);
       });
       if (g.y <= GROUND + 2) W.shadow(ctx, ox, GROUND + 1, 11);
       C2.cord(ctx, ox, g.y, g.dir, t, true);

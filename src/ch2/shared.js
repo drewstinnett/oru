@@ -14,21 +14,22 @@
     return hueCache.get(key);
   }
 
-  // One of the people. `open`: from the night they turn, what they come from shows (see people.js). The strands at the crown float
-  // whatever the wind does; later they lift, and are lit at the tips, as the travelers' were.
-  function person(ctx, s, x, y, dir, t, open) {
-    const f = open ? s.open(Math.floor(t * 5)) : s, seed = s.kind.length + s.kind.charCodeAt(s.kind.length - 1);
+  // One of the people, and the strands of their hair: floating and coloured while they are themselves, and hanging still once the fire has
+  // had it all. left: how much of them there still is (see people.js), G.spr2.DAY if not given.
+  function person(ctx, s, x, y, dir, t, left = G.spr2.DAY) {
+    const f = s.at(Math.floor(t * 5), left), seed = s.kind.length + s.kind.charCodeAt(s.kind.length - 1), full = left === G.spr2.FULL;
     G.drawSpr(ctx, f, x, y, dir);
-    const hx = Math.round(x - s.w / 2) + (dir >= 0 ? s.head[0] : s.w - s.head[0]), hy = Math.round(y - (s.h - s.foot)) + s.head[1], n = open ? 9 : 4;
-    const a0 = ctx.globalAlpha;
+    const hx = Math.round(x - s.w / 2) + (dir >= 0 ? s.head[0] : s.w - s.head[0]), hy = Math.round(y - (s.h - s.foot)) + s.head[1];
+    if (!left) { ctx.fillStyle = '#4c4954'; for (let k = 0; k < 3; k++) ctx.fillRect(hx - dir * (2 + k), hy + 3 + k, 1, 5 - k); return; }
+    const a0 = ctx.globalAlpha, n = full ? 9 : 2 + left;
     for (let k = 0; k < 3; k++) {
       let px = hx - dir * k * 1.6, py = hy + 1 + k * 0.7;
       for (let i = 0; i < n; i++) {
-        px += Math.sin(t * (open ? 2.4 : 1.3) + k * 2 + i * 0.5 + seed) * (open ? 0.55 : 0.35) - dir * (0.3 + k * 0.28); py -= (open ? 1 : 0.8) - k * 0.2; // hair, lifting back off the crown: not feelers
-        ctx.globalAlpha = a0 * (open ? 0.85 : 0.6) * (1 - i / (n + 3)); ctx.fillStyle = open ? hue(t * 80 + i * 16 + k * 60 + seed * 30, 0.62) : mix('#2a2030', hue(t * 14 + i * 30 + seed * 30, 0.45), 0.3);
+        px += Math.sin(t * (full ? 2.4 : 1.5) + k * 2 + i * 0.5 + seed) * (full ? 0.55 : 0.42) - dir * (0.3 + k * 0.28); py -= 0.9 - k * 0.2; // hair, lifting back off the crown: not feelers
+        ctx.globalAlpha = a0 * 0.85 * (1 - i / (n + 3)); ctx.fillStyle = mix('#4c4954', hue(t * 60 + i * 16 + k * 60 + seed * 30, 0.6), Math.min(1, left / 4));
         ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
       }
-      if (open) { ctx.globalAlpha = a0 * 0.8; ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(px), Math.round(py), 1, 1); }
+      if (full) { ctx.globalAlpha = a0 * 0.8; ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(px), Math.round(py), 1, 1); }
     }
     ctx.globalAlpha = a0;
   }
@@ -56,10 +57,11 @@
   }
 
   // Light going from him to the fire along a low arc.
-  function stream(ctx, x0, y0, x1, y1, t, a = 1) {
-    for (let i = 0; i < 26; i++) {
-      const u = (t * 0.7 + i / 26) % 1;
-      ctx.globalAlpha = a * Math.min(1, u * 5, (1 - u) * 5); ctx.fillStyle = i % 3 ? '#ffd27a' : '#fff6dc';
+  // What the fire takes from the others goes the same way: `col(i)` is its colour, n how much of it there is.
+  function stream(ctx, x0, y0, x1, y1, t, a = 1, n = 26, col) {
+    for (let i = 0; i < n; i++) {
+      const u = (t * 0.7 + i / n) % 1;
+      ctx.globalAlpha = a * Math.min(1, u * 5, (1 - u) * 5); ctx.fillStyle = col ? col(i) : i % 3 ? '#ffd27a' : '#fff6dc';
       ctx.fillRect(Math.round(x0 + (x1 - x0) * u), Math.round(y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 14 + Math.sin(i * 4 + t * 5) * 2), 2, 1);
     }
     ctx.globalAlpha = 1;
@@ -160,11 +162,11 @@
     ctx.fillStyle = '#f2d9a0'; ctx.fillRect(cx - 1, cy - 1, 4, 2);
   }
 
-  // In the dark there is only what they see with: three each, in a triangle, and they do not blink. x, y: the lower pair.
+  // In the dark there is only what they see with: two each now, the third has shut, and they do not blink.
   function eye(ctx, x, y, a = 1) {
     x = Math.round(x); y = Math.round(y);
-    ctx.globalAlpha = a; ctx.fillStyle = '#ffe9b0'; ctx.fillRect(x - 2, y, 1, 2); ctx.fillRect(x + 2, y, 1, 2);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y - 3, 1, 2); ctx.globalAlpha = 1;
+    ctx.globalAlpha = a; ctx.fillStyle = '#d8d4e0'; ctx.fillRect(x - 2, y, 1, 2); ctx.fillRect(x + 2, y, 1, 2);
+    ctx.globalAlpha = 1;
   }
 
   function glyph(ctx, x, y, ch) {

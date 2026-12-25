@@ -263,7 +263,7 @@
       this.drawGround(ctx, -1); ctx.restore();
       if (up > 0.02) { const h = wallAt.ground * up; ctx.globalAlpha = Math.min(1, up * 3); ctx.drawImage(wall.c, 0, 0, G.W, wallAt.ground, 0, R(seam - h), G.W, R(h)); ctx.globalAlpha = 1; }
       const S = G.spr.oru.point, fold = (img, w, h, x) => ctx.drawImage(img, R(x - w / 2), R(oy + 1 - (h - 1) * up), w, Math.max(1, R(h * up)));
-      wallAt.folk.forEach((f) => { const q = G.spr2.get(f.kind).idle.open(Math.floor(t * 5)); if (p < 0.6) fold(f.x < ox ? q.r : q.l, q.w, q.h, f.x); else this.stamp(ctx, G.spr2.getTop(f.kind).walk[1].r, f.x, oy, 0, 0, clamp((p - 0.6) * 4, 0, 1)); });
+      wallAt.folk.forEach((f) => { const q = G.spr2.get(f.kind).idle.at(Math.floor(t * 5), G.spr2.FULL); if (p < 0.6) fold(f.x < ox ? q.r : q.l, q.w, q.h, f.x); else this.stamp(ctx, G.spr2.getTop(f.kind).walk[1].r, f.x, oy, 0, 0, clamp((p - 0.6) * 4, 0, 1)); });
       if (p < 0.6) fold(S.r, S.w, S.h, ox); else this.stamp(ctx, G.spr.getTopWalk()[1].r, ox, oy, 0, 0, clamp((p - 0.6) * 4, 0, 1));
       const hx = wallAt.heart[0], hy = (seam - (wallAt.ground - wallAt.heart[1]) * up) * (1 - p) + (lamp.y - cam.y) * p;             // the heart lifts out of the machine
       this.heart(ctx, hx + (lamp.x - cam.x - hx) * p, hy);
