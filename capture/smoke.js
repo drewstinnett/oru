@@ -34,6 +34,11 @@ fs.mkdirSync(out, { recursive: true });
     await page.keyboard.down('ArrowRight'); await page.waitForTimeout(2500); await page.keyboard.up('ArrowRight');
     await page.screenshot({ path: path.join(out, 'chapter2-' + scene + '.png') });
   }
+  for (const scene of ['again', 'travelers', 'loop', 'back', 'first', 'morning']) {
+    await page.goto('file://' + root + '/chapter3.html?scene=' + scene);
+    await page.waitForTimeout(scene === 'again' ? 5500 : 3500);
+    await page.screenshot({ path: path.join(out, 'chapter3-' + scene + '.png') });
+  }
   // lightrun phases by fast-forwarding the scene clock is not exposed; wait through run phase
   await page.goto('file://' + root + '/play.html?scene=lightrun');
   await page.waitForTimeout(16500);

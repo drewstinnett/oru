@@ -29,4 +29,10 @@ for (const f of fs.readdirSync(dir2).filter((n) => n.endsWith('.js'))) {
   total2 += n;
 }
 console.log(`chapter 2 total ${total2} / budget ${BUDGET2}`);
-process.exit(total > BUDGET || total2 > BUDGET2 ? 1 : 0);
+
+// Chapter 3 says nothing new: only the two lines from the first campfire, said again.
+const BUDGET3 = 2;
+const dir3 = path.resolve(__dirname, '..', 'src', 'ch3');
+const total3 = fs.readdirSync(dir3).filter((n) => n.endsWith('.js')).reduce((n, f) => n + [...fs.readFileSync(path.join(dir3, f), 'utf8').matchAll(/\bG\.caption\(/g)].length, 0);
+console.log(`chapter 3 total ${total3} / budget ${BUDGET3}`);
+process.exit(total > BUDGET || total2 > BUDGET2 || total3 > BUDGET3 ? 1 : 0);

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20shape-rendering='crispEdges'%3E%3Crect%20width='16'%20height='16'%20fill='%231c0f1e'/%3E%3Cpath%20d='M3%203h2v2h6V3h2v6h-1v3H4V9H3z'%20fill='%23ff9422'/%3E%3Crect%20x='5'%20y='7'%20width='2'%20height='2'%20fill='%231c0f1e'/%3E%3Crect%20x='9'%20y='7'%20width='2'%20height='2'%20fill='%231c0f1e'/%3E%3C/svg%3E">
+<title>Oru & Ember: chapter 3</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #game {
+    width: min(100vw, calc(100vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background: #000;
+  }
+  #pause { position: fixed; top: max(10px, env(safe-area-inset-top)); right: calc(max(10px, env(safe-area-inset-right)) + 48px); width: 38px; height: 38px; padding: 0;
+           border-radius: 50%; border: 1px solid #ffffff55; background: #00000066; color: #fff; opacity: 0.5; cursor: pointer; display: grid; place-items: center; }
+  #pause:hover, #pause:focus-visible { opacity: 1; }
+  #pause:focus-visible { outline: 2px solid #ffb43a; outline-offset: 2px; }
+  #pause svg { width: 18px; height: 18px; }
+  @media print { #pause { display: none; } }
+  #shot { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); width: 38px; height: 38px; padding: 0;
+          border-radius: 50%; border: 1px solid #ffffff55; background: #00000066; color: #fff; opacity: 0.5; cursor: pointer; display: grid; place-items: center; }
+  #shot:hover, #shot:focus-visible { opacity: 1; }
+  #shot:focus-visible { outline: 2px solid #ffb43a; outline-offset: 2px; }
+  #shot svg { width: 20px; height: 20px; }
+  @media print { #shot { display: none; } }
+  #pad { display: none; position: fixed; inset: auto 0 0 0; padding: 0 3vmin 3vmin; justify-content: space-between;
+         pointer-events: none; user-select: none; -webkit-user-select: none; }
+  #pad .grp { display: flex; gap: 2vmin; pointer-events: auto; }
+  #pad button { width: 16vmin; height: 16vmin; border-radius: 50%; border: 2px solid #ffffff55; background: #ffffff1a;
+                color: #fff; font: bold 5vmin monospace; touch-action: none; }
+  #pad button:active, #pad button.on { background: #ffffff55; }
+  @media (pointer: coarse) { #pad { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game" width="320" height="180"></canvas>
+<button id="shot" type="button" aria-label="Take a screenshot to share (P)" title="Screenshot (P)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
+</button>
+<button id="pause" type="button" aria-label="Pause (Esc)" aria-pressed="false" title="Pause (Esc)">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+</button>
+<div id="pad">
+  <div class="grp"><button data-k="left">&lt;</button><button data-k="right">&gt;</button></div>
+  <div class="grp"><button data-k="act">B</button><button data-k="jump">A</button></div>
+</div>
+<script src="src/opts.js"></script>
+<script src="src/fx.js"></script>
+<script src="src/art.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/pet.js"></script>
+<script src="src/trust.js"></script>
+<script src="src/world.js"></script>
+<script src="src/ch2/shared.js"></script>
+<script src="src/scenes/travelers.js"></script>
+<script src="src/ch3/land.js"></script>
+<script src="src/ch3/again.js"></script>
+<script src="src/ch3/loop.js"></script>
+<script src="src/ch3/back.js"></script>
+<script src="src/ch3/first.js"></script>
+<script src="src/ch3/morning.js"></script>
+<script>
+  // Chapter 3, the last, is its own page too. The offer is chapter 1's scene: the ship loops it all, walking off to the left does not.
+  G.chapter = { start: 'again', board: 'loop', turnBack: 'back', hint: () => G.ch3.loops >= 2, fresh: [], next: 'play.html',
+    music: { again: 'hush', travelers: 'travelers', loop: 'hush', back: 'loss', first: 'hush', morning: 'camp' },
+    stage: { again: 'AGAIN', travelers: 'THE OFFER', back: 'THE WAY BACK', first: 'THE FIRST LIGHT', morning: 'MORNING' } };
+</script>
+<script src="src/main.js"></script>
+</body>
+</html>

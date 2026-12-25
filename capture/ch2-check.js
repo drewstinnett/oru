@@ -20,6 +20,7 @@ const walker = (p, how) => p.page.evaluate((h) => {
   };
 }, how);
 async function unmade(p, ok, how) {
+  await p.get('(G.chapter.next = null, true)'); // the last picture is looked at here; the hand-off has a case of its own
   ok(await p.step(6, 'G.dbg.flags().turned'), 'the view should go over the top of him');
   ok(await p.step(150, 'G.dbg.flags().home !== undefined'), 'he should get to his own ring of stones');
   ok(!(await p.get('window.__noway')), 'there should have been a way there the whole time');
@@ -94,6 +95,11 @@ const CASES = {
     await toTheEnd(p, ok, 'off');
   }],
   'the end: standing still, no light left': ['scene=unmaking', async (p, ok) => { await p.get('G.ch2.light.lose(999)'); await walker(p, 'still'); await unmade(p, ok, 'still'); }],
+  'the end hands on to chapter 3, with the journey': ['scene=unmaking&x=120&name=BISCUIT', async (p, ok) => {
+    await walker(p, 'good'); await p.step(30, 'G.dbg.flags().home !== undefined');
+    await Promise.all([p.page.waitForURL(/chapter3\.html/, { timeout: 15000 }), p.step(40, 'G.dbg.flags().done')]);
+    ok(/name=BISCUIT/.test(p.page.url()) && !/scene=/.test(p.page.url()), 'the names should ride along, and the scene should not');
+  }],
   'the whole chapter, start to end': ['', async (p, ok) => {
     await player(p, GOOD); await p.hold('right');
     await p.step(8, 'G.dbg.kid().x - G.dbg.oru().x <= 112'); await p.hold('right', false);

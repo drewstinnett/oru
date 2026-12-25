@@ -45,6 +45,8 @@ jobs:
         run: node screenshot-check.js
       - name: Chapter 2 plays through, and the child never slides
         run: node ch2-check.js
+      - name: Chapter 3 plays through, both ways, and Ember never slides
+        run: node ch3-check.js
       - name: Every scene loads and runs without errors
         run: node smoke.js
 
@@ -59,7 +61,7 @@ jobs:
       - name: Stage only the game
         run: |
           mkdir _site
-          cp index.html play.html chapter2.html setup.html og.png _site/
+          cp index.html play.html chapter2.html chapter3.html setup.html og.png _site/
           cp -r src _site/src
           cp -r assets _site/assets
           touch _site/.nojekyll

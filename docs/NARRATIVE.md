@@ -133,5 +133,24 @@ is dropping away. It is a different game: any direction, from above.
 - Then the child, then Oru, then the stars, one at a time, the warm one last. Black, silence, no prompt, no caption.
 - Falling costs light and sets him down further on. Standing still does not stop it. There is always a way, and `ch2-check.js` holds that to be true.
 
+## Chapter 3: turn back
+The same things again, and the player knows them. Nothing new is said: only the two lines at the fire.
+
+**He does not remember; his body does.** Three eyes, and he steps back. A hand held out to him on "we can take you to it", and he pulls
+back again. Neither stops him: the player does that, or does not.
+
+**Turning round is the whole choice.** No prompt. Press on and the ship takes him, and it all goes round; walk off to the left and he stops
+hearing them. After two times round, a small `<` beside him, as at the river and the look back.
+
+**Walking left is walking back.** Colour returns, the rain goes up, paw prints come back one at a time, the mountain draws its smoke in, the
+snake slides away. Ember's moments play backward in gold and are only light before he gets to them. There is no going forward again.
+
+**It cannot be caught.** Walk at the light and it stays as far off; reach, and it is further. Back turned and standing still, it comes in
+stops and starts, as Ember did at the campfire. It is the only thing in the game that the chase's own verb can never do.
+
+**The last picture** is morning at his own fire, both asleep, the mountain quiet. Then black, then the title. Whether this is a changed
+world is not said.
+
 ## Line budget
 Keep `capture/text-budget.js` green. If a new line is added, another has to go. Chapter 2 has a budget of its own: one word.
+Chapter 3 has the two campfire lines, said again, and nothing else.

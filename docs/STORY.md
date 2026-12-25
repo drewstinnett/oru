@@ -1,4 +1,4 @@
-# Story notes (for the full game; nothing here is built yet)
+# Story notes (for the full game)
 
 ## What the demo is
 Oru recovers Ember's **picture**: a flat image made of light that left them long ago. How much of Ember he gets
@@ -14,12 +14,13 @@ they blink and purr). Above about 90% a faint hint of depth appears. That is the
 - **Hard-sci-fi footing.** Light cones (you can only receive light from their past), block-universe spacetime,
   and time dilation as the price: the valley ages while Oru does not.
 
-## Where the chase leads: chapter 3, the last (agreed 2026-12-24, not built)
+## Where the chase leads: chapter 3, the last (built 2026-12-24)
 **Ember is the first light**, and **the player has to turn back** to break the loop. The chase is not a rescue that fails: it is the
 cause of everything. "Every star is a little old" is the plant; the oldest light is where it ends. Never stated; the player is left
 to put it together.
 
-1. **The warm star does not go out.** Black, held. It opens, and everything begins again. The star is Ember.
+1. **The warm star comes back.** Chapter 2 ends in black; out of it, the one warm star. It does not go out this time. It opens, and
+   everything begins again. The star is Ember.
 2. **It all happens again**, in about two minutes, with the same art and captions. The player remembers; Oru does not, but his body
    does: he flinches from an open hand and steps back from three eyes.
 3. **The travelers make the same offer.** No prompt. Board, and it loops. Turn and walk left, and he is out. After a second loop the
@@ -31,6 +32,11 @@ to put it together.
    campfire, in stops and starts, then curls against him.
 7. **Last image.** The light opens outward and becomes morning at his fire. Ember is asleep beside him. The mountain is quiet. The
    title returns. No words.
+
+Lives in `chapter3.html` with scenes in `src/ch3/`: `again.js` (the valley once more), `loop.js` (the offer taken), `back.js` (the walk
+back), `first.js` (no ground), `morning.js`; `land.js` is the strip of valley both walks share. The offer itself is chapter 1's
+`scenes/travelers.js`, with the walk-away hooks. `capture/ch3-check.js` plays it both ways. Chapter 2 hands on to it, and it ends at the
+title. Jump to a part: `?scene=travelers`, `?scene=back` (`&x=`), `?scene=first`, `?scene=morning`, `?x=600` near the mountain.
 
 Why it holds together:
 - The chase could never work: the oldest light (the cosmic microwave background) arrives from every direction. It cannot be run
@@ -74,7 +80,7 @@ Jump to a part: `?x=1420` the cord, `?x=1560` tied, `?scene=hunt` (`&x=`), `?sce
 - **The gate** is a threshold: nothing beyond it is shown until he is under the frame, then the fog lifts and they all turn.
 - **The one word** is the animal's own name (whatever the player chose), said by the child at the cord, pointing at his chest.
 - Dropped: the first ending (a light in a second gate, the child left behind), which shipped for a few hours on 2026-12-24.
-- **Next:** chapter 3 begins with the warm star that does not go out, which makes this ending the beginning (see "Where the chase leads").
+- **Next:** chapter 3 begins with that warm star coming back, which makes this ending the beginning (see "Where the chase leads").
 
 ## Science anchors (researched 2026-11-28)
 Real physics the story can lean on. Nothing here is explained on screen (see NARRATIVE.md); it decides what the

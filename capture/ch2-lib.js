@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 // Every pose that stands still. Seen on screen while its owner moves, it is a slide.
 const STILL = ['idle', 'idle2', 'happy', 'wary', 'flinch', 'sit', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'place'];
 
-async function open(browser, query = '') {
+async function open(browser, query = '', file = 'chapter2.html') {
   const page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -36,7 +36,7 @@ async function open(browser, query = '') {
       return f ? !!f() : false;
     };
   }, STILL);
-  await page.goto('file://' + root + '/chapter2.html?' + query);
+  await page.goto('file://' + root + '/' + file + '?' + query);
   return {
     page, errors,
     step: (sec, until) => page.evaluate(([a, b]) => window.__step(a, b), [sec, until]),
