@@ -92,20 +92,33 @@ The mountain blows. A boom, the ground shaking, a lava fountain and an ash plume
 embers and ash falling. Ember freezes and stares at it, looks back at Oru (who reaches out), and then bolts. The mountain
 is still burning behind them in the grey world after, so the loss has a cause that is never explained. No caption.
 
-## Chapter 2: the roles turned round
+## Chapter 2: trust, and what it was for
 The child Oru meets is Ember again, and he is the one being decided about. Same rule, same patience: walking at them resets the calm,
-standing still builds it (`src/trust.js`, shared). They bring food and turn their back so he can eat unwatched. When he stops and
-looks at them they are shy, or one time in four overjoyed, and the people near them join in. They keep the night watch on the dark
-side with a sharpened stick, upright and rigid, and take no thanks. The world gives him one thing, a cord, and the only word anyone
-says is the animal's own name, whatever the player chose: a stranger saying a name nobody there could have known, while pointing at
-a gold light down the road. That light is why he leaves: it goes by in the night after the scuffle, it is there when the name is said, and
-it grows until it is the light in the last gate. It is the photons' gold and has their sound; nothing says whose it is but the name. No Ember, only echoes (a fossil, a drawing, a constellation, a game the children play); nobody reacts to any of them.
+standing still builds it (`src/trust.js`, shared). They bring food and turn their back so he can eat unwatched; they are shy, or overjoyed.
 The people are slightly off (see STORY.md) and turn to look at him all together.
 
-The ending is the mountain and the loss turned round. There Ember looked back, Oru reached out, and Ember ran; here Oru looks back in the
-gateway, the child reaches out, and Oru goes. The light goes out behind him and the view stays with the child. The colour drains from
-everything but them, one star comes out (Ember's gold, where his was cold), and they lift an arm to it as he did, over the loss track,
-one note short. Then black. He has done to someone what was done to him; no caption says so.
+**Every kindness is true the first time and something else the second.** Never pointed out:
+- *The food* was bait. *The cord* tied on him is a leash. *The one who keeps watch* over his sleep, upright and rigid like Ember after the
+  snake, is facing him and not the dark.
+- *The one word*, Ember's name, is said pointing at his chest. It sounds like a gift. It is what they see in him: the light he caught.
+- *The kept fire* is low, and leans to him as he passes; motes lift off him near it. It is dying, and he is what it needs. They are not
+  cruel. They are desperate, and nobody there would say it was wrong.
+- *The hand held out* at the machine is the same gesture as the meal.
+
+**The verb turns.** Standing still is what earned their trust; tied at the fire, standing still is what feeds it. He gets free by pulling
+away for as long as it takes. No prompt says so.
+
+**The light is the lamp.** What he carries shows as a glow on him. Being tied, being caught and falling all cost some, and below the ground it is
+all there is to see by, so the player sees what was taken. It never decides whether the chapter can be finished, and nothing starts him again.
+
+**The hunt** gets worse in three stages (the huts, the ruins, the road going) and the fire is always at the edge of the world behind him, as the
+smoke of his own once was, but growing. The child is in front the whole way. When he falls they stop at the edge, in a row, and look down.
+
+**The end.** The light in the heart of the machine is what they took from him, and if you look long enough it is curled up. He reaches for it, and
+the player makes that press: the game waits as long as it takes. He does not know what it is. It ends everything, because he loved someone.
+The lamps come on and for a moment it is beautiful; then the world above and the hall come apart the way the light run did, farthest first; the
+people go together; the child is last, no longer hunting, arm held out to him; then Oru; then the stars, one at a time, the warm one last.
+Black, silence, no prompt, no caption.
 
 ## Line budget
 Keep `capture/text-budget.js` green. If a new line is added, another has to go. Chapter 2 has a budget of its own: one word.

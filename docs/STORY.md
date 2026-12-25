@@ -28,30 +28,29 @@ In the valley Ember kills a snake that was crawling toward the sleeping Oru (see
 the bond, since until then Ember only takes, and it gives the chase a second reason: he follows someone who once kept watch for him.
 Open: does it echo in the 4D levels (a night in which Ember is the one who is awake)?
 
-## Level 2: the Keepers (decided and first built 2026-12-23)
-Lives in its own page, `chapter2.html`, with scenes in `src/ch2/`; level 1 is untouched. Built: one scene, `settlement.js`
-(arrival at dawn, the child, the meal, the gate, the settlement, the night watch, the cord, the bare gate), `people.js` for the
-characters, `src/trust.js` for the calm model shared with Ember, `capture/ch2-check.js` to play it through. Not built yet: a thin
-Oru (the inversion is carried by how the child behaves), the "own" music beyond one track, a title card for the chapter. The hand-off
-from the fall is wired but off: set `G.chapter.next = 'chapter2.html'` in `play.html` to send the end of level 1 there, with the
-names, looks and photons in the URL. Until then chapter 2 is reached by its own link.
+## Level 2: the Keepers (rewritten 2026-12-24)
+Lives in its own page, `chapter2.html`, with scenes in `src/ch2/`: `settlement.js` (arrival, the child, the meal, the gate, the cord, the
+night, the waking), `hunt.js`, `below.js` (under the fire, the machine, the end), `people.js` for the characters and `shared.js` for the
+light he carries, the fire and the ruins. `src/trust.js` is shared with Ember and `src/rift.js` with the light run. `capture/ch2-check.js` plays
+it through. The hand-off from the fall is wired but off: set `G.chapter.next = 'chapter2.html'` in `play.html` to send the end of level 1
+there, with the names, looks and photons in the URL. Until then chapter 2 is reached by its own link.
+Jump to a part: `?x=1420` the cord, `?x=1560` tied, `?scene=hunt` (`&x=`), `?scene=below` (`&x=1300` for the machine).
 - **When:** far future, after our civilization. The time-dilation price from the light-run arrives: the valley aged, Oru did not.
-- **Verb:** the bond inverted. Oru is the thin, wary stranger (Ember's posture set); standing still earns trust, approaching resets it.
-  The player applies what Ember taught them.
-- **Ember:** echoes only, never Ember: a fossil with long canines, a fire kept for no remembered reason (his home fire as custom),
-  a child's drawing, a constellation drawn as a curled animal, children playing the swat-at-the-boot game.
-- **Shape:** quiet, then belonging. A night watch echoes the snake (someone upright and rigid on the dark side at dawn, no thanks).
-  He keeps his hide; the world adds exactly one thing to it, a cord tied on by someone.
+- **Arc:** trust, betrayal, escape, and the end of the universe. They need the light he still carries: their fire is dying.
+- **The machine** under the fire was built by the old civilization to reach the first light. It was never understood by anyone living; a village
+  keeps its fire on it. Not a bomb: a bomb ends a world, and this has to end everything.
+- **Oru sets it off, unknowingly,** reaching for Ember's light. This is "the pursuit and the creation are the same event" (above) from the other side:
+  his going after Ember is also what ends it all.
+- **The child** betrays him fully: feeds him, ties the cord, stands guard over him, leads the hunt. Only at the very end is the arm held out.
+- **Ember:** echoes only, never Ember: a fossil with long canines, a child's drawing, a constellation drawn as a curled animal (the same shape turns
+  in the machine's heart), children playing the swat-at-the-boot game.
 - **The people are slightly off**, only slightly: a head a little large, one dark steady eye, limbs a little long, skin a few percent
-  too cool, and they all turn to look at him together. One tunable block (`OFF`, `src/ch2/people.js`). Human first, strange on a second look.
-- **The gates.** The settlement's gate is a real threshold: nothing beyond it is shown until he is under the frame, then the fog lifts and
-  they all turn. The road ends at a second, bare gate, twin of the first, with nobody tending it and Ember's light in the doorway.
-- **The ending: he is the one who leaves** (decided 2026-12-24). The light is planted in the night and pointed out at the cord, so he has a reason
-  to go. He looks back, the child reaches out, he goes in; the child is left under one gold star, in his pose from the loss. Then black, no prompt.
-- **The one word** is the animal's own name (whatever the player chose), said by the child at the cord, pointing at the light down the road. Nobody
-  there could have known it. If it ever feels wrong in play, the caption goes and the level has no spoken line.
-- **Decided:** the child keeps the watch (the first person he met).
-- Open: how much 4D belongs here (leaning none; at most one small hint such as the fossil lying in Ember's loss pose).
+  too cool, and they do things together: turn, run in step, stop. One tunable block (`OFF`, `src/ch2/people.js`).
+- **The gate** is a threshold: nothing beyond it is shown until he is under the frame, then the fog lifts and they all turn.
+- **The one word** is the animal's own name (whatever the player chose), said by the child at the cord, pointing at his chest.
+- Dropped: the first ending (a light in a second gate, the child left behind), which shipped for a few hours on 2026-12-24.
+- **Open:** chapter 3 begins after the end of everything. The natural opening is the first light, which would make this ending the beginning. How the
+  third- and fourth-dimension levels above follow from that is not decided.
 
 ## Science anchors (researched 2026-11-28)
 Real physics the story can lean on. Nothing here is explained on screen (see NARRATIVE.md); it decides what the

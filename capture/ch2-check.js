@@ -3,6 +3,27 @@
 const { launch, open } = require('./ch2-lib');
 const bad = [];
 
+// Two players for the hunt: one who jumps what is in the way, and one who only jumps after walking into it (and so falls in every gap).
+const GOOD = [420, 760, 1080, 1600, 1920, 2300, 2700, 1420, 1760, 2080, 2500];
+const player = (p, marks) => p.page.evaluate((m) => {
+  let px = 0, stuck = 0;
+  const wrap = (sc) => { const o = sc.update; sc.update = function (dt) { const g = G.dbg.oru(); stuck = G.input.right && Math.abs(g.x - px) < 0.1 ? stuck + 1 : 0; px = g.x; if (stuck > 4 || (sc === G.scenes.hunt && m.some((x) => x - g.x > 8 && x - g.x < 20))) { G.input.jumpPressed = true; stuck = 0; } return o.call(this, dt); }; };
+  ['settlement', 'hunt', 'below'].forEach((n) => wrap(G.scenes[n]));
+}, marks);
+const black = (p) => p.get("(() => { const d = document.getElementById('game').getContext('2d').getImageData(0, 0, 320, 180).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, d[i], d[i + 1], d[i + 2]); return m; })()");
+// from the machine's hall to the end; the press is the only thing asked for
+async function toTheEnd(p, ok) {
+  ok(await p.step(60, 'G.dbg.flags().offer'), 'he should reach the machine, and the child should hold out a hand');
+  await p.hold('right', false); await p.step(20);
+  ok(await p.get('G.dbg.flags().endAt === undefined'), 'nothing should happen until he reaches for it');
+  await p.tap('act');
+  ok(await p.step(1, 'G.dbg.flags().pressed'), 'the press should set it off');
+  ok(await p.step(40, 'G.dbg.flags().done'), 'the end should run to its end');
+  await p.step(5);
+  ok((await black(p)) === 0, 'it should be black, all of it, and stay black');
+  ok(await p.get("G.curName === 'below'"), 'with no restart');
+}
+
 const CASES = {
   'trust: spooked by walking, earned by standing': ['', async (p, ok) => {
     await p.hold('right'); await p.step(2.2); await p.hold('right', false);
@@ -30,6 +51,32 @@ const CASES = {
     ok(await p.get('G.ch2.light.n') < n0 - 10, 'and should cost him light');
     await p.hold('left'); ok(!(await p.step(6, 'G.dbg.flags().snapped')), 'pulling toward the fire should not break it'); await p.hold('left', false);
     await p.hold('right'); ok(await p.step(8, 'G.dbg.flags().snapped'), 'pulling away should break it');
+    ok(await p.step(6, "G.curName === 'hunt'"), 'and he should run');
+  }],
+  'the hunt: run well and nobody touches him': ['scene=hunt', async (p, ok) => {
+    await player(p, GOOD); await p.hold('right');
+    ok(await p.step(60, 'G.dbg.flags().broke'), 'the road should give way');
+    ok(await p.get('!G.dbg.flags().hurt'), 'a clean run should cost no light');
+    ok(await p.step(6, "G.curName === 'below'"), 'and he should fall into the dark');
+  }],
+  'the hunt: stand still and be caught, never restarted': ['scene=hunt', async (p, ok) => {
+    const n0 = await p.get('G.ch2.light.n'); await p.step(14);
+    ok(await p.get('G.dbg.flags().hurt >= 2'), 'standing still should get him caught, more than once');
+    ok(await p.get('G.ch2.light.n') < n0, 'and cost light');
+    ok(await p.get("G.curName === 'hunt' && G.dbg.oru().x > 60"), 'but not start him again');
+  }],
+  'the hunt and below, played badly, no light left': ['scene=hunt', async (p, ok) => {
+    await player(p, []); await p.get('G.ch2.light.lose(999)'); await p.hold('right');
+    ok(await p.step(90, "G.curName === 'below'"), 'falling in every gap should still get him there');
+    await toTheEnd(p, ok);
+  }],
+  'the whole chapter, start to end': ['', async (p, ok) => {
+    await player(p, GOOD); await p.hold('right');
+    await p.step(8, 'G.dbg.kid().x - G.dbg.oru().x <= 112'); await p.hold('right', false);
+    ok(await p.step(70, 'G.dbg.flags().fed'), 'fed'); await p.hold('right');
+    for (const s of ['hunt', 'below']) ok(await p.step(120, `G.curName === '${s}'`), 'he should get to: ' + s);
+    await toTheEnd(p, ok);
+    console.log('       (whole chapter: ' + Math.round(await p.get('G.time')) + 's of play)');
   }],
 };
 

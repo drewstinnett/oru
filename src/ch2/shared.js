@@ -112,7 +112,7 @@
   // The sky once the fire has taken too much: red over everything, and ash and embers falling across it (as when the mountain blew).
   function ash(ctx, t, k) {
     if (k <= 0) return;
-    ctx.fillStyle = `rgba(255,60,20,${0.17 * k})`; ctx.fillRect(0, 0, G.W, G.H);
+    ctx.fillStyle = `rgba(235,30,14,${0.24 * k})`; ctx.fillRect(0, 0, G.W, G.H);
     for (let i = 0; i < 46; i++) {
       const fx = (((hash(i * 3.1) * G.W - t * (18 + hash(i) * 20)) % G.W) + G.W) % G.W, fy = (hash(i + 7) * G.H + t * (26 + hash(i + 3) * 40)) % G.H;
       ctx.globalAlpha = k * 0.9; ctx.fillStyle = i % 3 === 0 ? '#ff9a3a' : '#9a949c';
@@ -139,5 +139,8 @@
     G.fx.text(ctx, ch, x - 2, y + 1, '#0e0818', 1, null);
   }
 
-  G.ch2 = { light, aura, stream, flame, towers, hut, road, ash, cord, eye, glyph };
+  // A curled animal: the shape these people see in the stars, and the shape the light makes in the heart of the machine.
+  const CURL = [[0, 10], [8, 4], [17, 2], [26, 6], [31, 14], [30, 23], [23, 29], [15, 28], [11, 22], [14, 17], [-6, 14], [-2, 8], [-9, 21]];
+
+  G.ch2 = { CURL, light, aura, stream, flame, towers, hut, road, ash, cord, eye, glyph };
 })();

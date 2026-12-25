@@ -165,7 +165,7 @@
       if (flags.snapped) {
         g.vx = 96; g.dir = 1; g.anim += dt * 10; G.phys(g, dt, solids, GROUND);
         if (t - flags.snapAt > 0.35) { kid.sprite = null; kid.vx = 70; }
-        if (t - flags.snapAt > 1.5 && !flags.out) { flags.out = true; G.scenes.hunt ? G.go('hunt', true) : (flags.blackAt = t); }
+        if (t - flags.snapAt > 1.5 && !flags.out) { flags.out = true; G.go('hunt', true); }
         return;
       }
       C2.light.lose(dt * (pull ? 0.5 : 1.1));
@@ -406,7 +406,7 @@
 
     drawConstellation(ctx, a) {
       if (a <= 0) return;
-      const P = [[0, 10], [8, 4], [17, 2], [26, 6], [31, 14], [30, 23], [23, 29], [15, 28], [11, 22], [14, 17], [-6, 14], [-2, 8], [-9, 21]]; // a curled animal
+      const P = C2.CURL;
       const ox = 224, oy = 26;
       ctx.save(); ctx.globalAlpha = a * 0.25; ctx.fillStyle = '#fff6dc';
       for (let i = 0; i < 9; i++) { const [x0, y0] = P[i], [x1, y1] = P[i + 1]; for (let k = 0; k < 6; k++) ctx.fillRect(Math.round(ox + x0 + (x1 - x0) * k / 6), Math.round(oy + y0 + (y1 - y0) * k / 6), 1, 1); }
