@@ -49,6 +49,8 @@ jobs:
         run: node ch3-check.js
       - name: Nobody is stuck without being shown the way out
         run: node hint-check.js
+      - name: Every poster on the front page loads and opens
+        run: node posters-check.js
       - name: Every scene loads and runs without errors
         run: node smoke.js
 

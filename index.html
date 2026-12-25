@@ -38,6 +38,21 @@
   .keys { margin: 0; color: var(--dim); font-size: 13px; }
   footer { margin-top: 28px; font-size: 13px; color: var(--dim); }
   footer a { color: var(--ink); }
+  .showing { width: min(1100px, calc(100vw - 32px)); margin: 40px 0 0 50%; transform: translateX(-50%); }
+  .showing header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .showing h2 { margin: 0 auto 0 0; font-size: 20px; letter-spacing: 0.04em; }
+  .showing button, .viewer button { min-width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+  .showing button:hover, .viewer button:hover { border-color: var(--accent); }
+  .showing button:focus-visible, .viewer button:focus-visible, .strip a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .strip { display: flex; gap: 16px; margin: 0; padding: 4px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 4px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .strip li { flex: 0 0 min(240px, 70vw); scroll-snap-align: start; }
+  .strip a { display: block; border-radius: 6px; }
+  .strip img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .strip span { display: block; margin-top: 6px; color: var(--dim); font-size: 13px; }
+  .viewer { padding: 0; border: 0; background: transparent; color: var(--ink); max-width: 100vw; max-height: 100dvh; }
+  .viewer::backdrop { background: rgb(8 6 16 / 0.92); }
+  .viewer img { display: block; margin: 0 auto; width: min(94vw, (100dvh - 90px) * 2 / 3); aspect-ratio: 2 / 3; border-radius: 6px; }
+  .viewer div { display: flex; justify-content: center; gap: 10px; padding-top: 10px; }
 </style>
 </head>
 <body>
@@ -50,7 +65,50 @@
     <a class="btn" href="setup.html"><b>Customise</b><span>Name them, pick a look, bring your own animal.</span></a>
   </div>
   <p class="keys">Arrows or A / D to move, Space to jump, S to interact, M to mute. Touch buttons appear on phones.</p>
-  <footer>Plain HTML canvas and WebAudio, no assets. <a href="https://github.com/drewstinnett/oru">Source on GitHub</a>.</footer>
+  <section class="showing" aria-labelledby="showing">
+    <header><h2 id="showing">Now Showing</h2><button type="button" data-scroll="-1" aria-label="Scroll posters left">&larr;</button><button type="button" data-scroll="1" aria-label="Scroll posters right">&rarr;</button></header>
+    <ul class="strip">
+      <li><a href="assets/posters/modernist.webp"><img src="assets/posters/modernist-thumb.webp" width="480" height="720" loading="lazy" alt="Cut-paper, 1950s poster, “Every star is a little old”: a huge cut-paper saber-tooth cub and a small man under a warm gold star."></a><span>Cut-paper, 1950s</span></li>
+      <li><a href="assets/posters/noir.webp"><img src="assets/posters/noir-thumb.webp" width="480" height="720" loading="lazy" alt="Noir poster, “Somebody kept watch”: black and white: a man by a fire, his huge shadow, and two amber eyes in the dark."></a><span>Noir</span></li>
+      <li><a href="assets/posters/space.webp"><img src="assets/posters/space-thumb.webp" width="480" height="720" loading="lazy" alt="Space odyssey, 1970s poster, “Farther than any fire”: a man and a cub at the mouth of a tunnel of light."></a><span>Space odyssey, 1970s</span></li>
+      <li><a href="assets/posters/vhs.webp"><img src="assets/posters/vhs-thumb.webp" width="480" height="720" loading="lazy" alt="Neon VHS, 1980s poster, “One cub. No brakes.”: a cub leaping over a neon grid in front of an erupting mountain."></a><span>Neon VHS, 1980s</span></li>
+      <li><a href="assets/posters/western.webp"><img src="assets/posters/western-thumb.webp" width="480" height="720" loading="lazy" alt="Spaghetti western poster, “He had a fire. They wanted some.”: a bearded face against a huge sun above two silhouettes in the desert."></a><span>Spaghetti western</span></li>
+      <li><a href="assets/posters/grindhouse.webp"><img src="assets/posters/grindhouse-thumb.webp" width="480" height="720" loading="lazy" alt="Grindhouse poster, “It came for him at night!”: a giant snake over a snarling cub and a sleeping man."></a><span>Grindhouse</span></li>
+      <li><a href="assets/posters/silent.webp"><img src="assets/posters/silent-thumb.webp" width="480" height="720" loading="lazy" alt="Silent era poster, “A picture in two parts”: a man and a cub by a campfire under a full moon."></a><span>Silent era</span></li>
+      <li><a href="assets/posters/arthouse.webp"><img src="assets/posters/arthouse-thumb.webp" width="480" height="720" loading="lazy" alt="Art house poster, “A film in very few words”: a ring of stones, three paw prints and one gold dot."></a><span>Art house</span></li>
+      <li><a href="assets/posters/miami.webp"><img src="assets/posters/miami-thumb.webp" width="480" height="720" loading="lazy" alt="Crime caper collage poster, “Welcome to the Pleistocene”: comic panels of a neon beach city: shades, a convertible, flamingos and a speedboat."></a><span>Crime caper collage</span></li>
+    </ul>
+  </section>
+  <dialog class="viewer" aria-label="Poster">
+    <img alt="">
+    <div><button type="button" data-step="-1" aria-label="Previous poster">&larr;</button><button type="button" data-close>Close</button><button type="button" data-step="1" aria-label="Next poster">&rarr;</button></div>
+  </dialog>
+  <footer>The game is plain HTML canvas and WebAudio, no assets. <a href="https://github.com/drewstinnett/oru">Source on GitHub</a>.</footer>
 </main>
+<script>
+  // The posters work as plain links without this; with it they open in place.
+  (function () {
+    const strip = document.querySelector('.strip'), links = [...strip.querySelectorAll('a')];
+    const viewer = document.querySelector('.viewer'), big = viewer.querySelector('img');
+    let at = 0;
+    const show = (i) => {
+      at = (i + links.length) % links.length;
+      big.src = links[at].href; // the large file is only fetched when asked for
+      big.alt = links[at].querySelector('img').alt;
+    };
+    links.forEach((a, i) => a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || !viewer.showModal) return;
+      e.preventDefault(); show(i); viewer.showModal();
+    }));
+    document.querySelectorAll('[data-scroll]').forEach((b) => b.addEventListener('click', () => strip.scrollBy({ left: b.dataset.scroll * strip.clientWidth * 0.8, behavior: 'smooth' })));
+    viewer.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => show(at + +b.dataset.step)));
+    viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', (e) => e.target === viewer && viewer.close()); // a click beside the poster
+    viewer.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (step) { e.preventDefault(); show(at + step); }
+    });
+  })();
+</script>
 </body>
 </html>

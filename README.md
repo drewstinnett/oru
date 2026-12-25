@@ -30,7 +30,8 @@ Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `
 - `index.html` the landing page (Play / Customise), `play.html` the game itself, `chapter2.html` chapter 2 (its own page, scenes in `src/ch2/`, reachable at `/chapter2.html`), `chapter3.html` chapter 3, the last (scenes in `src/ch3/`, follows chapter 2), `og.png` the link-preview image
 - `src/opts.js` build-time options read from the URL (see below); loads first
 - `src/pet.js` turns `?pet=` into Ember's sprites
-- `assets/` the wizard's per-style stills (`node capture/style-stills.js` regenerates them)
+- `assets/` the wizard's per-style stills (`node capture/style-stills.js` regenerates them); `assets/posters/` the front page's film posters (`node capture/posters.js`
+  renders them from the SVG sources in `dev/posters/`, where `parts.svg` holds the two characters and the print grain; fonts and their OFL licences are in `dev/posters/fonts/`)
 - `setup.html` + `src/setup.js` the customisation wizard; it builds the URL options and never touches the game
 - `src/art.js` sprite painter: lit primitives, hue-shifted ramps, auto-outline
 - `src/sprites.js` Oru and Ember poses, baked once
@@ -79,6 +80,8 @@ node ch3-check.js                                          # plays chapter 3, ta
 node reveal-check.js                                       # photon count -> how much of Ember comes back
 node screenshot-check.js                                    # the screenshot button saves a 1280-wide picture with its banner
 node slide-check.js                                         # Ember's standing poses never slide along the ground
+node posters.js [name ...]                                  # render dev/posters/*.svg to assets/posters/*.webp
+node posters-check.js                                       # every poster on the front page loads, opens and pages
 node perf-check.js cel 4                                    # draw and frame times per scene with the CPU 4x slower (not in CI)
 FFMPEG=/path/to/ffmpeg node audio-check.js                 # render + measure every music track and SFX
 FFMPEG=/path/to/ffmpeg node record.js                      # bot plays the demo -> out/oru-and-ember-demo.mp4
