@@ -1,0 +1,143 @@
+// Chapter 2: what its scenes share. The light Oru still carries, the kept fire, the ruins, the huts, and the sky going wrong.
+(function () {
+  const G = (window.G = window.G || {});
+  const { clamp, hash, mix } = G.fx;
+
+  // The light he caught in chapter 1, still on him. The people see it before the player does, it is what they want, and below it is his
+  // only lamp. It is spent by standing tied at the fire and by being caught. It never decides whether the chapter can be finished.
+  const MIN = 6;
+  const light = { n: 0, full: 0 };
+  light.reset = () => { light.full = light.n = Math.max(30, G.stats.photons); };
+  light.need = () => { if (!light.full) light.reset(); };              // a scene opened on its own (?scene=) still has some
+  light.lose = (v) => { light.n = Math.max(MIN, light.n - v); };
+  light.k = () => clamp((light.n - MIN) / (light.full - MIN), 0, 1);     // 1: all of it, 0: the last of it, which nobody can take
+
+  // The gold on him: a glow that is as big as what is left, and motes lifting off. `a` is how plainly it shows.
+  function aura(ctx, x, y, t, a = 1) {
+    const k = light.k();
+    G.world.glow(ctx, x, y, 9 + 9 * k + Math.sin(t * 3), '#ffc04a', a * (0.1 + 0.16 * k));
+    const n = Math.round(4 + 12 * k);
+    for (let i = 0; i < n; i++) {
+      const age = (t * 0.45 + hash(i * 3.7)) % 1;
+      ctx.globalAlpha = a * (1 - age); ctx.fillStyle = i % 3 ? '#ffd27a' : '#fff6dc';
+      ctx.fillRect(Math.round(x - 9 + hash(i * 5.3) * 18 + Math.sin(t * 2 + i) * 2), Math.round(y + 8 - age * 28), 1, i % 3 ? 1 : 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Light going from him to the fire along a low arc.
+  function stream(ctx, x0, y0, x1, y1, t, a = 1) {
+    for (let i = 0; i < 26; i++) {
+      const u = (t * 0.7 + i / 26) % 1;
+      ctx.globalAlpha = a * Math.min(1, u * 5, (1 - u) * 5); ctx.fillStyle = i % 3 ? '#ffd27a' : '#fff6dc';
+      ctx.fillRect(Math.round(x0 + (x1 - x0) * u), Math.round(y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 14 + Math.sin(i * 4 + t * 5) * 2), 2, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // The kept fire. k: its height against an ordinary fire (0.5 dying, 4 fed). lean: how far the tip bends, in pixels.
+  function flame(ctx, x, y, t, k, lean = 0) {
+    ctx.fillStyle = '#4a2a16'; ctx.fillRect(x - 9, y - 3, 18, 3); ctx.fillStyle = '#6e4224'; ctx.fillRect(x - 9, y - 3, 18, 1);
+    const wide = 1 + Math.max(0, k - 1) * 0.35;
+    [['#c02820', 15, 8], ['#ff6a1a', 12, 6], ['#ffb02a', 9, 4], ['#fff0a0', 5, 2]].forEach(([c, h, w0], i) => {
+      ctx.fillStyle = c;
+      const w = Math.round(w0 * wide), full = h * k;
+      for (let j = 0; j < full; j++) { // by rows, so it can lean
+        const u = j / full, ww = w * Math.pow(1 - u, 0.8) + Math.sin(t * 11 + j * 0.8 + i * 2) * 0.9;
+        if (ww < 0.5) continue;
+        const cx = x + lean * u * u * (h / 15) + Math.sin(t * 7 + j * 0.35) * u * 1.6;
+        ctx.fillRect(Math.round(cx - ww), Math.round(y - 4 - j), Math.max(1, Math.round(ww * 2)), 1);
+      }
+    });
+    for (let i = 0; i < 6 + k * 5; i++) {
+      const age = (t * 0.7 + i * 0.41) % 1;
+      ctx.globalAlpha = 1 - age; ctx.fillStyle = age < 0.4 ? '#ffe27a' : '#ff8a3a';
+      ctx.fillRect(Math.round(x + lean * age + Math.sin(i * 5 + t) * 7 * age * wide), Math.round(y - 14 * k - age * (18 + 22 * k)), 1, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Far ruins: broken towers, bigger and nearer than the hills, grown over.
+  const TOWERS = Array.from({ length: 48 }, (_, i) => ({ x: i * 96 + hash(i * 7) * 50, w: 14 + hash(i + 2) * 22, h: 36 + hash(i + 5) * 76, cut: hash(i + 8), vine: hash(i + 11) }));
+  function towers(ctx, cam, pal, ground, night, fall) { // fall(i): 0..1, how far that tower has gone over
+    const par = 0.55, col = mix(pal.mtn, '#1c1830', 0.55), hi = mix(pal.hill, '#2c3a2c', 0.4);
+    TOWERS.forEach((tw, i) => {
+      const x = Math.round(tw.x - cam * par);
+      if (x < -120 || x > G.W + 10) return;
+      const h = Math.round(tw.h), w = Math.round(tw.w), top = -h, f = fall ? fall(i) : 0;
+      if (f >= 1) { // down: a heap of itself
+        ctx.fillStyle = col; for (let j = 0; j < 5; j++) ctx.fillRect(x - h + j * Math.round(h / 5), ground - 5 - Math.round(hash(i + j) * 7), Math.round(h / 5) + 3, 14);
+        return;
+      }
+      ctx.save(); ctx.translate(x, ground); if (f > 0) ctx.rotate(-f * f * Math.PI / 2);
+      ctx.fillStyle = col; ctx.fillRect(0, top, w, h);
+      ctx.fillRect(2, top - 3 - Math.round(tw.cut * 5), Math.max(3, w - 9), 8);   // the broken crown
+      ctx.fillStyle = mix(col, '#000000', 0.25);
+      for (let yy = top + 6; yy < -6; yy += 9) for (let xx = 3; xx < w - 3; xx += 6) ctx.fillRect(xx, yy, 2, 3); // dark windows
+      ctx.fillStyle = hi; ctx.fillRect(0, top + 2, 2, Math.round(h * tw.vine)); ctx.fillRect(w - 3, top + 4, 3, Math.round(h * tw.vine * 0.6)); // the green coming down
+      if (night > 0.5 && tw.cut > 0.7) { ctx.fillStyle = '#ffb24a'; ctx.globalAlpha *= 0.8; ctx.fillRect(4, top + 12, 2, 3); } // a lit window: someone is home
+      ctx.restore();
+    });
+  }
+
+  function hut(ctx, x, ground, k, col, i, open) {
+    const r = Math.round(26 * k), h = Math.round(24 * k);
+    if (x < -r - 4 || x > G.W + r + 4) return;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, ground + 2, r, h, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = mix(col, '#000000', 0.22); // the salvaged panels it is built from
+    for (let p = -r + 6; p < r - 4; p += 10) ctx.fillRect(x + p, ground + 2 - Math.round(h * Math.sqrt(Math.max(0, 1 - (p / r) ** 2))), 1, Math.round(h * 0.7));
+    ctx.fillStyle = open ? '#ffb24a' : '#1c1426'; ctx.fillRect(x - 5, ground - 13, 10, 15);
+    ctx.fillStyle = ['#2f9aa0', '#c8562a', '#e8c24a'][i % 3]; ctx.fillRect(x - 6, ground - 16, 12, 3); // a cloth over the door
+  }
+
+  // The road of the old world. pits: [[x0, x1], ...] where it has gone.
+  function road(ctx, cam, ground, x0, x1, pits = []) {
+    ctx.fillStyle = '#4a4656'; ctx.fillRect(x0 - cam, ground + 2, x1 - x0, 7);
+    ctx.fillStyle = '#5a5666'; ctx.fillRect(x0 - cam, ground + 2, x1 - x0, 1);
+    ctx.fillStyle = '#9a8a58';
+    for (let x = x0 + Math.max(0, Math.floor((cam - x0) / 22) * 22); x < Math.min(x1, cam + G.W); x += 22) ctx.fillRect(Math.round(x - cam), ground + 5, 9, 1); // the faded line down the middle
+    for (let i = 0; i * 29 < x1 - x0; i++) { // grass through the cracks
+      const x = x0 + i * 29 + hash(i * 1.9) * 24 - cam;
+      if (x < -4 || x > G.W + 4) continue;
+      ctx.fillStyle = i % 3 ? '#4a8a44' : '#6aa850'; ctx.fillRect(Math.round(x), ground + 2 + (i % 5), 1, 2);
+    }
+    pits.forEach(([a, b]) => {
+      const x = Math.round(a - cam), w = b - a;
+      if (x > G.W || x + w < 0) return;
+      ctx.fillStyle = '#07040e'; ctx.fillRect(x, ground - 2, w, G.H);
+      ctx.fillStyle = '#5a5666'; for (let i = 0; i < 6; i++) { ctx.fillRect(x, ground + i * 6, 1 + Math.floor(hash(a + i) * 4), 3); ctx.fillRect(x + w - 1 - Math.floor(hash(b + i) * 4), ground + i * 6, 5, 3); } // broken edges
+    });
+  }
+
+  // The sky once the fire has taken too much: red over everything, and ash and embers falling across it (as when the mountain blew).
+  function ash(ctx, t, k) {
+    if (k <= 0) return;
+    ctx.fillStyle = `rgba(255,60,20,${0.17 * k})`; ctx.fillRect(0, 0, G.W, G.H);
+    for (let i = 0; i < 46; i++) {
+      const fx = (((hash(i * 3.1) * G.W - t * (18 + hash(i) * 20)) % G.W) + G.W) % G.W, fy = (hash(i + 7) * G.H + t * (26 + hash(i + 3) * 40)) % G.H;
+      ctx.globalAlpha = k * 0.9; ctx.fillStyle = i % 3 === 0 ? '#ff9a3a' : '#9a949c';
+      ctx.fillRect(Math.round(fx), Math.round(fy), i % 3 === 0 ? 1 : 2, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // The cord at his belt; `loose` is the torn end that streams behind him afterwards.
+  function cord(ctx, x, y, dir, t, loose) {
+    const cx = Math.round(x) + (dir > 0 ? -5 : 3), cy = Math.round(y) - 13;
+    ctx.fillStyle = '#2f9aa0';
+    if (loose) for (let i = 0; i < 9; i++) ctx.fillRect(cx - dir * i, cy + Math.round(Math.sin(t * 14 + i * 0.7) * 1.5 + i * 0.25), 1, 2);
+    else ctx.fillRect(cx, cy, 2, 7);
+    ctx.fillStyle = '#f2d9a0'; ctx.fillRect(cx - 1, cy - 1, 4, 2);
+  }
+
+  // One steady eye each, in the dark.
+  function eye(ctx, x, y, a = 1) { ctx.globalAlpha = a; ctx.fillStyle = '#ffe9b0'; ctx.fillRect(Math.round(x), Math.round(y), 1, 2); ctx.globalAlpha = 1; }
+
+  function glyph(ctx, x, y, ch) {
+    x = Math.round(x); y = Math.round(y);
+    ctx.fillStyle = '#0e0818'; ctx.fillRect(x - 6, y - 2, 13, 13); ctx.fillStyle = '#fff6dc'; ctx.fillRect(x - 5, y - 1, 11, 11);
+    G.fx.text(ctx, ch, x - 2, y + 1, '#0e0818', 1, null);
+  }
+
+  G.ch2 = { light, aura, stream, flame, towers, hut, road, ash, cord, eye, glyph };
+})();

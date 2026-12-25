@@ -217,6 +217,34 @@
 
   T.hush = { bpm: 60, step() {} }; // the night: nothing plays, so that what does is heard
 
+  // The settlement's own chords with the third gone sour, driven. It gets harder with A.intensity.
+  T.hunt = {
+    bpm: 138,
+    chords: [[36, [60, 63, 66]], [33, [57, 60, 63]], [29, [56, 60, 63]], [31, [55, 59, 61]]],
+    init(o) { bed(260, 0.6, 0.1, o); },
+    step(i, t0, sd, o) {
+      const I = A.intensity, bar = Math.floor(i / 16), s = i % 16, [root, ch] = this.chords[bar % 4];
+      if (s === 0 || s === 6 || s === 8 || (I > 0.5 && s === 14)) V.kick(t0, 0.42, o);
+      if (s % 2 === 0) V.bass(root + (s % 8 === 6 ? 1 : 0), t0, sd * 1.2, 0.22, o, 260 + I * 500);
+      if (s === 4 || s === 12) V.clap(t0, 0.06 + I * 0.08, o);
+      if (s === 0) ch.forEach((m) => V.pad(m, t0, sd * 14, 0.045, o, 800 + I * 1600, 20));
+      if (I > 0.4 && s % 2 === 1) V.hat(t0, 0.03 + I * 0.03, o);
+      if (bar % 4 === 3 && s % 2 === 0) V.pluck(THEME_MINOR[(s / 2) % 4], t0, 0.5, 0.05 + I * 0.05, o, 'sawtooth', 0.4, 0.3); // their theme, chased
+    },
+  };
+
+  // The thing under the fire: a hum that was there before anyone, and a slow beat in it.
+  T.machine = {
+    bpm: 50,
+    init(o) { bed(70, 1.2, 0.35, o); bed(420, 6, 0.05, o); },
+    step(i, t0, sd, o) {
+      const s = i % 16;
+      if (s === 0) [24, 36, 37].forEach((m) => V.pad(m, t0, sd * 16, 0.09, o, 260, 14));
+      if (s === 0 || s === 3) V.kick(t0, 0.26, o);
+      if (s === 8 && h(i) > 0.4) V.bell(pick([61, 66, 73], i), t0, 0.025, o);
+    },
+  };
+
   T.storm = {
     bpm: 70,
     init(o) { const b = bed(3800, 0.4, 0.10, o); b.g.gain.value = 0.1; },

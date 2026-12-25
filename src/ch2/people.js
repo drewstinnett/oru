@@ -48,8 +48,13 @@
     // keeping watch: upright and rigid, not looking at him, holding a sharpened stick; never curled up and never smiling
     guard: { hd: -1, legs: [L(-1.5), L(1.5)], arms: [[-1, 8], [3, 4]], stick: true },
     give:  { legs: [L(-1), L(1)], arms: [[-1, 8], [6, 5]] },
+    // the hunt: long strides, head forward, arms out in front. Every one of them runs the same way.
+    run0: { hd: 1, hx: 2, legs: [L(-6, 2, 1), L(7, 1)], arms: [[4, 3], [7, 2]] },
+    run1: { hd: 1, hx: 2, dy: -2, legs: [L(-3, 5, 3), L(3, 3, 2)], arms: [[5, 3], [8, 1]] },
+    run2: { hd: 1, hx: 2, legs: [L(7, 1), L(-6, 2, 1)], arms: [[7, 2], [4, 3]] },
+    run3: { hd: 1, hx: 2, dy: -2, legs: [L(3, 3, 2), L(-3, 5, 3)], arms: [[8, 1], [5, 3]] },
+    grab:  { hd: 1, hx: 2.5, legs: [L(-5, 0, 1), L(5)], arms: [[8, 0], [10, 2]], mouth: 1 },  // both hands out for him
     reach: { hx: 1, legs: [L(-2), L(2)], arms: [[-1, 8], [9, 0]] },                   // an arm held out after someone who is going
-    star:  { hd: -0.5, legs: [L(-1), L(1)], arms: [[-1, 8], [6, -7]] },                // and lifted, to one star
     place: { crouch: 6, dy: 5, hd: 0, legs: [L(-3, 0, 5), L(4, 0, 5)], arms: [[3, 5], [8, 8]] },
     tie:   { legs: [L(-1), L(1)], arms: [[4, -3], [6, -2]] },
     point: { legs: [L(-1), L(1)], arms: [[-1, 8], [7, -3]] },
@@ -104,8 +109,9 @@
     for (const k in POSES) S[k] = paint(K, POSES[k]);
     S.walk = [S.walk0, S.walk1, S.walk2, S.walk3];
     S.sneak = [S.sneak0, S.sneak1, S.sneak2, S.sneak3];
+    S.run = [S.run0, S.run1, S.run2, S.run3];
     return (cache[kind] = S);
   }
 
-  G.spr2 = { get, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'star', 'place'] };
+  G.spr2 = { get, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'place'] };
 })();
