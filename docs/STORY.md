@@ -59,8 +59,8 @@ Open: does it echo in the 4D levels (a night in which Ember is the one who is aw
 Lives in its own page, `chapter2.html`, with scenes in `src/ch2/`: `settlement.js` (arrival, the child, the meal, the gate, the cord, the
 night, the waking), `hunt.js`, `below.js` (under the fire, the machine), `unmaking.js` (the end, played from above), `people.js` for the characters and `shared.js` for the
 light he carries, the fire and the ruins. `src/trust.js` is shared with Ember and `src/rift.js` with the light run. `capture/ch2-check.js` plays
-it through. The hand-off from the fall is wired but off: set `G.chapter.next = 'chapter2.html'` in `play.html` to send the end of level 1
-there, with the names, looks and photons in the URL. Until then chapter 2 is reached by its own link.
+it through. The end of level 1 leads straight into it (`G.chapter.next` in `play.html`), with the names, looks and photons in the URL. It also
+has its own link.
 Jump to a part: `?x=1420` the cord, `?x=1560` tied, `?scene=hunt` (`&x=`), `?scene=below` (`&x=1300` for the machine), `?scene=unmaking` (`&x=` a column: 38 the village,
 66 the road, 92 the valley, 120 nearly home).
 - **When:** far future, after our civilization. The time-dilation price from the light-run arrives: the valley aged, Oru did not.

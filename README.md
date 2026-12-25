@@ -27,7 +27,7 @@ Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `
 | P / the camera button | save a picture of the moment to share: the frame at 4x with a banner (the game's title, where you are, photons caught) |
 
 ## Layout
-- `index.html` the landing page (Play / Customise), `play.html` the game itself, `chapter2.html` chapter 2 (its own page, scenes in `src/ch2/`, reachable at `/chapter2.html`), `chapter3.html` chapter 3, the last (scenes in `src/ch3/`, follows chapter 2), `og.png` the link-preview image
+- `index.html` the landing page (Play / Customise), `play.html` the game itself, `chapter2.html` chapter 2 (its own page, scenes in `src/ch2/`, follows chapter 1, or go straight to `/chapter2.html`), `chapter3.html` chapter 3, the last (scenes in `src/ch3/`, follows chapter 2), `og.png` the link-preview image
 - `src/opts.js` build-time options read from the URL (see below); loads first
 - `src/pet.js` turns `?pet=` into Ember's sprites
 - `assets/` the wizard's per-style stills (`node capture/style-stills.js` regenerates them); `assets/posters/` the front page's film posters (`node capture/posters.js`

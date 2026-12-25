@@ -53,6 +53,16 @@ async function toTheEnd(p, ok, how) {
 // how much of their colour is left in those on screen (ch2-lib's __who): the elder, and everybody else
 const others = 'Object.entries(window.__who).filter(([k]) => k !== "elder").flatMap((e) => e[1])';
 
+// Chapter 1's ending, nine seconds in, and what has to be true on the other side of it.
+const FALLEN = 'scene=lightrun&end=9&got=47&name=BISCUIT';
+async function arrives(p, ok, go) {
+  await Promise.all([p.page.waitForURL(/chapter2\.html/, { timeout: 15000 }), go()]);
+  ok(/name=BISCUIT/.test(p.page.url()) && !/scene=/.test(p.page.url()), 'the names should ride along, and the scene should not');
+  await p.step(1);
+  ok(await p.get("G.curName === 'settlement'"), 'chapter 2 should begin');
+  ok(await p.get('G.stats.photons === 47 && G.ch2.light.full === 47'), 'the light he caught should come with him');
+}
+
 const CASES = {
   'trust: spooked by walking, earned by standing': ['', async (p, ok) => {
     await p.hold('right'); await p.step(2.2); await p.hold('right', false);
@@ -114,6 +124,13 @@ const CASES = {
     await toTheEnd(p, ok, 'off');
   }],
   'the end: standing still, no light left': ['scene=unmaking', async (p, ok) => { await p.get('G.ch2.light.lose(999)'); await walker(p, 'still'); await unmade(p, ok, 'still'); }],
+  'chapter 1 ends and leads here by itself, with the journey': [FALLEN, async (p, ok) => {
+    await p.step(8); ok(/play\.html/.test(p.page.url()), 'the ending should be left to play out');
+    await arrives(p, ok, () => p.step(6));
+  }, 'play.html'],
+  'chapter 1, a jump once the ending has been seen': [FALLEN, async (p, ok) => {
+    await p.step(2); await arrives(p, ok, async () => { await p.tap('jump'); await p.step(0.1); });
+  }, 'play.html'],
   'the end hands on to chapter 3, with the journey': ['scene=unmaking&x=120&name=BISCUIT', async (p, ok) => {
     await walker(p, 'good'); await p.step(30, 'G.dbg.flags().home !== undefined');
     await Promise.all([p.page.waitForURL(/chapter3\.html/, { timeout: 15000 }), p.step(40, 'G.dbg.flags().done')]);
@@ -132,7 +149,7 @@ const CASES = {
 (async () => {
   const browser = await launch(), only = process.argv[2] || '';
   await Promise.all(Object.keys(CASES).filter((n) => n.includes(only)).map(async (name) => {
-    const [query, drive] = CASES[name], fail = [], p = await open(browser, query);
+    const [query, drive, file] = CASES[name], fail = [], p = await open(browser, query, file);
     try { await drive(p, (c, msg) => { if (!c) fail.push(msg); }); } catch (e) { fail.push('threw: ' + e.message.split('\n')[0]); }
     const s = await p.slides();
     if (s.bad.length) fail.push('child slides: ' + s.bad.slice(0, 3).join(', '));
