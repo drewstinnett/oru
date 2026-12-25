@@ -44,8 +44,11 @@ Jump to a part: `?x=1420` the cord, `?x=1560` tied, `?scene=hunt` (`&x=`), `?sce
 - **The child** betrays him fully: feeds him, ties the cord, stands guard over him, leads the hunt. Only at the very end is the arm held out.
 - **Ember:** echoes only, never Ember: a fossil with long canines, a child's drawing, a constellation drawn as a curled animal (the same shape turns
   in the machine's heart), children playing the swat-at-the-boot game.
-- **The people are slightly off**, only slightly: a head a little large, one dark steady eye, limbs a little long, skin a few percent
+- **The people are slightly off**, only slightly: a head a little large, dark steady eyes, limbs a little long, skin a few percent
   too cool, and they do things together: turn, run in step, stop. One tunable block (`OFF`, `src/ch2/people.js`).
+- **They descend from the travelers.** Mostly human, with what is left of them: a third eye (closed by day, open from the night they turn), colour under
+  the skin, hair that floats (`bakeAll` in `people.js`, `person` in `shared.js`). Open: did the travelers stay, and is the machine theirs, or built to follow
+  them? "The vehicle they could not drive themselves" (below) may be the same question.
 - **The gate** is a threshold: nothing beyond it is shown until he is under the frame, then the fog lifts and they all turn.
 - **The one word** is the animal's own name (whatever the player chose), said by the child at the cord, pointing at his chest.
 - Dropped: the first ending (a light in a second gate, the child left behind), which shipped for a few hours on 2026-12-24.

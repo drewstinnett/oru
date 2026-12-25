@@ -61,7 +61,31 @@
     sit:   { dy: 5, crouch: 4, sit: true, legs: [L(0), L(0)], arms: [[4, 6], [6, 6]] },
   };
 
-  function paint(K, P) {
+  // Whose descendants they are is never said. By day: a closed line on the forehead, a shift of colour in the hair, a few strands that
+  // float (G.ch2.person draws those). From the night they turn, the third eye is open and the travelers' bands move under the skin.
+  // A pose is painted once; the skin's pixels are remembered, and each of the BANDS colour steps is that same picture, tinted.
+  const BANDS = 8;
+  function bakeAll(p, sets, at, meta) {
+    const o = p.outlined(OUTLINE), [ex, ey, w] = at, skin = [], hair = [];
+    for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const c = o.g[y][x]; if (sets.skin.has(c)) skin.push([x, y, c]); else if (sets.hair.has(c)) hair.push([x, y, c]); }
+    const mixTo = G.fx.mix, hue = G.ch2.hue;
+    hair.forEach(([x, y, c]) => { o.g[y][x] = mixTo(c, hue(200 + y * 12, 0.45), 0.09); });
+    for (let i = 0; i < w; i++) { o.px(ex + i, ey - 1, sets.bare); o.px(ex + i, ey, sets.line); }      // closed
+    const day = Object.assign(o.bake(1), meta), steps = [];
+    day.open = (n) => {
+      n = ((n % BANDS) + BANDS) % BANDS;
+      if (steps[n]) return steps[n];
+      const q = new Painter(o.w, o.h);
+      for (let y = 0; y < o.h; y++) q.g[y] = o.g[y].slice();
+      skin.forEach(([x, y, c]) => { q.g[y][x] = mixTo(c, hue(n * (360 / BANDS) + y * 13, 0.56), 0.36); });
+      hair.forEach(([x, y, c]) => { q.g[y][x] = mixTo(c, hue(n * (360 / BANDS) + y * 13 + 70, 0.5), 0.2); });
+      q.rect(ex - 1, ey - 2, w + 1, 3, OUTLINE); q.rect(ex, ey - 2, w, 2, '#ffffff'); q.px(ex + w - 1, ey - 1, hue(n * 45 + 100, 0.3));   // open, and looking
+      return (steps[n] = Object.assign(q.bake(1), meta));
+    };
+    return day;
+  }
+
+  function paint(K, P, meta) {
     const s = K.s, w = Math.ceil(26 * s), h = Math.ceil(34 * s);
     const p = new Painter(w, h);
     const skin = G.fx.mix(K.skin, OFF.tint, OFF.mix), sk = ramp(skin), hr = ramp(K.hair), cl = ramp(K.cloth), tr = ramp(K.trim);
@@ -98,7 +122,9 @@
     if (P.mouth) p.rect(hcx + 1.4 * s, headY + 1.6 * s, Math.max(1, Math.round(s)), 1, '#7a2030');
     const [hx2, hy2] = arm(cx, P.arms[1], sk);
     if (P.stick) { p.line(hx2, gy, hx2, hy2 - 9 * s, '#c8a66a'); p.line(hx2 + 1, gy, hx2 + 1, hy2 - 9 * s, '#8a6a3a'); p.px(hx2, hy2 - 10 * s, '#fff6dc'); } // the point
-    return p.outlined(OUTLINE).bake(1);
+    const tones = (...rs) => new Set(rs.flatMap((q) => [q.hi, q.base, q.sh, q.dk]));
+    return bakeAll(p, { skin: tones(sk, skFar), hair: tones(hr), bare: sk.base, line: sk.dk },
+      [Math.round(hcx + 1.2 * s) + 1, Math.round(headY - 2.6 * s) + 1, s > 1 ? 3 : 2], Object.assign({ head: [hcx - 1 * s + 1, headY - 4 * s + 1] }, meta));
   }
 
   const cache = {};
@@ -106,12 +132,12 @@
   function get(kind) {
     if (cache[kind]) return cache[kind];
     const K = KINDS[kind], S = {};
-    for (const k in POSES) S[k] = paint(K, POSES[k]);
+    for (const k in POSES) S[k] = paint(K, POSES[k], { pose: k, kind });
     S.walk = [S.walk0, S.walk1, S.walk2, S.walk3];
     S.sneak = [S.sneak0, S.sneak1, S.sneak2, S.sneak3];
     S.run = [S.run0, S.run1, S.run2, S.run3];
     return (cache[kind] = S);
   }
 
-  G.spr2 = { get, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'place'] };
+  G.spr2 = { get, BANDS, KINDS, STILL_LOW: ['wary', 'flinch', 'sit'], STILL_UP: ['idle', 'idle2', 'happy', 'swat', 'guard', 'give', 'tie', 'point', 'reach', 'place'] };
 })();

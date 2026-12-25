@@ -3,6 +3,36 @@
   const G = (window.G = window.G || {});
   const { clamp, hash, mix } = G.fx;
 
+  // The travelers' colours (chapter 1's visitors): full saturation, hue in degrees. As a hex string, so it can be mixed.
+  const hueCache = new Map();
+  function hue(h, l = 0.56) {
+    h = (((Math.round(h / 6) * 6) % 360) + 360) % 360; const key = h + '|' + l;
+    if (!hueCache.has(key)) {
+      const a = Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+      hueCache.set(key, '#' + f(0) + f(8) + f(4));
+    }
+    return hueCache.get(key);
+  }
+
+  // One of the people. `open`: from the night they turn, what they come from shows (see people.js). The strands at the crown float
+  // whatever the wind does; later they lift, and are lit at the tips, as the travelers' were.
+  function person(ctx, s, x, y, dir, t, open) {
+    const f = open ? s.open(Math.floor(t * 5)) : s, seed = s.kind.length + s.kind.charCodeAt(s.kind.length - 1);
+    G.drawSpr(ctx, f, x, y, dir);
+    const hx = Math.round(x - s.w / 2) + (dir >= 0 ? s.head[0] : s.w - s.head[0]), hy = Math.round(y - (s.h - s.foot)) + s.head[1], n = open ? 9 : 4;
+    const a0 = ctx.globalAlpha;
+    for (let k = 0; k < 3; k++) {
+      let px = hx - dir * k * 1.6, py = hy + 1 + k * 0.7;
+      for (let i = 0; i < n; i++) {
+        px += Math.sin(t * (open ? 2.4 : 1.3) + k * 2 + i * 0.5 + seed) * (open ? 0.55 : 0.35) - dir * (0.3 + k * 0.28); py -= (open ? 1 : 0.8) - k * 0.2; // hair, lifting back off the crown: not feelers
+        ctx.globalAlpha = a0 * (open ? 0.85 : 0.6) * (1 - i / (n + 3)); ctx.fillStyle = open ? hue(t * 80 + i * 16 + k * 60 + seed * 30, 0.62) : mix('#2a2030', hue(t * 14 + i * 30 + seed * 30, 0.45), 0.3);
+        ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
+      }
+      if (open) { ctx.globalAlpha = a0 * 0.8; ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(px), Math.round(py), 1, 1); }
+    }
+    ctx.globalAlpha = a0;
+  }
+
   // The light he caught in chapter 1, still on him. The people see it before the player does, it is what they want, and below it is his
   // only lamp. It is spent by standing tied at the fire and by being caught. It never decides whether the chapter can be finished.
   const MIN = 6;
@@ -130,8 +160,12 @@
     ctx.fillStyle = '#f2d9a0'; ctx.fillRect(cx - 1, cy - 1, 4, 2);
   }
 
-  // One steady eye each, in the dark.
-  function eye(ctx, x, y, a = 1) { ctx.globalAlpha = a; ctx.fillStyle = '#ffe9b0'; ctx.fillRect(Math.round(x), Math.round(y), 1, 2); ctx.globalAlpha = 1; }
+  // In the dark there is only what they see with: three each, in a triangle, and they do not blink. x, y: the lower pair.
+  function eye(ctx, x, y, a = 1) {
+    x = Math.round(x); y = Math.round(y);
+    ctx.globalAlpha = a; ctx.fillStyle = '#ffe9b0'; ctx.fillRect(x - 2, y, 1, 2); ctx.fillRect(x + 2, y, 1, 2);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y - 3, 1, 2); ctx.globalAlpha = 1;
+  }
 
   function glyph(ctx, x, y, ch) {
     x = Math.round(x); y = Math.round(y);
@@ -142,5 +176,5 @@
   // A curled animal: the shape these people see in the stars, and the shape the light makes in the heart of the machine.
   const CURL = [[0, 10], [8, 4], [17, 2], [26, 6], [31, 14], [30, 23], [23, 29], [15, 28], [11, 22], [14, 17], [-6, 14], [-2, 8], [-9, 21]];
 
-  G.ch2 = { CURL, light, aura, stream, flame, towers, hut, road, ash, cord, eye, glyph };
+  G.ch2 = { hue, person, CURL, light, aura, stream, flame, towers, hut, road, ash, cord, eye, glyph };
 })();

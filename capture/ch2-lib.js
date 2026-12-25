@@ -21,9 +21,10 @@ async function open(browser, query = '') {
     const seen = {};
     const watch = () => {
       if (!G.spr2 || !G.dbg || !G.dbg.kid || !G.dbg.kid()) return;
-      const k = G.dbg.kid(), S0 = G.spr2.get('kid'), d = G.drawSpr;
+      const k = G.dbg.kid(), d = G.drawSpr;
       G.drawSpr = function (c, s, x, ...r) {
-        for (const n of names) if (S0[n] === s) window.__now = n;
+        if (s.kind === 'kid' && names.includes(s.pose)) window.__now = s.pose; // the day look and the open one both carry their pose
+        if (s.kind === 'kid') window.__open = !s.open;
         return d.call(this, c, s, x, ...r);
       };
       return () => { G.drawSpr = d; const n = window.__now; window.__now = null; if (n) { window.__still++; const sp = seen.x === undefined || seen.who !== k ? 0 : Math.abs(k.x - seen.x) * 30; seen.run = sp > 25 ? (seen.run || 0) + 1 : 0; if (seen.run === 3) window.__slides.push(n + ' at ' + Math.round(k.x)); } else seen.run = 0; seen.x = k.x; seen.who = k; };

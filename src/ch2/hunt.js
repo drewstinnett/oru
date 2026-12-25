@@ -136,7 +136,7 @@
       [...pack].reverse().concat(kid).forEach((a) => {
         if (a.x - cam < -20 || a.x - cam > G.W + 20) return;
         W.shadow(ctx, a.x - cam, GROUND + 1, 9);
-        G.drawSpr(ctx, this.frameOf(a), a.x - cam, a.y + 1, 1);
+        C2.person(ctx, this.frameOf(a), a.x - cam, a.y + 1, 1, t, true);
       });
       if (g.y <= GROUND + 2) W.shadow(ctx, ox, GROUND + 1, 11);
       C2.cord(ctx, ox, g.y, g.dir, t, true);

@@ -169,8 +169,9 @@
     // Someone going: they thin, and what they were made of lifts off them as light.
     drawGoing(ctx, frame, x, y, dir, gone, seed) {
       if (gone >= 1) return;
-      ctx.save(); ctx.globalAlpha = 1 - gone; G.drawSpr(ctx, frame, x, y, dir); ctx.restore();
-      if (gone > 0) { for (let i = 0; i < 26; i++) { ctx.globalAlpha = Math.sin(gone * Math.PI); ctx.fillStyle = i % 3 ? '#ffd27a' : '#fff6dc'; ctx.fillRect(Math.round(x - 8 + hash(seed + i) * 16), Math.round(y - hash(seed + i * 3) * 30 - gone * 34 * hash(i + seed * 2)), 1, 2); } ctx.globalAlpha = 1; }
+      const theirs = !!frame.open;                                    // the people go up in the travelers' colours; Oru in Ember's gold
+      ctx.save(); ctx.globalAlpha = 1 - gone; if (theirs) C2.person(ctx, frame, x, y, dir, t, true); else G.drawSpr(ctx, frame, x, y, dir); ctx.restore();
+      if (gone > 0) { for (let i = 0; i < 26; i++) { ctx.globalAlpha = Math.sin(gone * Math.PI); ctx.fillStyle = theirs ? C2.hue(i * 40 + t * 90, 0.66) : i % 3 ? '#ffd27a' : '#fff6dc'; ctx.fillRect(Math.round(x - 8 + hash(seed + i) * 16), Math.round(y - hash(seed + i * 3) * 30 - gone * 34 * hash(i + seed * 2)), 1, 2); } ctx.globalAlpha = 1; }
     },
     drawPeople(ctx, e) {
       const goneAll = e < 0 ? 0 : since(e, E.folk, 0.9), goneKid = e < 0 ? 0 : since(e, E.child, 1.3), goneOru = e < 0 ? 0 : since(e, E.oru, 1.5);

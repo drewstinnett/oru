@@ -387,6 +387,22 @@
       for (let i = 0; i < 5; i++) ctx.fillRect(x - 12 + i * 2, GROUND - 36, 1, 3);                                                                    // tally marks
     },
 
+    // And another, on the next panel along, older and half rubbed away: someone tall, three dots for a face, under a disc.
+    drawOldDrawing(ctx) {
+      const x = Math.round(DRAW_X + 42 - cam), g0 = GROUND;
+      if (x < -30 || x > G.W + 30) return;
+      ctx.fillStyle = '#4e4e5e'; ctx.fillRect(x - 11, g0 - 46, 22, 47); ctx.fillStyle = '#6e6e7e'; ctx.fillRect(x - 11, g0 - 46, 22, 1);
+      ctx.fillStyle = '#8a4a2a'; ctx.fillRect(x - 10, g0 - 9, 5, 5);
+      ctx.globalAlpha = 0.7; ctx.fillStyle = '#e8dcc0';
+      ctx.fillRect(x - 6, g0 - 41, 12, 1); ctx.fillRect(x - 8, g0 - 40, 16, 1); ctx.fillRect(x - 3, g0 - 42, 6, 1);                            // the disc
+      [[-7, 38], [0, 37], [7, 38]].forEach(([dx, up]) => ctx.fillRect(x + dx, g0 - up, 1, 2));                                                // and what comes down from it
+      for (let i = 0; i < 9; i++) { const w = i < 3 ? 3 : 2 + Math.floor(i / 3); ctx.fillRect(x - w, g0 - 31 + i * 2, 1, 2); ctx.fillRect(x + w, g0 - 31 + i * 2, 1, 2); }
+      ctx.fillRect(x - 2, g0 - 32, 5, 1);
+      ctx.fillRect(x - 1, g0 - 28, 1, 1); ctx.fillRect(x + 1, g0 - 28, 1, 1); ctx.fillRect(x, g0 - 30, 1, 1);                                 // three dots
+      [[-4, 6], [0, 7], [4, 6]].forEach(([dx, h]) => ctx.fillRect(x + dx, g0 - 6 - h + 1, 1, h - 2));                                        // the small ones round it
+      ctx.globalAlpha = 1;
+    },
+
     drawKeptFire(ctx, d) {
       const W = G.world, x = Math.round(FIRE_X - cam);
       if (x < -90 || x > G.W + 90) return;
@@ -424,7 +440,7 @@
       const gr = ctx.createRadialGradient(fx, fy, 6, fx, fy, r);
       gr.addColorStop(0, 'rgba(4,3,10,0.15)'); gr.addColorStop(0.8, 'rgba(4,3,10,1)'); gr.addColorStop(1, 'rgba(4,3,10,1)');
       ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.fillRect(0, 0, G.W, G.H); ctx.restore();
-      if (cs.eyes !== undefined) { // one steady eye each, coming on in the dark, and none of them blink
+      if (cs.eyes !== undefined) { // coming on in the dark, one of them after another. By day there were two eyes to a face
         [[-128, 27], [-104, 31], [-90, 22], [64, 31], [82, 22], [98, 30], [122, 25]].forEach(([dx, up], i) => C2.eye(ctx, FIRE_X + dx - cam, GROUND - up, clamp((cs.t - cs.eyes - 0.3 * i) / 0.5, 0, 1)));
       }
       if (black > 0) { ctx.fillStyle = `rgba(4,3,10,${black})`; ctx.fillRect(0, 0, G.W, G.H); }
@@ -452,6 +468,7 @@
       this.gateBack(ctx, GATE_X);
       this.drawFossil(ctx);
       this.drawDrawing(ctx);
+      this.drawOldDrawing(ctx);
       this.drawKeptFire(ctx, pp);
       W.drawSolids(ctx, solids, cam, pal);
       if (cs && cs.food) G.drawSpr(ctx, G.spr.food, cs.food.x - cam, GROUND + 1, 1);
@@ -459,11 +476,11 @@
       for (const f of folks) {
         const S = G.spr2.get(f.kind);
         W.shadow(ctx, f.x - cam, f.y + 1, 9);
-        G.drawSpr(ctx, S[f.joy > 0 ? (f.onGround ? 'happy' : 'hop') : f.pose], f.x - cam, f.y + 1, f.dir);
+        C2.person(ctx, S[f.joy > 0 ? (f.onGround ? 'happy' : 'hop') : f.pose], f.x - cam, f.y + 1, f.dir, t, flags.taken);
       }
       this.drawFog(ctx, pal);                                  // under the child and Oru, over everyone and everything else
       W.shadow(ctx, kid.x - cam, kid.y + 1, 8);
-      G.drawSpr(ctx, kidFrame(), kid.x - cam, kid.y + 1, kid.dir);
+      C2.person(ctx, kidFrame(), kid.x - cam, kid.y + 1, kid.dir, t, flags.taken);
       G.drawSpr(ctx, oruFrame(), g.x - cam, g.y + 1, g.dir);
       if (flags.taken) this.drawTied(ctx);
       else if (flags.cord) C2.cord(ctx, g.x - cam, g.y + (g.sprite ? 4 : 0), g.dir, t);

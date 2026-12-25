@@ -105,6 +105,10 @@ The people are slightly off (see STORY.md) and turn to look at him all together.
   cruel. They are desperate, and nobody there would say it was wrong.
 - *The hand held out* at the machine is the same gesture as the meal.
 
+**Whose children they are.** The travelers' (chapter 1), a very long way down, and it is only ever seen. By day: a closed line on the forehead, a
+few strands of hair that float, an old drawing of someone tall under a disc. The eyes that come on in the dark come in threes. From the waking on, the
+third eye is open and the travelers' bands move under the skin; when they go, they go up in those colours. Nobody remarks on any of it.
+
 **The verb turns.** Standing still is what earned their trust; tied at the fire, standing still is what feeds it. He gets free by pulling
 away for as long as it takes. No prompt says so.
 

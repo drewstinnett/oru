@@ -34,6 +34,7 @@ const CASES = {
     ok(await p.step(60, 'G.dbg.flags().fed && G.dbg.flags().open'), 'the meal should end with the gate opened');
     ok(await p.get('!G.dbg.flags().through'), 'nothing beyond the gate should be revealed before he is under it');
     await p.hold('right');
+    ok(await p.get('window.__open === false'), 'by day the third eye should be closed');
     ok(await p.step(15, 'G.dbg.flags().through'), 'passing under the gate should reveal the settlement');
   }],
   'the cord, the word, the sleep, the waking': ['x=1400', async (p, ok) => {
@@ -42,7 +43,9 @@ const CASES = {
     ok(await p.step(30, 'G.dbg.flags().cord'), 'the cord should be tied on');
     ok(await p.get('G.dbg.cs().night === undefined'), 'and before he sleeps');
     ok(await p.step(5, 'G.cap && G.cap.text === G.opts.name.toUpperCase() || G.cap && G.cap.text === G.opts.name'), 'the one word should be said');
+    ok(await p.get('window.__open === false'), 'their third eye should still be closed');
     ok(await p.step(60, 'G.dbg.flags().taken'), 'he should wake tied at the fire');
+    await p.step(1); ok(await p.get('window.__open === true'), 'and open from then on');
   }],
   'tied: standing still never frees him, pulling does': ['x=1560', async (p, ok) => {
     const n0 = await p.get('G.ch2.light.n');
