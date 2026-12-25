@@ -11,6 +11,8 @@ This game aims for **medium-to-high subtext compared to most games**. Everything
    (an aura, a pitch, a colour, an animal's behaviour).
 6. **Controls are taught by the title card and by a small glyph near the thing, never a caption bar.**
 7. **Color is meaning.** In the grey world after the loss, their orange fur is the only saturated thing left.
+8. **Nobody is stuck without being shown the way out.** If a mechanic can stop the story, it is hinted at before the player is frustrated. First
+   the world acts the answer out; then, if that was not enough, a small mark of the key itself. Never a word. See "Never stuck", below.
 
 ## The motif: knowing is not remembering
 - *Plant* (campfire): Oru points at the stars. "Every star is a little old." "Oru does not understand. But he
@@ -73,6 +75,24 @@ Being looked at only happens if Oru turns round to face Ember, and a player can 
 40 seconds of walking together with no look yet, Ember stops trailing and sits, staring at his back until he comes to them; after about 20
 more, a small `<` shows over them (a glyph near the thing, like the river's `S`). The first look that lands switches both off for good.
 (Chapter 2's child walks in front of him, so facing them is natural there and it needs no hint.)
+
+## Never stuck
+Every place the story can stop has two hints (`src/nudge.js`), on a clock that runs only while the player is getting nowhere, and
+`capture/hint-check.js` plays a lost player and a good one at each. **A new mechanic that can block needs a row here and a case there.**
+
+| Where it stops | First, acted out | Then, the mark |
+|---|---|---|
+| Winning Ember, or the child in chapter 2 | He lowers himself whenever he stands still near them, and they sit up at once | `...` over him, or the way to them if he is too far off |
+| A rock in the road | He looks up over it | `^` |
+| The gaps in the hunt | He is hauled out, always | `^` before the next, once he has been down two |
+| The river | Ember comes to the bank | `S` |
+| The visitors' lines | The small `+` | `^` |
+| Tied at the fire | The knot can be seen to hold; pulling makes the elder hurry; then they point the way | `>` |
+| The machine | They stop, and the child holds out a hand | `S` |
+| The end, from above | The light bends away up or down | `^` or `v`, if he has never tried them |
+| The offer (chapter 3) | Something gold and low behind him on the left, the first time | `<` once it has all been round |
+| Walking back | Lit prints, one after another | `<` |
+| The light that cannot be caught | It comes nearer whenever his back is turned | the way to turn |
 
 ## The journey shows
 Oru is never aged, only worn by the road, in four steps (`G.wearOru`): the valley as drawn; the loss, dust to the knee and a torn hem; the
@@ -147,7 +167,7 @@ back from it. He is wary of being taken, never of who they are: nothing has him 
 stop him: the player does that, or does not.
 
 **Turning round is the whole choice.** No prompt. Press on and the ship takes him, and it all goes round; walk off to the left and he stops
-hearing them. After two times round, a small `<` beside him, as at the river and the look back.
+hearing them. After once round, a small `<` beside him, as at the river and the look back.
 
 **Walking left is walking back.** Colour returns, the rain goes up, paw prints come back one at a time, the mountain draws its smoke in, the
 snake slides away. Ember's moments play backward in gold and are only light before he gets to them. There is no going forward again.

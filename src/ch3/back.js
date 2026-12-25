@@ -5,7 +5,7 @@
   G.scenes = G.scenes || {};
   const { clamp } = G.fx, L = G.ch3, { GROUND, AT } = L;
   const sfx = (n, a) => G.audio && G.audio.sfx(n, a);
-  let g, cam, t, seen, prints, moments, snake;
+  let g, cam, t, seen, prints, moments, snake, way, wall;
 
   // Each moment waits until he is near enough to see it, plays backward, and is light before he gets there.
   // from/to: where Ember goes while it plays (backward: they face the way they came from, or were going).
@@ -51,7 +51,7 @@
     enter() {
       G.wearOru(2);
       g = { x: AT.end - 20, y: GROUND, vx: 0, vy: 0, dir: -1, anim: 0, onGround: true, pose: null };
-      cam = g.x - 190; t = 0; seen = g.x; prints = L.PRINTS.map(() => false); snake = 0;
+      cam = g.x - 190; t = 0; seen = g.x; prints = L.PRINTS.map(() => false); snake = 0; way = G.nudge.make(4, 8); wall = G.nudge.wall();
       moments = MOMENTS.map((m) => ({ ...m, t: 0, em: { x: m.from, y: m.y || GROUND, dir: m.dir, pose: m.pose, speed: 0, anim: 0 } }));
       G.dbg = G.dbg || {}; G.dbg.oru = () => g; G.dbg.moments = () => moments; G.dbg.ember = () => null;
       const x = +new URLSearchParams(location.search).get('x');
@@ -62,7 +62,9 @@
       const I = G.input, move = (I.right ? 1 : 0) - (I.left ? 1 : 0);
       g.vx = move * 70; if (move) { g.dir = move; g.anim += dt * 8; }
       if (I.jumpPressed && g.onGround) { g.vy = -190; sfx('jump'); }
-      G.phys(g, dt, L.solids, GROUND);
+      G.phys(g, dt, L.solids, GROUND); wall.tick(dt, g, L.solids, move);
+      g.pose = wall.stage ? 'point' : null;
+      way.tick(dt, move >= 0 && !moments.some((m) => m.on && !m.done && m.t < 4)); // stopping to watch is not being lost
       g.x = clamp(g.x, 6, seen + 30); // there is no going forward again
       seen = Math.min(seen, g.x);
       G.wearOru(g.x > 700 ? 2 : g.x > 300 ? 1 : 0); // the road comes off him
@@ -86,7 +88,12 @@
       });
       G.world.shadow(ctx, g.x - c, g.y + 1, 11);
       G.drawSpr(ctx, L.oruFrame(g, t), g.x - c, g.y + 1, g.dir);
+      if (way.stage) for (let i = 0; i < 4; i++) { // the way he came from: prints, one after another, lit
+        const a = Math.max(0, Math.sin(t * 3 - i * 0.9)), x = Math.round(g.x - c) - 22 - i * 15;
+        G.world.glow(ctx, x + 1, GROUND - 2, 6, '#ffc04a', 0.3 * a); ctx.globalAlpha = a; ctx.fillStyle = '#ffd27a'; ctx.fillRect(x, GROUND - 2, 3, 2); ctx.fillRect(x, GROUND - 4, 1, 1); ctx.fillRect(x + 2, GROUND - 4, 1, 1); ctx.globalAlpha = 1;
+      }
       L.front(ctx, c, pal, o);
+      if (way.stage >= 2) G.nudge.mark(ctx, g.x - c, g.y - 50, '<', t); else if (wall.stage >= 2) G.nudge.mark(ctx, g.x - c, g.y - 50, '^', t);
       const dark = 1 - clamp((g.x - 8) / 150, 0, 1); // past his own fire there is nothing yet
       if (dark > 0) { ctx.fillStyle = `rgba(4,3,10,${dark})`; ctx.fillRect(0, 0, G.W, G.H); G.drawSpr(ctx, L.oruFrame(g, t), g.x - c, g.y + 1, g.dir); }
     },

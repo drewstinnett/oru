@@ -6,7 +6,7 @@
   const { clamp } = G.fx, L = G.ch3, { GROUND, AT } = L;
   const sfx = (n) => G.audio && G.audio.sfx(n);
   const OPEN = 4.2, CURL_X = AT.fire - 34;
-  let g, em, cam, t, flags, shake, flash, erupt;
+  let g, em, cam, t, flags, shake, flash, erupt, calm, wall;
 
   function campfire(dt) {
     const c = flags.camp, was = c.t, on = (at) => was < at && c.t >= at;
@@ -34,8 +34,9 @@
     const d = Math.abs(g.x - em.x), moving = Math.abs(g.vx) > 1 || g.y < GROUND;
     em.dir = g.x >= em.x ? 1 : -1;
     const how = G.trust.step(em, dt, d, moving);
-    em.pose = how === 'spooked' ? 'flinch' : em.trust > 0.45 ? 'sit' : 'wary';
-    if (em.trust >= 1 || flags.past) { flags.friends = true; em.pose = null; em.y = GROUND; sfx('purr'); flags.hearts = 1.4; }
+    calm.tick(dt, G.trust.lost(how, moving, d));
+    em.pose = how === 'spooked' ? 'flinch' : em.trust > 0.15 ? 'sit' : 'wary';
+    if (em.trust >= 1 || flags.past) { flags.friends = true; calm.landed(); g.pose = null; em.pose = null; em.y = GROUND; sfx('purr'); flags.hearts = 1.4; }
   }
 
   G.scenes.again = {
@@ -43,7 +44,7 @@
       G.wearOru(0);
       g = { x: 70, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true, pose: null };
       em = { x: AT.rock, y: GROUND - 10, dir: -1, trust: 0, speed: 0, anim: 0, pose: 'wary', low: true, gone: false };
-      cam = 0; t = 0; flags = {}; shake = 0; flash = 0; erupt = 0;
+      cam = 0; t = 0; flags = {}; shake = 0; flash = 0; erupt = 0; calm = G.nudge.make(3, 6); wall = G.nudge.wall();
       G.dbg = G.dbg || {}; G.dbg.ember = () => em; G.dbg.oru = () => g; G.dbg.flags = () => flags;
       const x = +new URLSearchParams(location.search).get('x'); // ?x= skips ahead for testing: friends already, and past the opening
       if (x) { t = OPEN; g.x = x; em.x = x - 24; em.y = GROUND; flags.friends = true; flags.camped = x > AT.fire - 80; em.pose = null; }
@@ -58,6 +59,9 @@
         g.vx = move * 70; if (move) { g.dir = move; g.anim += dt * 8; }
         if (I.jumpPressed && g.onGround) { g.vy = -190; sfx('jump'); }
         G.phys(g, dt, L.solids, GROUND);
+        const d = Math.abs(g.x - em.x), shy = !flags.friends;
+        g.stillT = move || !g.onGround ? 0 : (g.stillT || 0) + dt; wall.tick(dt, g, L.solids, shy && d < 105 ? 0 : move);
+        g.pose = wall.stage ? 'point' : shy && G.trust.lowers(g, d) ? 'crouch' : null;
         g.x = clamp(g.x, 8, AT.end);
       } else if (!flags.camp) g.vx = 0;
       if (!flags.friends) { if (g.x > AT.rock + 120) flags.past = true; meet(dt); }
@@ -85,6 +89,8 @@
       G.world.shadow(ctx, g.x - cam, g.y + 1, 11);
       G.drawSpr(ctx, g.x >= AT.end && !g.pose ? G.spr.oru[(flags.endT || 0) > 2 ? 'point' : 'slump'] : L.oruFrame(g, t), g.x - cam, g.y + 1, g.dir);
       L.front(ctx, cam, pal, o);
+      if (calm.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, G.trust.wayOf(g.x - em.x, Math.abs(g.x - em.x)), t);
+      if (wall.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, '^', t);
       if (flags.hearts > 0) { ctx.globalAlpha = clamp(flags.hearts, 0, 1); G.drawSpr(ctx, G.spr.heart, em.x - cam, em.y - 20 - (1.4 - flags.hearts) * 14, 1); ctx.globalAlpha = 1; }
       const beam = clamp(((flags.endT || 0) - 3.5) / 2.5, 0, 1);
       if (beam > 0) { ctx.fillStyle = `rgba(190,235,255,${beam * 0.55})`; const x = AT.end + 44 - cam; ctx.beginPath(); ctx.moveTo(x - 4, 0); ctx.lineTo(x + 4, 0); ctx.lineTo(x + 24, GROUND); ctx.lineTo(x - 24, GROUND); ctx.fill(); }

@@ -55,6 +55,7 @@
 <script src="src/sprites.js"></script>
 <script src="src/pet.js"></script>
 <script src="src/trust.js"></script>
+<script src="src/nudge.js"></script>
 <script src="src/world.js"></script>
 <script src="src/ch2/shared.js"></script>
 <script src="src/scenes/travelers.js"></script>
@@ -66,7 +67,7 @@
 <script src="src/ch3/morning.js"></script>
 <script>
   // Chapter 3, the last, is its own page too. The offer is chapter 1's scene: the ship loops it all, walking off to the left does not.
-  G.chapter = { start: 'again', board: 'loop', turnBack: 'back', hint: () => G.ch3.loops >= 2, fresh: [], next: 'play.html',
+  G.chapter = { start: 'again', board: 'loop', turnBack: 'back', hint: () => G.ch3.loops >= 1, fresh: [], next: 'play.html',
     music: { again: 'hush', travelers: 'travelers', loop: 'hush', back: 'loss', first: 'hush', morning: 'camp' },
     stage: { again: 'AGAIN', travelers: 'THE OFFER', back: 'THE WAY BACK', first: 'THE FIRST LIGHT', morning: 'MORNING' } };
 </script>

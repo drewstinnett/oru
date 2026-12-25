@@ -47,6 +47,8 @@ jobs:
         run: node ch2-check.js
       - name: Chapter 3 plays through, both ways, and Ember never slides
         run: node ch3-check.js
+      - name: Nobody is stuck without being shown the way out
+        run: node hint-check.js
       - name: Every scene loads and runs without errors
         run: node smoke.js
 

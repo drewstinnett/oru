@@ -169,11 +169,7 @@
     ctx.globalAlpha = 1;
   }
 
-  function glyph(ctx, x, y, ch) {
-    x = Math.round(x); y = Math.round(y);
-    ctx.fillStyle = '#0e0818'; ctx.fillRect(x - 6, y - 2, 13, 13); ctx.fillStyle = '#fff6dc'; ctx.fillRect(x - 5, y - 1, 11, 11);
-    G.fx.text(ctx, ch, x - 2, y + 1, '#0e0818', 1, null);
-  }
+  const glyph = (ctx, x, y, ch) => G.nudge.mark(ctx, x, y, ch); // see nudge.js; whoever calls this does the flashing
 
   // A curled animal: the shape these people see in the stars, and the shape the light makes in the heart of the machine.
   const CURL = [[0, 10], [8, 4], [17, 2], [26, 6], [31, 14], [30, 23], [23, 29], [15, 28], [11, 22], [14, 17], [-6, 14], [-2, 8], [-9, 21]];

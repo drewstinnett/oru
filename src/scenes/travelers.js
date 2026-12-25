@@ -19,7 +19,7 @@
   const BEAM_X = 232;
   const ALIENS = [{ kind: 0, dx: -24, seed: 0.1, at: 2.6 }, { kind: 1, dx: 0, seed: 0.45, at: 3.4 }, { kind: 2, dx: 24, seed: 0.8, at: 4.2 }];
 
-  let t, line, chars, state, gx, shipY, stars, off, octx, speak, step, reach, frameN = 0;
+  let t, line, chars, state, gx, shipY, stars, off, octx, speak, step, reach, talk, frameN = 0;
   // Chapter 3 plays this scene again, and then he may walk away from it. It sets G.chapter.turnBack (the scene that walking off to
   // the left leads to) and G.chapter.board (where the ship leads instead of the light run). Chapter 1 sets neither.
   const chapter = () => G.chapter || {};
@@ -181,7 +181,7 @@
   G.scenes.travelers = {
     enter() {
       G.wearOru(2); // weeks on it: stubble, a patched tunic
-      t = 0; line = 0; chars = 0; state = 'talk'; step = 0; reach = 0; gx = 80; shipY = 18; speak = 0; this.out = false;
+      t = 0; line = 0; chars = 0; state = 'talk'; step = 0; reach = 0; talk = G.nudge.make(4, 8); gx = 80; shipY = 18; speak = 0; this.out = false;
       stars = Array.from({ length: 90 }, (_, i) => ({ x: hash(i) * 320, y: hash(i + 99) * 140, p: hash(i + 7) * 6 }));
       off = document.createElement('canvas'); off.width = W; off.height = H; octx = off.getContext('2d');
     },
@@ -197,7 +197,9 @@
         const before = Math.floor(chars);
         chars = Math.min(full, chars + dt * 42);
         if (Math.floor(chars) !== before && Math.floor(chars) % 2 === 0) sfx(LINES[line][0] === G.opts.oru ? 'blipLow' : 'blipAlien');
+        talk.tick(dt, chars >= full); // the line is said, and it is waiting for him
         if (G.input.jumpPressed) {
+          talk.t = 0;
           if (chars < full) chars = full;
           else if (line < LINES.length - 1) { line++; chars = 0; }
           else state = 'board';
@@ -239,16 +241,20 @@
 
       // home, far behind him: its smoke is the one natural thing here, and on the last line he turns to look at it
       G.world.smoke(c, 12, GROUND, t, { h: 80, k: 1.5, a: 0.6 * clamp((t - 1) / 3, 0, 1) });
+      // where he may walk away from it, there is something warm back there too, from the first time: gold, low, and only just in sight
+      if (chapter().turnBack && state === 'talk') {
+        const a = clamp((t - 3) / 3, 0, 1), beat = 0.6 + 0.4 * Math.sin(t * 2.2);
+        G.world.glow(c, 5, GROUND - 6, 16 + beat * 7, '#ffc04a', a * (0.14 + 0.16 * beat));
+        for (let i = 0; i < 7; i++) { const u = (t * 0.3 + hash(i * 3.7)) % 1; c.globalAlpha = a * (1 - u); c.fillStyle = '#ffd27a'; c.fillRect(R(hash(i * 5.1) * 16 + u * 8), R(GROUND - 3 - u * 26), 1, 1); }
+        c.globalAlpha = 1;
+      }
       const lookBack = state === 'talk' && line === LINES.length - 1;
       const walking = state === 'board' || step;
       G.drawSpr(c, walking ? G.spr.oru.walk[Math.floor(t * 8) % 4] : (Math.floor(t * 1.6) % 2 ? G.spr.oru.idle2 : G.spr.oru.idle), gx, GROUND + 2, lookBack || G.input.left && step < 0 ? -1 : 1);
 
       if (state === 'talk' && t > 3 && gx > 56) this.drawDialogue(c); // walking off, he stops hearing them
-      // twice round and still taking it: a small mark beside him, as at the river and the look back
-      if (state === 'talk' && chapter().hint && chapter().hint() && gx > 56 && Math.floor(t * 2.5) % 3 !== 0) {
-        c.fillStyle = '#0e0818'; c.fillRect(R(gx) - 6, GROUND - 48, 13, 13); c.fillStyle = '#fff6dc'; c.fillRect(R(gx) - 5, GROUND - 47, 11, 11);
-        G.fx.text(c, '<', R(gx) - 2, GROUND - 45, '#0e0818', 1, null);
-      }
+      // once round, and offered it again: a small mark beside him, as at the river and the look back
+      if (state === 'talk' && chapter().hint && chapter().hint() && gx > 56) G.nudge.mark(c, gx, GROUND - 46, '<', t);
     },
     drawDialogue(c) {
       const [who, txt] = LINES[line];
@@ -259,7 +265,9 @@
       if (who) G.fx.text(c, who, 12, 8, col);
       const shown = G.fx.wrap(txt.slice(0, Math.floor(chars)), 48);
       shown.forEach((l, i) => G.fx.text(c, l, 12, 19 + i * G.fx.LH, '#fff6dc'));
-      if (chars >= txt.length && Math.floor(t * 2) % 2) G.fx.text(c, '+', 302, 48, '#fff');
+      const last = line === LINES.length - 1 && chapter().turnBack; // there, going on is not the only answer, so it is not pointed at
+      if (talk.stage >= 2 && !last) G.nudge.mark(c, 302, 44, '^', t);
+      else if (chars >= txt.length && Math.floor(t * 2) % 2) G.fx.text(c, '+', 302, 48, '#fff');
     },
   };
 })();

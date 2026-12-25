@@ -17,7 +17,7 @@
   const HUTS = [[190, 1, '#8a7a60', 'keeper'], [350, 0.85, '#7a8a6a', 'kidB'], [560, 1.1, '#9a7a58', 'mender'], [690, 0.9, '#8a8a78', 'keeper'], [900, 1, '#8a7a60', 'kidC'], [1000, 1.1, '#7a8a6a', 'keeper'], [1190, 1, '#9a7a58', 'mender']];
   const TOPPLE = [1360, 1700, 2030, 2400, 2660, 2880];                          // where he is when each tower goes
 
-  let g, kid, pack, t, cam, flags, shake, flash, fallAt, topple, chunks;
+  let g, kid, pack, t, cam, flags, shake, flash, fallAt, topple, chunks, wall;
 
   const pitAt = (x) => PITS.find(([a, b]) => x > a && x < b);
   const groundAt = (x) => (pitAt(x) || (flags.broke && x > BREAK - 70) ? 999 : GROUND);
@@ -35,7 +35,7 @@
       g = { x: 70, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true, stumble: 0, boost: 1.2, grace: 1.5 };
       kid = { x: -40, y: GROUND, kind: 'kid', v: 0, grab: 0 };
       pack = [['kidB', 26], ['mender', 44], ['keeper', 66]].map(([kind, off]) => ({ kind, off, x: -40 - off }));
-      t = 0; cam = 0; flags = { door: {} }; shake = 0; flash = 0; fallAt = {}; topple = 0; chunks = [];
+      t = 0; cam = 0; flags = { door: {} }; shake = 0; flash = 0; fallAt = {}; topple = 0; chunks = []; wall = G.nudge.wall(0.5, 1); // sooner than elsewhere: there is no time here
       G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => null;
       const x = +new URLSearchParams(location.search).get('x');
       if (x && G.scenes[new URLSearchParams(location.search).get('scene')] === this) { g.x = x; kid.x = x - 110; pack.forEach((f) => { f.x = kid.x - f.off; }); topple = TOPPLE.filter((a) => a < x).length; }
@@ -76,9 +76,9 @@
       if (move) { g.dir = move; g.anim += dt * 11; }
       if (free && I.jumpPressed && g.onGround) { g.vy = -195; sfx('jump'); }
       if (pit && g.y > GROUND + 3) { g.vx = 0; g.x = clamp(g.x, pit[0] + 5, pit[1] - 5); }
-      G.phys(g, dt, solids, groundAt(g.x));
+      G.phys(g, dt, solids, groundAt(g.x)); wall.tick(dt, g, solids, free ? move : null);
       g.x = clamp(g.x, 8, WORLD - 8);
-      if (pit && g.y > GROUND + 44) { this.hurt(5); g.x = pit[1] + 8; g.y = GROUND; g.vy = -150; g.boost = 0.8; } // hauled out on the far side
+      if (pit && g.y > GROUND + 44) { this.hurt(5); flags.fell = (flags.fell || 0) + 1; g.x = pit[1] + 8; g.y = GROUND; g.vy = -150; g.boost = 0.8; } // hauled out on the far side
     },
 
     hurt(n) { C2.light.lose(n); flags.hurt = (flags.hurt || 0) + 1; flags.hurtAt = t; g.grace = 2.4; shake = Math.max(shake, 0.5); sfx('hit'); },
@@ -111,6 +111,7 @@
       const S = G.spr.oru;
       if (g.stumble > 0) return S.crouch;
       if (!g.onGround) return S.jump;
+      if (wall.stage) return S.point;
       return Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.idle;
     },
 
@@ -143,6 +144,7 @@
       C2.cord(ctx, ox, g.y, g.dir, t, true);
       G.drawSpr(ctx, this.oruFrame(), ox, g.y + 1, g.dir);
       C2.aura(ctx, ox, g.y - 14, t, 1);
+      if (wall.stage >= 2 || (flags.fell >= 2 && g.onGround && PITS.some(([a]) => a - g.x > 0 && a - g.x < 90))) G.nudge.mark(ctx, ox, g.y - 50, '^', t); // twice down a gap: shown before the next
       if (flags.hurtAt !== undefined) { // what they get hold of comes off him as light
         const u = (t - flags.hurtAt) / 0.9;
         if (u < 1) for (let i = 0; i < 16; i++) { ctx.globalAlpha = 1 - u; ctx.fillStyle = i % 3 ? '#ffd27a' : '#fff6dc'; ctx.fillRect(Math.round(ox - u * (30 + hash(i) * 60)), Math.round(g.y - 16 + (hash(i + 4) - 0.5) * 40 * u), 2, 2); }

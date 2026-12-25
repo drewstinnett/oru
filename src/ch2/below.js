@@ -13,7 +13,7 @@
   const solids = [[300, 30, 12], [520, 26, 18], [760, 34, 14], [980, 40, 20]].map(([x, w, h]) => ({ x, y: GROUND - h, w, h }));
   const E = { lights: 1.6, turn: 4 };                    // in seconds from the press
 
-  let g, kid, pack, t, cam, flags, shake, flash, mask, wasE;
+  let g, kid, pack, t, cam, flags, shake, flash, mask, wasE, wall;
 
   const since = (e, at, dur) => clamp((e - at) / dur, 0, 1);
   const arc = (x) => { let y = 0; for (const s of solids) { const u = (x - s.x - s.w / 2) / (s.w / 2 + 18); if (Math.abs(u) < 1) y = Math.max(y, (s.h + 7) * (1 - u * u)); } return y; };
@@ -28,7 +28,7 @@
       kid = mk('kid', 0, 0);
       pack = ['kidB', 'mender', 'keeper', 'mender', 'kidC'].map((k, i) => mk(k, i + 1, 17 + i * 15));
       ['mender', 'keeper', 'mender'].forEach((kind, i) => pack.push({ kind, far: true, off: 62 + i * 17, x: MX + 260 + i * 17, y: GROUND, at: 0, v: 0, dir: -1 }));
-      t = 0; cam = 0; flags = {}; shake = 0; flash = 0; wasE = 0;
+      t = 0; cam = 0; flags = {}; shake = 0; flash = 0; wasE = 0; wall = G.nudge.wall();
       G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => null;
       const q = new URLSearchParams(location.search), x = +q.get('x');
       if (x && G.scenes[q.get('scene')] === this) { t = 20; g.x = x; g.y = GROUND; flags.landed = true; [kid, ...pack].forEach((f) => { f.at = 0; f.y = GROUND; if (!f.far) f.x = x - 70 - f.off; }); }
@@ -62,7 +62,7 @@
       g.vx = move * 66;
       if (move) { g.dir = move; g.anim += dt * 7.5; }
       if (flags.landed && !(flags.down > 0) && e < 0 && I.jumpPressed && g.onGround) { g.vy = -190; sfx('jump'); }
-      G.phys(g, dt, solids, GROUND);
+      G.phys(g, dt, solids, GROUND); wall.tick(dt, g, solids, move);
       g.x = flags.at ? clamp(g.x, MX - 38, MX + 30) : clamp(g.x, 12, WORLD - 12);
       if (!flags.landed && g.onGround) { flags.landed = true; flags.down = 1.6; shake = 0.8; sfx('thud'); }
     },
@@ -169,7 +169,7 @@
         C2.person(ctx, this.folkFrame(f, e), f.x - cam, f.y + 1, f.dir, t, back);
       }
       const S = G.spr.oru;
-      const fr = e >= 0 ? S.point : flags.down > 0 ? S.crouch : !g.onGround ? S.jump : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.idle;
+      const fr = e >= 0 ? S.point : flags.down > 0 ? S.crouch : !g.onGround ? S.jump : wall.stage ? S.point : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.idle;
       if (e < 0) C2.cord(ctx, g.x - cam, g.y, g.dir, t * 0.2, true);
       G.drawSpr(ctx, fr, g.x - cam, g.y + 1, g.dir);
       C2.aura(ctx, g.x - cam, g.y - 14, t, 1);
@@ -191,6 +191,7 @@
       this.drawDark(ctx, lit);
       if (e < E.lights) for (const f of pack.concat(kid)) if (t >= f.at && Math.abs(f.x - g.x) > 46 && f.v !== undefined) C2.eye(ctx, f.x - cam + f.dir * 3, f.y - (G.spr2.KINDS[f.kind].s > 1 ? 29 : 22), 0.95);
       if (lit > 0) this.drawMotes(ctx, lit);
+      if (wall.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, '^', t);
       if (flags.offer && e < 0 && t - flags.offerAt > 1.2 && Math.floor(t * 2.5) % 3 !== 0) C2.glyph(ctx, MX - cam, MY - 28, 'S');
       if (flash > 0) { ctx.globalAlpha = clamp(flash, 0, 1); ctx.fillStyle = '#fff6dc'; ctx.fillRect(-6, -6, G.W + 12, G.H + 12); ctx.globalAlpha = 1; }
     },

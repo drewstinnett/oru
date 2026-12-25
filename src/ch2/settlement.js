@@ -28,7 +28,7 @@
   ];
   const groundAt = () => GROUND;
 
-  let g, kid, folks, cam, t, cs, flags, bond, hearts, stars, strain, shake, flash;
+  let g, kid, folks, cam, t, cs, flags, bond, hearts, stars, strain, shake, flash, calm, wall, pullHint;
 
   // How much of someone is left (see people.js). The fire takes it: by day only from the one who sits beside it, in the evening from anyone
   // who comes near, and on the night they turn, all of it, while he watches. The elder alone keeps theirs, and is the one who helps.
@@ -53,7 +53,7 @@
     if (kid.joy > 0) return kid.onGround ? 'happy' : 'hop';
     if (kid.fleeing > 0 || kid.flinch > 0) return 'flinch';
     if (kid.backoff > 0) return 'wary';
-    if (kid.state === 'wary') return kid.trust > 0.45 ? 'idle' : 'wary';
+    if (kid.state === 'wary') return kid.trust > 0.15 ? 'idle' : 'wary';
     if (!kid.onGround) return 'hop';
     return Math.floor(t * 1.6) % 2 ? 'idle2' : 'idle';
   };
@@ -72,6 +72,8 @@
     const S = G.spr.oru;
     if (g.sprite) return S[g.sprite];
     if (!g.onGround) return S.jump;
+    if (wall.stage) return S.point;
+    if (kid.state === 'wary' && G.trust.lowers(g, Math.abs(g.x - kid.x))) return S.crouch;
     if (Math.abs(g.vx) > 1) return S.walk[Math.floor(g.anim) % 4];
     return Math.floor(t * 1.6) % 2 ? S.idle2 : S.idle;
   };
@@ -128,7 +130,7 @@
   let this_;
   const scene = {
     enter() {
-      this_ = this; C2.light.reset(); strain = 0; shake = 0; flash = 0;
+      this_ = this; C2.light.reset(); strain = 0; shake = 0; flash = 0; calm = G.nudge.make(3, 6); wall = G.nudge.wall(); pullHint = G.nudge.make(5, 10);
       G.wearOru(0); // a new chapter: he is fresh again, as he was drawn, with none of the road on him
       G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => cs; // for capture/ checks
       g = { x: 40, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
@@ -177,15 +179,16 @@
     // Tied, he can only pull. Holding away from the fire strains the cord until it goes; standing still, or giving in to it, lets it
     // slacken, and the light goes on running out of him. Nobody touches him: they only watch. No prompt.
     // The knot is another matter: the elder comes to the post and works it loose, and only then can it give.
-    updateElder(dt) {
+    // If he is already pulling they hurry; and once it is loose, if he does not pull, they show him which way.
+    updateElder(dt, pull) {
       const e = folks[0], since = t - flags.takenAt, was = e.x;
       if (flags.snapped) e.pose = 'hold', e.dir = -1;                         // and stands in the way of all the rest
       else if (since > 1.8) {
-        e.x = Math.max(POST_X + 15, e.x - 34 * dt); e.dir = -1;
+        e.x = Math.max(POST_X + 15, e.x - (pull ? 52 : 34) * dt); e.dir = -1;
         if (e.x === POST_X + 15 && !flags.loose) {
-          flags.atKnot = flags.atKnot || t; e.pose = Math.floor(t * 3.5) % 2 ? 'give' : 'tie';
-          if (t - flags.atKnot > 1.8) { flags.loose = true; flags.looseAt = t; sfx('blip'); }
-        } else if (flags.loose) e.pose = 'idle';
+          flags.atKnot = (flags.atKnot || 0) + dt * (pull ? 1.7 : 1); e.pose = Math.floor(t * 3.5) % 2 ? 'give' : 'tie';
+          if (flags.atKnot > 1.8) { flags.loose = true; flags.looseAt = t; sfx('blip'); }
+        } else if (flags.loose) { e.pose = pullHint.stage && t % 2.4 < 1.6 ? 'point' : 'idle'; e.dir = pullHint.stage ? 1 : -1; }
       }
       e.v = (e.x - was) / Math.max(dt, 0.001);
       folks.forEach((f, i) => { // they start after him all together, and all together they are stopped
@@ -195,8 +198,9 @@
     },
 
     updateTied(dt, I) {
-      this.updateElder(dt);
       const awake = t - flags.takenAt > 2.6, pull = awake && !flags.snapped && I.right;
+      this.updateElder(dt, pull);
+      if (flags.snapped) pullHint.landed(); else pullHint.tick(dt, !!flags.loose && !pull);
       if (awake && (I.right || I.left || I.jumpPressed)) flags.up = true;
       g.sprite = flags.up || flags.snapped ? null : t - flags.takenAt > 1.6 ? 'sit' : 'sitSleep';
       if (flags.snapped) {
@@ -255,6 +259,7 @@
       if (!cs && I.jumpPressed && g.onGround) { g.vy = -190; sfx('jump'); }
       if (!cs) g.sprite = null;
       G.phys(g, dt, solids, groundAt(g.x));
+      g.stillT = move || !g.onGround ? 0 : (g.stillT || 0) + dt; wall.tick(dt, g, solids, kid.state === 'wary' && Math.abs(g.x - kid.x) < 105 ? 0 : move); // never `jump` at someone he is frightening
       g.x = clamp(g.x, 8, WORLD - 8);
     },
 
@@ -272,7 +277,9 @@
         const d = Math.abs(dx), moving = Math.abs(g.vx) > 1 || !g.onGround;
         kid.flinch = Math.max(0, kid.flinch - dt);
         if (d < 52 && moving && kid.swipeCd <= 0) { kid.swipe = 0.5; kid.swipeCd = 3; sfx('hiss'); } // too close: they swat at him, fingers spread
-        if (G.trust.step(kid, dt, d, moving) === 'spooked') {
+        const how = G.trust.step(kid, dt, d, moving);
+        if (cs) calm.landed(); else calm.tick(dt, G.trust.lost(how, moving, d));
+        if (how === 'spooked') {
           kid.flinch = 0.35; kid.fleeing = 0.4;
           kid.dir = dx < 0 ? 1 : -1;                                 // they scamper away from him, the crouched way
           kid.x = clamp(kid.x + kid.dir * 50 * dt, ROCK0, GATE_X - 70);
@@ -553,6 +560,9 @@
         const wake = 1 - clamp((t - flags.takenAt) / 1.8, 0, 1);
         if (wake > 0) { ctx.fillStyle = `rgba(4,3,10,${wake})`; ctx.fillRect(-6, -6, G.W + 12, G.H + 12); }
       }
+      if (calm.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, G.trust.wayOf(g.x - kid.x, Math.abs(g.x - kid.x)), t);
+      if (wall.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, '^', t);
+      if (pullHint.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, '>', t);
       if (flash > 0) { ctx.fillStyle = `rgba(255,246,220,${flash * 0.7})`; ctx.fillRect(-6, -6, G.W + 12, G.H + 12); }
     },
 
@@ -571,6 +581,9 @@
       for (let i = 0; i <= n; i++) {
         const u = i / n, y = y1 + (y0 - y1) * u + Math.sin(u * Math.PI) * sag + (strain > 0.4 ? Math.sin(t * 40 + i) * strain * 0.7 : 0);
         ctx.fillStyle = strain > 0.7 && i % 4 === 0 ? '#f2d9a0' : '#2f9aa0'; ctx.fillRect(Math.round(x1 + i), Math.round(y), 1, 2);
+      }
+      if (!flags.loose) { // the knot: while it holds, it bites tighter the harder he pulls
+        const px = Math.round(x1), k = strain > 0.5 ? 1 : 0; ctx.fillStyle = k && Math.floor(t * 8) % 2 ? '#fff6dc' : '#2f9aa0'; ctx.fillRect(px - 2, y1 - 2 + k, 5, 6 - k); ctx.fillStyle = '#1c5e64'; ctx.fillRect(px - 2, y1 + 1, 5, 1);
       }
       C2.stream(ctx, x0, y0 - 2, FIRE_X - cam, GROUND - 26, t);
     },

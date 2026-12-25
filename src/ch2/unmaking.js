@@ -18,7 +18,7 @@
   const sfx = (n, a) => G.audio && G.audio.sfx(n, a);
   const since = (e, at, dur) => clamp((e - at) / dur, 0, 1);
 
-  let g, kid, folk, t, cam, flags, front, drop, objs, motes, lamp, pulse, wall, shake, wallAt, prints;
+  let vert, g, kid, folk, t, cam, flags, front, drop, objs, motes, lamp, pulse, wall, shake, wallAt, prints;
 
   // ---- the ground ---------------------------------------------------------------
   const placeOf = (c) => PLACES.findIndex((p) => c < p);
@@ -138,6 +138,7 @@
       cam = { x: g.x - 140, y: g.y - 150 };
       document.querySelectorAll('#pad button').forEach((b) => { if (b.dataset.k === 'act') b.textContent = 'v'; if (b.dataset.k === 'jump') b.textContent = '^'; }); // here they are down and up
       G.dbg = G.dbg || {}; G.dbg.kid = () => null; G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => null;
+      vert = G.nudge.make(1.5, 3);
       G.dbg.um = { aim: () => { const c = Math.min(HOME, g.x / T + 1.6); return { x: (c + 0.5) * T, y: (mid(c) + 0.5) * T }; }, col: () => g.x / T, route: () => this.routeLeft() };
       const q = new URLSearchParams(location.search), x = +q.get('x');                                                   // ?scene=unmaking&x=90: that column
       if (x && G.scenes[q.get('scene')] === this) { const s = spot(x); Object.assign(g, s); t = TURN; front = x - 5; kid.x = s.x + 16; kid.y = s.y; folk.forEach((f) => { f.x = s.x - 30; f.y = s.y; if (x > 76) f.gone = 1; }); if (x > 76) flags.folk = 0; cam = { x: g.x - 130, y: g.y - 90 }; }
@@ -176,7 +177,10 @@
         return;
       }
       let dx = (I.right ? 1 : 0) - (I.left ? 1 : 0), dy = (I.act ? 1 : 0) - (I.jump ? 1 : 0);
-      g.moving = !!(dx || dy); g.d = heading(dx, dy, g.d);
+      g.moving = !!(dx || dy);
+      // it is a new game here, and nothing has said that up and down are his now: if the way bends and he has never tried them, it is shown
+      if (dy) vert.landed(); else vert.tick(dt, Math.abs(G.dbg.um.aim().y - g.y) > 14);
+       g.d = heading(dx, dy, g.d);
       const l = Math.hypot(dx, dy) || 1;
       dx = dx / l * SPEED * dt; dy = dy / l * SPEED * dt;
       g.x = clamp(g.x + dx, 4, COLS * T - 4); g.y += dy; if (g.moving) g.anim += dt * 8;
@@ -324,6 +328,13 @@
       ctx.restore();
       for (const o of objs) if (o.high) this.drawObj(ctx, o); // roofs and leaves are above everyone
       ctx.globalAlpha = 1;
+      this.drawMark(ctx);
+    },
+
+    drawMark(ctx) {
+      if (vert.stage < 2 || flags.home !== undefined || g.falling) return;
+      const up = G.dbg.um.aim().y < g.y;
+      G.nudge.mark(ctx, g.x - cam.x, g.y - cam.y + (up ? -32 : 22), up ? '^' : 'v', t, true);   // on a touch screen the buttons show these arrows here
     },
 
     // What he is following: gold in every look there is, and curled up.

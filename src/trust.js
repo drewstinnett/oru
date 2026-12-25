@@ -20,6 +20,13 @@
     return 'cooling';
   }
 
+  // Standing still near someone shy, he lowers himself without being asked: it is the answer, and he acts it out every time.
+  const lowers = (g, d) => g.onGround && Math.abs(g.vx) < 1 && d < DEFAULTS.far && (g.stillT || 0) > 0.35;
+  // Getting nowhere with them: frightening them, or standing where it does no good. how: what step() said. null: on the move, which is
+  // neither here nor there. wayOf() is the mark to show for it.
+  const lost = (how, moving, d) => how === 'spooked' || (how === 'cooling' ? (!moving || d < 190 ? true : null) : moving ? null : false); // chasing them counts
+  const wayOf = (dx, d) => (d < DEFAULTS.far ? '...' : dx < 0 ? '>' : '<'); // dx: from them to him
+
   // Out of the dark and into the light: a step or two, then a long look, then a few more. `cyc` is a clock that only runs
   // while they are creeping; they move for the first 0.7s of every 2.2s.
   const striding = (cyc) => cyc % 2.2 < 0.7;
@@ -39,5 +46,5 @@
     return h;
   }
 
-  G.trust = { step, striding, clamp, DEFAULTS, lookHint, HINT };
+  G.trust = { step, lowers, lost, wayOf, striding, clamp, DEFAULTS, lookHint, HINT };
 })();

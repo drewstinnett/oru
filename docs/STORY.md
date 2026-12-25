@@ -23,7 +23,7 @@ to put it together.
    everything begins again. The star is Ember.
 2. **It all happens again**, in about two minutes, with the same art and captions. The player remembers; Oru does not, but his body
    does: when the ship's beam leans out for him, he steps back from it.
-3. **The travelers make the same offer.** No prompt. Board, and it loops. Turn and walk left, and he is out. After a second loop the
+3. **The travelers make the same offer.** No prompt. Board, and it loops. Turn and walk left, and he is out. After one loop the
    `<` glyph appears.
 4. **The walk back is a walk backward in time.** Colour returns, paw prints reappear one at a time, the mountain draws its smoke back
    in, the snake slides away. Ember's moments pass in reverse, and none can be touched or held.

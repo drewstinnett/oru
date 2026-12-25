@@ -7,7 +7,7 @@
   const { clamp, hash } = G.fx, L = G.ch3, C2 = G.ch2, R = Math.round;
   const sfx = (n, a) => G.audio && G.audio.sfx(n, a);
   // There is nothing to measure him against, so he stays in the middle and everything else moves: the light, the motes, his footfalls.
-  const Y = 112, CX = 160, KEEP = 96, FAR = 130, NEAR = 20, HINT = 12, WALK = 50, FOLLOW = 64, COME = 70;
+  const Y = 112, CX = 160, KEEP = 96, FAR = 130, NEAR = 20, HINT = 8, WALK = 50, FOLLOW = 64, COME = 70;
   const E = { open: 6, morning: 10.5 };
   let g, lamp, t, flags, steps, gold;
 

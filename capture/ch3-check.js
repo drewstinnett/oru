@@ -60,9 +60,9 @@ const path = require('path');
   try {
     await p.step(1); await shot('1-star');
     await watchSlides();
-    await again(); await board();
-    await again(); ok(await p.get('!G.chapter.hint()'), 'no hint before the second time round'); await board();
-    await again(); ok(await p.get('G.chapter.hint()'), 'twice round, there should be a hint'); await shot('6-hint');
+    await again(); ok(await p.get('!G.chapter.hint()'), 'the first time, only the glint behind him'); await board();
+    ok(await p.get('G.chapter.hint()'), 'once round, there should be a hint');
+    await again(); await shot('6-hint');
 
     await p.hold('left'); ok(await p.step(12, is('back')), 'walking left should refuse them');
     await p.step(1.5); await shot('7-back');

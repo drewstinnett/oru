@@ -24,7 +24,7 @@
   ];
   const groundAt = (x) => (x > RX0 && x < RX1 ? GROUND + BED : GROUND);
 
-  let erupt, shake, homeFlare, g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars, guardT, hint;
+  let erupt, shake, homeFlare, g, em, fly, hearts, splash, flags, cam, t, bond, cs, flash, leaving, nameShow, stars, guardT, hint, calm, wall;
 
   const heartsAt = (x, y, n = 5) => {
     for (let i = 0; i < n; i++) hearts.push({ x: x + (i - (n - 1) / 2) * 6, y, vy: -16 - (i % 3) * 5, life: 1.5 });
@@ -43,7 +43,7 @@
     if (em.joy > 0) return em.onGround ? 'happy' : 'hop';
     if (em.backoff > 0) return 'wary';
     if (em.state === 'creep') return em.x > CAMP_GOAL - 22 ? 'sit' : 'wary';
-    if (em.state === 'wary') return em.flinch > 0 ? 'flinch' : em.trust > 0.45 ? 'sit' : 'wary';
+    if (em.state === 'wary') return em.flinch > 0 ? 'flinch' : em.trust > 0.15 ? 'sit' : 'wary';
     if (em.staring && em.state === 'follow' && em.onGround && Math.abs(em.vx) < 1) return 'sit';
     if (em.carried) return 'drape';
     if (em.happy > 0) return 'happy';
@@ -64,6 +64,8 @@
     const S = G.spr.oru;
     if (g.sprite) return S[g.sprite];
     if (!g.onGround) return S.jump;
+    if (wall.stage) return S.point;
+    if (em.state === 'wary' && G.trust.lowers(g, Math.abs(g.x - em.x))) return S.crouch;
     if (Math.abs(g.vx) > 1) return S.walk[Math.floor(g.anim) % 4];
     return Math.floor(t * 1.6) % 2 ? S.idle2 : S.idle;
   };
@@ -144,7 +146,7 @@
       g = { x: 60, y: GROUND, vx: 0, vy: 0, dir: 1, anim: 0, onGround: true };
       em = { x: 253, y: GROUND - 10, vx: 0, vy: 0, dir: -1, state: 'wary', anim: 0, speed: 0, prevX: 253, onGround: true, happy: 0, carried: false, trust: 0, flinch: 0 };
       fly = { on: false };
-      hearts = []; splash = []; flags = {}; cs = null; hint = G.trust.lookHint();
+      hearts = []; splash = []; flags = {}; cs = null; hint = G.trust.lookHint(); calm = G.nudge.make(3, 6); wall = G.nudge.wall();
       cam = 0; t = 0; bond = 0; erupt = 0; shake = 0; homeFlare = 0; flash = 0; leaving = 0; nameShow = 0;
       stars = Array.from({ length: 70 }, (_, i) => ({ x: hash(i) * 320, y: hash(i + 9) * 100, p: hash(i + 3) * 6 }));
       this.debugStart();
@@ -226,6 +228,7 @@
       if (!cs && I.jumpPressed && g.onGround && leaving < 1.5) { g.vy = -190; sfx('jump'); }
       if (!cs) g.sprite = null;
       G.phys(g, dt, solids, groundAt(g.x));
+      g.stillT = move || !g.onGround ? 0 : (g.stillT || 0) + dt; wall.tick(dt, g, solids, em.state === 'wary' && Math.abs(g.x - em.x) < 105 ? 0 : move); // never `jump` at someone he is frightening
       g.x = clamp(g.x, 8, WORLD - 8);
       if (inRiver && Math.abs(g.vx) > 1 && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) this.splashAt(g.x, GROUND + 2, 3);
     },
@@ -269,7 +272,9 @@
       em.flinch = Math.max(0, em.flinch - dt);
       em.dir = dx >= 0 ? 1 : -1;
       if (d < 52 && moving && em.swipeCd <= 0) { em.swipe = 0.5; em.swipeCd = 3; sfx('hiss'); } // too close: claws out
-      if (G.trust.step(em, dt, d, moving) === 'spooked') { // the calm model is shared with chapter 2 (trust.js)
+      const how = G.trust.step(em, dt, d, moving);
+      if (flags.meetStarted) calm.landed(); else calm.tick(dt, G.trust.lost(how, moving, d));
+      if (how === 'spooked') { // the calm model is shared with chapter 2 (trust.js)
         em.flinch = 0.35;
         em.x = clamp(em.x + (dx < 0 ? 1 : -1) * 36 * dt, ROCK0, ROCK1); // they are on their rock, so there is little room to go
       }
@@ -337,7 +342,7 @@
         em.vx = clamp((tx - em.x) * 3, -cap, cap);
         if (Math.abs(em.vx) < 9) em.vx = 0; // either walk or stand: no drifting along in the idle pose
         // He has walked on and never looked back: they stop trailing and sit, staring at his back, until he comes to them.
-        em.staring = hint.stage >= 1 && Math.abs(dx) > 40 && Math.abs(dx) < 400 && em.onGround && !flags.fly;
+        em.staring = hint.stage >= 1 && (flags.crossed || g.x < RX0 - 60) && /* at the river they come to him, whatever they feel */ Math.abs(dx) > 40 && Math.abs(dx) < 400 && em.onGround && !flags.fly;
         if (em.staring) { em.vx = 0; em.dir = dx >= 0 ? 1 : -1; }
         if (em.backoff > 0) em.vx = (dx < 0 ? 1 : -1) * 48; // shy: a few steps away from him
         if (em.joy > 0) { // joy: hop in circles round him
@@ -569,19 +574,11 @@
       if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.8})`; ctx.fillRect(0, 0, G.W, G.H); }
 
       // diegetic hint: a small glyph over Ember when they need carrying
-      if (!em.carried && !flags.crossed && g.x >= RX0 - 14 && Math.abs(g.x - em.x) < BANK_REACH && em.state === 'follow' && Math.floor(t * 2.5) % 3 !== 0) {
-        const hx = Math.round(em.x - cam), hy = Math.round(em.y - 36);
-        ctx.fillStyle = '#0e0818'; ctx.fillRect(hx - 6, hy - 2, 13, 13);
-        ctx.fillStyle = '#fff6dc'; ctx.fillRect(hx - 5, hy - 1, 11, 11);
-        G.fx.text(ctx, 'S', hx - 2, hy + 1, '#0e0818', 1, null);
-      }
+      if (!em.carried && !flags.crossed && g.x >= RX0 - 14 && Math.abs(g.x - em.x) < BANK_REACH && em.state === 'follow') G.nudge.mark(ctx, em.x - cam, em.y - 36, 'S', t);
       // diegetic hint, part two: a small < over Ember when he has been walking on without ever turning round to look at them
-      if (hint.stage >= 2 && em.state === 'follow' && !em.carried && Math.abs(g.x - em.x) < 130 && Math.floor(t * 2.5) % 3 !== 0) {
-        const hx = Math.round(em.x - cam), hy = Math.round(em.y - 36);
-        ctx.fillStyle = '#0e0818'; ctx.fillRect(hx - 6, hy - 2, 13, 13);
-        ctx.fillStyle = '#fff6dc'; ctx.fillRect(hx - 5, hy - 1, 11, 11);
-        G.fx.text(ctx, '<', hx - 2, hy + 1, '#0e0818', 1, null);
-      }
+      if (hint.stage >= 2 && em.state === 'follow' && !em.carried && Math.abs(g.x - em.x) < 130) G.nudge.mark(ctx, em.x - cam, em.y - 36, '<', t);
+      if (calm.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, G.trust.wayOf(g.x - em.x, Math.abs(g.x - em.x)), t);
+      if (wall.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, '^', t);
       this.drawNight(ctx);
       this.drawOverhead(ctx);
       if (nameShow > 0) {
