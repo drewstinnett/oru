@@ -36,10 +36,12 @@ const black = (p) => p.get("(() => { const d = document.getElementById('game').g
 // from the machine's hall to the end; the press is the only thing asked for
 async function toTheEnd(p, ok, how) {
   await walker(p, how);
+  ok(await p.step(60, 'G.dbg.trails() > 40'), 'their eyes should leave trails as they come down');
   ok(await p.step(60, 'G.dbg.flags().offer'), 'he should reach the machine, and the child should hold out a hand');
   await p.hold('right', false); await p.step(20);
   ok(await p.get(others + '.every((k) => k === 0) && !window.__who.elder'), 'they should all still be ash');
   ok(await p.get('G.dbg.flags().endAt === undefined'), 'nothing should happen until he reaches for it');
+  ok(await p.get('window.__wear === 3 && G.dbg.trails() === 0'), 'the worst of it by now, and once they stand still their eyes should leave nothing behind');
   await p.tap('act');
   ok(await p.step(1, 'G.dbg.flags().pressed'), 'the press should set it off');
   await p.step(3); ok(await p.get(others + '.length > 0 && ' + others + '.every((k) => k === 5)'), 'and give them all back their colours');
@@ -94,6 +96,7 @@ const CASES = {
   'the hunt: run well and nobody touches him': ['scene=hunt', async (p, ok) => {
     await player(p, GOOD); await p.hold('right');
     await p.step(9); ok(await p.get(others + '.length > 2 && ' + others + '.every((k) => k === 0) && !window.__who.elder'), 'what comes after him should all be ash, and the elder not among them');
+    ok(await p.get('window.__wear === 2'), 'and coming apart');
     ok(await p.step(60, 'G.dbg.flags().broke'), 'the road should give way');
     ok(await p.get('!G.dbg.flags().hurt'), 'a clean run should cost no light');
     ok(await p.step(6, "G.curName === 'below'"), 'and he should fall into the dark');

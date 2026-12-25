@@ -36,6 +36,7 @@
       kid = { x: -40, y: GROUND, kind: 'kid', v: 0, grab: 0 };
       pack = [['kidB', 26], ['mender', 44], ['keeper', 66]].map(([kind, off]) => ({ kind, off, x: -40 - off }));
       t = 0; cam = 0; flags = { door: {} }; shake = 0; flash = 0; fallAt = {}; topple = 0; chunks = []; wall = G.nudge.wall(0.5, 1); // sooner than elsewhere: there is no time here
+      G.spr2.ready(HUTS.map((h) => h[3]).concat('kid', 'kidB', 'mender', 'keeper'), ['idle', 'run', 'grab'], 2);
       G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => null;
       const x = +new URLSearchParams(location.search).get('x');
       if (x && G.scenes[new URLSearchParams(location.search).get('scene')] === this) { g.x = x; kid.x = x - 110; pack.forEach((f) => { f.x = kid.x - f.off; }); topple = TOPPLE.filter((a) => a < x).length; }
@@ -138,7 +139,7 @@
       [...pack].reverse().concat(kid).forEach((a) => {
         if (a.x - cam < -20 || a.x - cam > G.W + 20) return;
         W.shadow(ctx, a.x - cam, GROUND + 1, 9);
-        C2.person(ctx, this.frameOf(a), a.x - cam, a.y + 1, 1, t, 0);
+        C2.person(ctx, this.frameOf(a), a.x - cam, a.y + 1, 1, t, 0, 2);
       });
       if (g.y <= GROUND + 2) W.shadow(ctx, ox, GROUND + 1, 11);
       C2.cord(ctx, ox, g.y, g.dir, t, true);

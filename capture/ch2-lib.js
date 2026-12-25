@@ -12,7 +12,8 @@ async function open(browser, query = '', file = 'chapter2.html') {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  // window.__who: everyone drawn in the last frame, by kind, and how much of their colour is left (0 none, 4 as by day, 5 all).
+  // window.__who: everyone drawn in the last frame, by kind, and how much of their colour is left (0 none, 4 as by day, 5 all). __wear: how
+  // far the ones with none have crumbled (1 to 3).
   await page.addInitScript((names) => {
     let v = 0, cb = null, seed = 7;
     performance.now = () => v;
@@ -26,6 +27,7 @@ async function open(browser, query = '', file = 'chapter2.html') {
       G.drawSpr = function (c, s, x, ...r) {
         if (s.kind === 'kid' && names.includes(s.pose)) window.__now = s.pose; // the day look and the open one both carry their pose
         if (s.kind) (who[s.kind] = who[s.kind] || []).push(s.left);
+        if (s.wear) window.__wear = s.wear;
         return d.call(this, c, s, x, ...r);
       };
       return () => { G.drawSpr = d; window.__who = who; const n = window.__now; window.__now = null; if (n) { window.__still++; const sp = seen.x === undefined || seen.who !== k ? 0 : Math.abs(k.x - seen.x) * 30; seen.run = sp > 25 ? (seen.run || 0) + 1 : 0; if (seen.run === 3) window.__slides.push(n + ' at ' + Math.round(k.x)); } else seen.run = 0; seen.x = k.x; seen.who = k; };

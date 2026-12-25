@@ -175,6 +175,7 @@
       // paint what the next few seconds need now, while it is black, rather than one at a time in front of the player
       const paint = (kind, poses, ks) => poses.forEach((p) => [G.spr2.get(kind)[p]].flat().forEach((s) => ks.forEach((k) => { for (let n = 0; n < (k < G.spr2.DAY ? 1 : G.spr2.BANDS); n++) s.at(n, k); })));
       new Set(rest.map((f) => f.kind).concat('kid')).forEach((k) => paint(k, ['idle'], [0, 1, 2, 3]));
+      G.spr2.ready(rest.map((f) => f.kind).concat('kid'), ['idle', 'grab', 'run'], 1); G.spr2.ready(['kid'], ['walk'], 1);
       paint('elder', ['idle', 'walk', 'give', 'tie', 'hold'], [G.spr2.FULL]);
       G.audio && G.audio.scene('machine');
     },

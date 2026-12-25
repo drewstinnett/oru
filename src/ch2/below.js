@@ -29,7 +29,8 @@
       pack = ['kidB', 'mender', 'keeper', 'mender', 'kidC'].map((k, i) => mk(k, i + 1, 17 + i * 15));
       ['mender', 'keeper', 'mender'].forEach((kind, i) => pack.push({ kind, far: true, off: 62 + i * 17, x: MX + 260 + i * 17, y: GROUND, at: 0, v: 0, dir: -1 }));
       t = 0; cam = 0; flags = {}; shake = 0; flash = 0; wasE = 0; wall = G.nudge.wall();
-      G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => null;
+      G.spr2.ready([kid, ...pack].map((f) => f.kind), ['idle', 'walk', 'hop'], 3); G.spr2.ready(['kid'], ['give'], 3);
+      G.dbg = G.dbg || {}; G.dbg.kid = () => kid; G.dbg.trails = () => [kid, ...pack].reduce((n, f) => n + (f.trail || []).length, 0); G.dbg.oru = () => g; G.dbg.flags = () => flags; G.dbg.cs = () => null;
       const q = new URLSearchParams(location.search), x = +q.get('x');
       if (x && G.scenes[q.get('scene')] === this) { t = 20; g.x = x; g.y = GROUND; flags.landed = true; [kid, ...pack].forEach((f) => { f.at = 0; f.y = GROUND; if (!f.far) f.x = x - 70 - f.off; }); }
     },
@@ -43,6 +44,7 @@
       if (e >= 0) this.updateEnd(e);
       this.updateOru(dt, I, e);
       if (e < 0) this.updatePack(dt);
+      if (e < E.lights) this.updateEyes();
       const near = clamp(1 - Math.abs(g.x - MX) / 420, 0, 1);
       if (e < 0 && near > 0 && Math.floor(t / 1.7) !== Math.floor((t - dt) / 1.7)) sfx('photon', Math.round(near * 12)); // it has his light, and it sounds like it
 
@@ -80,6 +82,16 @@
       const stop = flags.at ? MX - 74 : g.x - 58;
       go(kid, Math.max(kid.x, stop), 64);                     // never backward: if he walks at them they hold where they are
       for (const f of pack) go(f, f.far ? (flags.at ? MX + f.off : f.x) : kid.x - f.off, f.far ? 58 : 66);
+    },
+
+    // Where their eyes are, and where they have just been.
+    updateEyes() {
+      for (const f of [kid, ...pack]) {
+        if (t < f.at || f.v === undefined) continue;
+        f.trail = (f.trail || []).filter((p) => t - p.at < p.life);
+        const x = f.x + f.dir * 3, y = f.y - (G.spr2.KINDS[f.kind].s > 1 ? 28 : 21), l = f.eyeAt || (f.eyeAt = { x, y }), far = Math.hypot(x - l.x, y - l.y);
+        if (far > 0.7) { f.trail.push({ x, y, at: t, life: Math.abs(y - l.y) > Math.abs(x - l.x) * 0.35 ? 1.5 : 0.75 }); f.eyeAt = { x, y }; }
+      }
     },
 
     updateEnd(e) {
@@ -166,7 +178,7 @@
       for (const f of [...pack].reverse().concat(kid)) {
         if (t < f.at || f.x - cam < -20 || f.x - cam > G.W + 20) continue;
         if (f.climb) { ctx.fillStyle = '#5a4a3a'; ctx.fillRect(Math.round(f.x - cam) + 4, -6, 1, Math.round(f.y) + 6); }
-        C2.person(ctx, this.folkFrame(f, e), f.x - cam, f.y + 1, f.dir, t, back);
+        C2.person(ctx, this.folkFrame(f, e), f.x - cam, f.y + 1, f.dir, t, back, 3);
       }
       const S = G.spr.oru;
       const fr = e >= 0 ? S.point : flags.down > 0 ? S.crouch : !g.onGround ? S.jump : wall.stage ? S.point : Math.abs(g.vx) > 1 ? S.walk[Math.floor(g.anim) % 4] : S.idle;
@@ -189,7 +201,12 @@
       this.drawHall(ctx, lit); this.drawMachine(ctx, lit, e);
       this.drawPeople(ctx, e);
       this.drawDark(ctx, lit);
-      if (e < E.lights) for (const f of pack.concat(kid)) if (t >= f.at && Math.abs(f.x - g.x) > 46 && f.v !== undefined) C2.eye(ctx, f.x - cam + f.dir * 3, f.y - (G.spr2.KINDS[f.kind].s > 1 ? 29 : 22), 0.95);
+      if (e < E.lights) pack.concat(kid).forEach((f, i) => { // near enough to him they are seen, not only their eyes
+        if (t < f.at || !f.trail) return;
+        C2.eyeTrail(ctx, f.trail, cam, t);
+        const moving = f.climb || Math.abs(f.v) > 4, out = moving && (t * 0.31 + i * 0.37) % 1 < 0.16;      // now and then a pair goes out, and only the streak is left. Once they stop, never
+        if (Math.abs(f.x - g.x) > 46 && !out) C2.eye(ctx, f.x - cam + f.dir * 3, f.y - (G.spr2.KINDS[f.kind].s > 1 ? 28 : 21), 0.95);
+      });
       if (lit > 0) this.drawMotes(ctx, lit);
       if (wall.stage >= 2) G.nudge.mark(ctx, g.x - cam, g.y - 50, '^', t);
       if (flags.offer && e < 0 && t - flags.offerAt > 1.2 && Math.floor(t * 2.5) % 3 !== 0) C2.glyph(ctx, MX - cam, MY - 28, 'S');

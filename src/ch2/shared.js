@@ -14,13 +14,25 @@
     return hueCache.get(key);
   }
 
+  // What comes off them as they go: ash, blown back the way they came, and from the worst of them a spark or two.
+  function flakes(ctx, x, y, h, dir, t, wear, seed) {
+    const a0 = ctx.globalAlpha;
+    for (let i = 0; i < 3 + wear * 2; i++) {
+      const u = (t * (0.7 + hash(i + seed) * 0.5) + hash(i * 3.1 + seed)) % 1, hot = wear > 2 && i % 4 === 0;
+      ctx.globalAlpha = a0 * (1 - u) * 0.85; ctx.fillStyle = hot ? '#d8702c' : i % 2 ? '#8a8690' : '#5c5864';
+      ctx.fillRect(Math.round(x - dir * (3 + u * (wear > 2 ? 9 : 26)) + Math.sin(u * 7 + i) * 2), Math.round(y - h * (0.25 + hash(i * 7.7) * 0.6) - (hot ? u * 14 : u * 5)), i % 3 ? 1 : 2, 1);
+    }
+    ctx.globalAlpha = a0;
+  }
+
   // One of the people, and the strands of their hair: floating and coloured while they are themselves, and hanging still once the fire has
   // had it all. left: how much of them there still is (see people.js), G.spr2.DAY if not given.
-  function person(ctx, s, x, y, dir, t, left = G.spr2.DAY) {
-    const f = s.at(Math.floor(t * 5), left), seed = s.kind.length + s.kind.charCodeAt(s.kind.length - 1), full = left === G.spr2.FULL;
+  // wear: how far they have crumbled, once there is nothing left (people.js).
+  function person(ctx, s, x, y, dir, t, left = G.spr2.DAY, wear = 1) {
+    const f = s.at(Math.floor(t * 5), left, wear), seed = s.kind.length + s.kind.charCodeAt(s.kind.length - 1), full = left === G.spr2.FULL;
     G.drawSpr(ctx, f, x, y, dir);
     const hx = Math.round(x - s.w / 2) + (dir >= 0 ? s.head[0] : s.w - s.head[0]), hy = Math.round(y - (s.h - s.foot)) + s.head[1];
-    if (!left) { ctx.fillStyle = '#4c4954'; for (let k = 0; k < 3; k++) ctx.fillRect(hx - dir * (2 + k), hy + 3 + k, 1, 5 - k); return; }
+    if (!left) { ctx.fillStyle = '#4c4954'; for (let k = 0; k < 3; k++) ctx.fillRect(hx - dir * (2 + k), hy + 3 + k, 1, 5 - k); if (wear > 1) flakes(ctx, x, y, s.h, dir, t, wear, seed); return; }
     const a0 = ctx.globalAlpha, n = full ? 9 : 2 + left;
     for (let k = 0; k < 3; k++) {
       let px = hx - dir * k * 1.6, py = hy + 1 + k * 0.7;
@@ -208,10 +220,25 @@
     ctx.globalAlpha = 1;
   }
 
+  // And where they have been: two thin streaks that hang in the dark a moment after the eyes have gone by, waver, and go out. `trail` is a
+  // list of { x, y, at, life }, oldest first (below.js keeps it): long where they dropped or climbed, and nothing at all once they stand still.
+  function eyeTrail(ctx, trail, cam, t) {
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1], b = trail[i], u = (t - b.at) / b.life; if (u >= 1) continue;
+      const n = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)))), lift = u * u * 5;
+      ctx.globalAlpha = 0.62 * (1 - u) ** 1.6; ctx.fillStyle = u < 0.25 ? '#d8d4e0' : u < 0.6 ? '#9a94b4' : '#665f86';
+      for (let k = 0; k < n && n < 14; k++) {
+        const v = k / n, x = a.x + (b.x - a.x) * v - cam, y = a.y + (b.y - a.y) * v;
+        for (const e of [-2, 2]) ctx.fillRect(Math.round(x + e + Math.sin(y * 0.3 + t * 3 + e) * u * 2), Math.round(y - lift + (e > 0 ? 2 : 0) * Math.min(1, u * 6) + Math.sin(x * 0.22 + t * 2.6 + e) * u * 2.4), 1, 1);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   const glyph = (ctx, x, y, ch) => G.nudge.mark(ctx, x, y, ch); // see nudge.js; whoever calls this does the flashing
 
   // A curled animal: the shape these people see in the stars, and the shape the light makes in the heart of the machine.
   const CURL = [[0, 10], [8, 4], [17, 2], [26, 6], [31, 14], [30, 23], [23, 29], [15, 28], [11, 22], [14, 17], [-6, 14], [-2, 8], [-9, 21]];
 
-  G.ch2 = { hue, person, CURL, light, aura, stream, flame, towers, wreck, hut, road, ash, cord, eye, glyph };
+  G.ch2 = { hue, person, CURL, light, aura, stream, flame, towers, wreck, hut, road, ash, cord, eye, eyeTrail, glyph };
 })();

@@ -80,6 +80,8 @@ Jump to a part: `?x=1420` the cord, `?x=1560` tied, `?scene=hunt` (`&x=`), `?sce
 - **What he runs from is the fire, never who they are.** Their colours are there while they are kind. The fire takes them, as it takes his light, and
   the ones who come after him are all one ash, whatever their skin was. The press gives it back, and at the end they run beside him in colour. Keep it
   this way round: colour, or difference, is never what announces a threat.
+- **They crumble as it goes on** (`crumble` in `people.js`): cracked at the fire, in tatters in the hunt, pieces gone and embers in the cracks below. Cinders:
+  something done to them, all alike, never a sickness or an age. The lamps make them whole.
 - **The elder** will not have it: keeps their colours, works the knot loose, stands in the way of the rest. One elder only, and never among the hunters.
 - **The gate** is a threshold: it stands across the road, one post nearer than him and one further, so that he goes through the middle of it.
   Nothing and nobody beyond it is shown until he has, then the fog lifts and they all turn.

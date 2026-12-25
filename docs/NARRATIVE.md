@@ -148,6 +148,9 @@ all there is to see by, so the player sees what was taken. It never decides whet
 **The hunt** gets worse in three stages (the huts, the ruins, the road going) and the fire is always at the edge of the world behind him, as the
 smoke of his own once was, but growing. The child is in front the whole way. When he falls they stop at the edge, in a row, and look down.
 
+**In the dark** there are only their eyes, and where their eyes have just been: thin streaks that hang a moment and go out. They are long as they come
+down after him. When they have him they stop, and there is nothing left moving at all.
+
 **The end.** The light in the heart of the machine is what they took from him, and if you look long enough it is curled up. He reaches for it, and
 the player makes that press: the game waits as long as it takes. He does not know what it is. It ends everything, because he loved someone.
 The lamps come on and for a moment it is beautiful, and then the player plays the end instead of watching it (`unmaking.js`).
