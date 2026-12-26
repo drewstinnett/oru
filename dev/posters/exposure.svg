@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 1200 1800">
+<!-- plates/pair.webp as a hole in a sheet of paper, with plates/night.webp behind it -->
+<!--parts-->
+<defs>
+  <filter id="deep" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".6"/><feComponentTransfer><feFuncR type="table" tableValues="0 .015 .10 .42 .85 1"/><feFuncG type="table" tableValues="0 .025 .12 .43 .85 1"/><feFuncB type="table" tableValues=".02 .06 .17 .46 .86 1"/></feComponentTransfer></filter>
+  <filter id="white" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.15 0"/></filter>
+  <linearGradient id="dis" x1="0" y1="0" x2="0" y2="1"><stop offset=".70" stop-color="#fff"/><stop offset=".90" stop-color="#000"/></linearGradient>
+  <mask id="him"><image href="plates/pair.webp" x="-290" y="10" width="1900" height="1900" filter="url(#white)"/><rect x="820" width="380" height="1800" fill="#000"/></mask>
+  <mask id="fade"><rect width="1200" height="1800" fill="url(#dis)"/></mask>
+  <filter id="tooth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="5" seed="2"/><feDiffuseLighting surfaceScale=".9" diffuseConstant="1.17" lighting-color="#fff"><feDistantLight azimuth="235" elevation="60"/></feDiffuseLighting></filter>
+</defs>
+<rect width="1200" height="1800" fill="#e9e3d6"/>
+<g mask="url(#fade)"><g mask="url(#him)"><rect width="1200" height="1800" fill="#0b0e1e"/><image href="plates/night.webp" x="-120" y="70" width="1100" height="1616" filter="url(#deep)"/></g></g>
+<rect width="1200" height="1800" filter="url(#tooth)" style="mix-blend-mode:multiply" opacity=".5"/>
+<t f="PoiretOne-Regular" x="1110" y="1684" size="66" ls="20" anchor="end" fill="#20222c" stroke="#20222c" stroke-width="1.4">A LITTLE OLD</t>
+<t f="BebasNeue-Regular" x="1110" y="1734" size="25" ls="8" anchor="end" fill="#20222c">HE CARRIES IT WITH HIM</t>
+<rect width="1200" height="1800" filter="url(#grain)" opacity=".3"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 1200 1800">
+<!-- plates/volcano.webp in one ink, under a sun that has gone out -->
+<!--parts-->
+<defs>
+  <filter id="red" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.4"/><feColorMatrix type="matrix" values=".62 .5 .1 0 0  .62 .5 .1 0 0  .62 .5 .1 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".22 .62 .86 .96 1"/><feFuncG type="table" tableValues=".015 .045 .12 .34 .72"/><feFuncB type="table" tableValues=".02 .04 .06 .14 .40"/></feComponentTransfer></filter>
+  <filter id="ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .05  0 0 0 0 .008  0 0 0 0 .012  0 0 0 1 0"/></filter>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="34"/></filter>
+  <filter id="edge" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.8"/></filter>
+</defs>
+<image href="plates/volcano.webp" width="1200" height="1800" filter="url(#red)"/>
+<circle cx="600" cy="600" r="352" fill="#ff8a5a" opacity=".85" filter="url(#glow)" style="mix-blend-mode:screen"/>
+<circle cx="600" cy="600" r="342" fill="#ffe9d8" filter="url(#edge)"/>
+<circle cx="604" cy="603" r="340" fill="#0d0203" filter="url(#edge)"/>
+<path d="M-20 1560 C260 1500 460 1490 640 1494 S1040 1520 1220 1560 V1820H-20Z" fill="#0d0203"/>
+<image href="plates/pair.webp" x="478" y="1286" width="240" height="240" filter="url(#ink)"/>
+<t f="BebasNeue-Regular" x="600" y="1668" size="60" ls="40" anchor="middle" fill="#f3dccb">A LITTLE OLD</t>
+<t f="BebasNeue-Regular" x="600" y="1718" size="24" ls="9" anchor="middle" fill="#c4553f">DO NOT LET IT GO OUT</t>
+<rect width="1200" height="1800" filter="url(#grain)" opacity=".7"/>
+</svg>

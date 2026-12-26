@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 1200 1800">
+<!-- plates/eye.webp with plates/helix.webp where the iris was -->
+<!--parts-->
+<defs>
+  <filter id="mono" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.55 0.4 0.05 0 0  0.55 0.4 0.05 0 0  0.55 0.4 0.05 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 .07 .30 .62 .95"/><feFuncG type="table" tableValues="0 .07 .30 .62 .95"/><feFuncB type="table" tableValues="0 .07 .30 .62 .95"/></feComponentTransfer></filter>
+  <radialGradient id="ring"><stop offset=".80" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <mask id="iris"><circle cx="600" cy="900" r="176" fill="url(#ring)"/></mask>
+  <radialGradient id="ball"><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset=".42" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <radialGradient id="vig" gradientUnits="userSpaceOnUse" cx="600" cy="900" r="1050"><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".86"/></radialGradient>
+</defs>
+<image href="plates/eye.webp" width="1200" height="1800" filter="url(#mono)"/>
+<g mask="url(#iris)"><image href="plates/helix.webp" x="236" y="548" width="720" height="720"/><circle cx="600" cy="900" r="180" fill="url(#ball)"/><rect x="420" y="720" width="360" height="360" fill="url(#lid)"/></g>
+<image href="plates/eye.webp" width="1200" height="1800" filter="url(#mono)" mask="url(#iris)" style="mix-blend-mode:screen" opacity=".38"/>
+<rect width="1200" height="1800" fill="url(#vig)"/>
+<t f="BebasNeue-Regular" x="600" y="1690" size="44" ls="30" anchor="middle" fill="#efe8da">A LITTLE OLD</t>
+<rect width="1200" height="1800" filter="url(#grain)" opacity=".5"/>
+</svg>
