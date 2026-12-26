@@ -1,20 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 1200 1800">
-<!-- The picture is plates/realistic.webp, rendered by blender/realistic.py and blender/sky.py. This file is the grade and the type. -->
+<!-- plates/night.webp is a photograph (see plates/CREDITS.md). The two of them are plates/pair.webp, gone to silhouette. -->
 <!--parts-->
 <defs>
-  <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050403" stop-opacity="0"/><stop offset=".55" stop-color="#050403" stop-opacity=".72"/><stop offset="1" stop-color="#040302" stop-opacity=".95"/></linearGradient>
-  <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050a" stop-opacity=".55"/><stop offset="1" stop-color="#03050a" stop-opacity="0"/></linearGradient>
-  <radialGradient id="vig" cx=".5" cy=".55" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
-  <radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff8a30" stop-opacity=".30"/><stop offset="1" stop-color="#ff8a30" stop-opacity="0"/></radialGradient>
+  <filter id="black" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".10 0 0 0 .030  0 .08 0 0 .024  0 0 .06 0 .020  0 0 0 1 0"/><feGaussianBlur stdDeviation=".5"/></filter>
+  <filter id="grade" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".88"/><feComponentTransfer><feFuncR type="table" tableValues="0 .13 .40 .74 1"/><feFuncG type="table" tableValues="0 .15 .42 .74 1"/><feFuncB type="table" tableValues=".02 .19 .46 .75 .98"/></feComponentTransfer></filter>
+  <linearGradient id="low" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070504" stop-opacity="0"/><stop offset=".55" stop-color="#070504" stop-opacity=".62"/><stop offset="1" stop-color="#050302" stop-opacity=".95"/></linearGradient>
+  <radialGradient id="vig" cx=".5" cy=".6" r=".85"><stop offset=".5" stop-color="#04050c" stop-opacity="0"/><stop offset="1" stop-color="#04050c" stop-opacity=".62"/></radialGradient>
 </defs>
-<rect width="1200" height="1800" fill="#050505"/>
-<image href="plates/realistic.webp" width="1200" height="1800"/>
-<circle cx="600" cy="1240" r="420" fill="url(#warm)" style="mix-blend-mode:screen"/>
+<image href="plates/night.webp" x="-20" y="-20" width="1240" height="1822" filter="url(#grade)"/>
 <rect width="1200" height="1800" fill="url(#vig)"/>
-<rect width="1200" height="420" fill="url(#top)"/>
-<rect y="1330" width="1200" height="470" fill="url(#foot)"/>
-<t f="BebasNeue-Regular" x="600" y="118" size="30" ls="13" anchor="middle" fill="#e9dcc6" opacity=".92">EVERY STAR IS A LITTLE OLD.</t>
-<t f="PoiretOne-Regular" x="600" y="1570" size="150" ls="26" anchor="middle" fit="1040" fill="#f6ead6" stroke="#f6ead6" stroke-width="2.4">A LITTLE OLD</t>
-<credits x="600" y="1650" width="900" size="40" fill="#cbbfae" opacity=".8">A FIRST FIRE PICTURE; ORU; EMBER; "A LITTLE OLD"; with|THE TRAVELERS; and|THE KEEPERS; fire by|ORU; watch kept by|EMBER; smoke by|THE MOUNTAIN; costumes by|WINTER; light from|A LONG WAY OFF</credits>
-<rect width="1200" height="1800" filter="url(#grain)" opacity=".34"/>
+<rect y="1500" width="1200" height="300" fill="url(#low)"/>
+<image href="plates/pair.webp" x="846" y="1288" width="172" height="172" filter="url(#black)"/>
+<t f="PoiretOne-Regular" x="600" y="250" size="118" ls="34" anchor="middle" fit="960" fill="#f4efe6" stroke="#f4efe6" stroke-width="1.6">A LITTLE OLD</t>
+<t f="BebasNeue-Regular" x="600" y="318" size="25" ls="11" anchor="middle" fill="#f4efe6" opacity=".85">EVERY STAR IS A LITTLE OLD</t>
+<credits x="600" y="1708" width="860" size="34" fill="#d8cdbb" opacity=".78">A FIRST FIRE PICTURE; ORU; EMBER; "A LITTLE OLD"; with|THE TRAVELERS; and|THE KEEPERS; fire by|ORU; watch kept by|EMBER; costumes by|WINTER; light from|A LONG WAY OFF</credits>
+<rect width="1200" height="1800" filter="url(#grain)" opacity=".28"/>
 </svg>

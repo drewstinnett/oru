@@ -31,8 +31,8 @@ Online at https://drewstinnett.github.io/oru/ (the links above). Locally, open `
 - `src/opts.js` build-time options read from the URL (see below); loads first
 - `src/pet.js` turns `?pet=` into Ember's sprites
 - `assets/` the wizard's per-style stills (`node capture/style-stills.js` regenerates them); `assets/posters/` the front page's film posters (`node capture/posters.js`
-  renders them from the SVG sources in `dev/posters/`: layout, lettering and credits per poster, with the printing filters (paint, cut paper, comic ink, grain) in `parts.svg`; fonts and their OFL licences are in `dev/posters/fonts/`).
-  The pictures in them are `dev/posters/plates/`, rendered from code in Blender by `dev/posters/blender/`: `cast.py` is Ember, Oru and the snake, `realistic.py` and `sky.py` the photographic one, `plates.py` the rest
+  renders them from the SVG sources in `dev/posters/`: grade, lettering and credits per poster; fonts and their OFL licences are in `dev/posters/fonts/`).
+  The pictures in them are public-domain photographs in `dev/posters/plates/`, listed in its `CREDITS.md`; only the silhouettes are rendered, by `dev/posters/blender/pair.py`
 - `setup.html` + `src/setup.js` the customisation wizard; it builds the URL options and never touches the game
 - `src/art.js` sprite painter: lit primitives, hue-shifted ramps, auto-outline
 - `src/sprites.js` Oru and Ember poses, baked once
@@ -82,7 +82,6 @@ node reveal-check.js                                       # photon count -> how
 node screenshot-check.js                                    # the screenshot button saves a 1280-wide picture with its banner
 node slide-check.js                                         # Ember's standing poses never slide along the ground
 node posters.js [name ...]                                  # render dev/posters/*.svg to assets/posters/*.webp
-BLENDER=/path/to/Blender ../dev/posters/blender/render.sh [name ...]  # only to change a plate: needs Blender 4.5 LTS (not in CI)
 node posters-check.js                                       # every poster on the front page loads, opens and pages
 node perf-check.js cel 4                                    # draw and frame times per scene with the CPU 4x slower (not in CI)
 FFMPEG=/path/to/ffmpeg node audio-check.js                 # render + measure every music track and SFX

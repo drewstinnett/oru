@@ -1,55 +1,7 @@
-<!-- Shared by every poster: the filters that do the printing. -->
+<!-- Shared by every poster: film grain. -->
 <defs>
   <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="7" stitchTiles="stitch"/>
     <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.09  0 0 0 0 0.06  0.9 0 0 0 -0.34"/>
   </filter>
-  <filter id="mottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="4" seed="3"/>
-    <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.30  0 0 0 0 0.12  0.55 0 0 0 -0.2"/>
-  </filter>
-  <filter id="cut" x="-5%" y="-5%" width="110%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="11" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-  <!-- a rendered picture becomes a painted one: edges pushed about by a brush, tones gathered into patches -->
-  <filter id="paint" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feGaussianBlur stdDeviation="1.1" result="b"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.03 0.045" numOctaves="2" seed="5" result="n"/>
-    <feDisplacementMap in="b" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feConvolveMatrix in="d" order="3" kernelMatrix="0 -1.1 0 -1.1 5.4 -1.1 0 -1.1 0" preserveAlpha="true"/>
-  </filter>
-  <!-- a sheet of cut paper: its own tooth, lit from the upper left, and a shadow where it lifts -->
-  <filter id="sheet" x="-10%" y="-10%" width="125%" height="125%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="11" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="g"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.11 0.16" numOctaves="4" seed="6" result="t"/>
-    <feDiffuseLighting in="t" surfaceScale="1.5" diffuseConstant="1.18" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
-    <feComposite in="g" in2="l" operator="arithmetic" k1="1" result="lit"/><feComposite in="lit" in2="g" operator="in" result="p"/>
-    <feGaussianBlur in="g" stdDeviation="7"/><feOffset dx="9" dy="13" result="o"/>
-    <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.03  0 0 0 0 0.02  0 0 0 0 0.05  0 0 0 .55 0" result="s"/>
-    <feMerge><feMergeNode in="s"/><feMergeNode in="p"/></feMerge>
-  </filter>
-  <!-- flat inks inside a dark line, for comics -->
-  <filter id="cel" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feGaussianBlur stdDeviation="1.5" result="b"/>
-    <feColorMatrix in="b" type="saturate" values="1.25" result="s"/>
-    <feComponentTransfer in="s" result="flat"><feFuncR type="discrete" tableValues=".09 .34 .62 .86 .99 1"/><feFuncG type="discrete" tableValues=".05 .24 .48 .70 .90 .98"/><feFuncB type="discrete" tableValues=".12 .24 .42 .62 .82 .95"/></feComponentTransfer>
-    <feMorphology in="b" operator="dilate" radius="3" result="fat"/><feComponentTransfer in="fat" result="edge"><feFuncA type="linear" slope="4" intercept="-1.6"/></feComponentTransfer>
-    <feFlood flood-color="#160a1e"/><feComposite in2="edge" operator="in" result="line"/>
-    <feMerge><feMergeNode in="line"/><feMergeNode in="flat"/></feMerge>
-  </filter>
-  <!-- the coarse tooth of a litho stone, or of cheap newsprint -->
-  <filter id="stone" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="3" seed="23"/>
-    <feColorMatrix type="matrix" values="0 0 0 0 0.93  0 0 0 0 0.87  0 0 0 0 0.73  2.6 0 0 0 -1.42"/>
-  </filter>
-  <!-- ink rubbed off along folds and edges -->
-  <filter id="rub" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
-    <feGaussianBlur stdDeviation="3" result="b"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="6" seed="31" result="n"/>
-    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  7 0 0 0 -4.1" result="m"/>
-    <feComposite in="b" in2="m" operator="in"/>
-  </filter>
-  <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="6" cy="6" r="2.6" fill="#000"/></pattern>
 </defs>

@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 1200 1800">
-<!-- plates/arthouse.webp, and as little else as possible -->
+<!-- plates/track.webp: a real print, in real snow -->
 <!--parts-->
-<defs><radialGradient id="vig" cx=".5" cy=".45" r=".85"><stop offset=".5" stop-color="#2a241c" stop-opacity="0"/><stop offset="1" stop-color="#2a241c" stop-opacity=".42"/></radialGradient>
-<filter id="warm" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.04 .02 0 0 0  0 1 0 0 -.005  0 0 .92 0 -.01  0 0 0 1 0"/></filter></defs>
-<image href="plates/arthouse.webp" width="1200" height="1800" filter="url(#warm)"/>
+<defs><radialGradient id="vig" cx=".5" cy=".5" r=".85"><stop offset=".5" stop-color="#26303a" stop-opacity="0"/><stop offset="1" stop-color="#26303a" stop-opacity=".40"/></radialGradient>
+<filter id="cool" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".55"/><feComponentTransfer><feFuncR type="table" tableValues="0 .16 .46 .84 1"/><feFuncG type="table" tableValues="0 .17 .47 .85 1"/><feFuncB type="table" tableValues=".02 .19 .49 .86 1"/></feComponentTransfer></filter></defs>
+<image href="plates/track.webp" width="1200" height="1800" filter="url(#cool)"/>
 <rect width="1200" height="1800" fill="url(#vig)"/>
-<t f="PoiretOne-Regular" x="600" y="150" size="86" ls="34" anchor="middle" fill="#1d1a17" stroke="#1d1a17" stroke-width="1.6">A LITTLE OLD</t>
-<t f="PoiretOne-Regular" x="92" y="1668" size="30" ls="4" fill="#1d1a17" stroke="#1d1a17" stroke-width=".9">a film in very few words</t>
-<credits x="600" y="1738" width="1040" size="38" fill="#1d1a17" opacity=".85">ORU; EMBER; stones by|ORU; ash by|TIME; footprints by|EMBER</credits>
-<rect width="1200" height="1800" filter="url(#grain)" opacity=".35"/>
+<t f="PoiretOne-Regular" x="600" y="1500" size="60" ls="30" anchor="middle" fill="#1b2127" stroke="#1b2127" stroke-width="1.5">A LITTLE OLD</t>
+<t f="PoiretOne-Regular" x="600" y="1552" size="25" ls="4" anchor="middle" fill="#1b2127" stroke="#1b2127" stroke-width=".7">a film in very few words</t>
+<credits x="600" y="1716" width="1040" size="30" fill="#1b2127" opacity=".8">EMBER; ORU; snow by|WINTER; footprint by|EMBER; everything else by|WHAT IS MISSING</credits>
+<rect width="1200" height="1800" filter="url(#grain)" opacity=".22"/>
 </svg>

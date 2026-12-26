@@ -1,27 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 1200 1800">
-<!-- plates/noir.webp (he and his shadow) and plates/eyes.webp (who is watching). Amber is the only colour. -->
+<!-- plates/cub.webp, a photograph, with the lights taken away until only the watching is left -->
 <!--parts-->
 <defs>
-  <filter id="silver" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".35 .5 .15 0 0  .35 .5 .15 0 0  .34 .49 .15 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 .20 .62 .88 .98 1"/><feFuncG type="table" tableValues="0 .20 .61 .87 .97 .99"/><feFuncB type="table" tableValues="0 .19 .58 .84 .93 .95"/></feComponentTransfer></filter>
-  <filter id="gloom" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .04 .20 .62 1 1"/><feFuncG type="table" tableValues="0 .04 .22 .66 1 1"/><feFuncB type="table" tableValues="0 .03 .16 .5 .9 1"/></feComponentTransfer></filter>
-  <radialGradient id="pool" cx=".47" cy=".50" r=".70"><stop offset=".38" stop-color="#000" stop-opacity="0"/><stop offset=".80" stop-color="#000" stop-opacity="1"/></radialGradient>
-  <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".42" stop-color="#000" stop-opacity=".94"/><stop offset="1" stop-color="#000"/></linearGradient>
-  <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
-  <radialGradient id="see" gradientUnits="userSpaceOnUse" cx="955" cy="545" r="190"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
-  <mask id="seen"><rect width="1200" height="1800" fill="url(#see)"/></mask>
-  <radialGradient id="dark" gradientUnits="userSpaceOnUse" cx="985" cy="560" r="400"><stop offset=".35" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <filter id="silver" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".5 .42 .08 0 0  .5 .42 .08 0 0  .5 .42 .08 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 .09 .36 .72 .97"/><feFuncG type="table" tableValues="0 .09 .355 .71 .955"/><feFuncB type="table" tableValues="0 .09 .35 .69 .93"/></feComponentTransfer></filter>
+  <radialGradient id="face" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(575 760) scale(640 800)"><stop offset=".34" stop-color="#fff"/><stop offset=".62" stop-color="#8a8a8a"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <linearGradient id="chin" x1="0" y1="0" x2="0" y2="1"><stop offset=".545" stop-color="#fff"/><stop offset=".70" stop-color="#000"/></linearGradient>
+  <linearGradient id="half" x1="0" y1="0" x2="1" y2="0"><stop offset=".44" stop-color="#000" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity=".62"/><stop offset=".95" stop-color="#000"/></linearGradient>
+  <mask id="m1"><rect width="1200" height="1800" fill="url(#face)"/></mask><mask id="m2"><rect width="1200" height="1800" fill="url(#chin)"/></mask>
+  <radialGradient id="iris"><stop offset=".35" stop-color="#c98a34"/><stop offset="1" stop-color="#c98a34" stop-opacity="0"/></radialGradient>
 </defs>
 <rect width="1200" height="1800" fill="#000"/>
-<image href="plates/noir.webp" x="-10" y="-150" width="1220" height="1830" filter="url(#silver)"/>
-<rect width="1200" height="1800" fill="url(#pool)"/>
-<rect width="1200" height="1800" fill="url(#dark)"/>
-<g mask="url(#seen)"><image href="plates/eyes.webp" x="650" y="230" width="620" height="620" filter="url(#gloom)"/></g>
-<rect y="1370" width="1200" height="430" fill="url(#foot)"/>
-<rect width="1200" height="300" fill="url(#roof)"/>
-<t f="Limelight-Regular" x="600" y="120" size="52" ls="10" anchor="middle" fit="1000" fill="#f4efe2">SOMEBODY KEPT WATCH</t>
-<t f="Limelight-Regular" x="600" y="1610" size="230" ls="2" anchor="middle" fit="1090" fill="#f4efe2">A LITTLE OLD</t>
-<rect x="60" y="1640" width="1080" height="3" fill="#e2a23a"/>
-<credits x="600" y="1694" width="960" size="42" fill="#cfcabd">A PICTURE MADE OF FIRELIGHT; ORU; EMBER; with|THE SHADOW AS HIMSELF; lit by|ONE FIRE; watch kept by|EMBER; walls by|THE CAVE; silence by|EVERYBODY ELSE</credits>
-<rect width="1200" height="1800" filter="url(#grain)" opacity=".9" style="mix-blend-mode:screen"/>
-<rect width="1200" height="1800" filter="url(#grain)" opacity=".6"/>
+<g mask="url(#m2)"><g mask="url(#m1)"><image href="plates/cub.webp" width="1200" height="1800" filter="url(#silver)"/></g></g>
+<rect width="1200" height="1800" fill="url(#half)"/>
+<g style="mix-blend-mode:color" opacity=".62"><circle cx="432" cy="894" r="54" fill="url(#iris)"/><circle cx="812" cy="886" r="50" fill="url(#iris)"/></g>
+<t f="BebasNeue-Regular" x="600" y="1392" size="34" ls="17" anchor="middle" fill="#d9d4c8">SOMEBODY KEPT WATCH</t>
+<t f="Limelight-Regular" x="600" y="1550" size="170" ls="2" anchor="middle" fit="900" fill="#f1ece0">A LITTLE OLD</t>
+<credits x="600" y="1644" width="800" size="36" fill="#a9a498">A PICTURE MADE OF FIRELIGHT; EMBER; ORU; with|THE SNAKE; lit by|ONE FIRE; watch kept by|EMBER; silence by|EVERYBODY ELSE</credits>
+<rect width="1200" height="1800" filter="url(#grain)" opacity=".55" style="mix-blend-mode:overlay"/>
 </svg>
