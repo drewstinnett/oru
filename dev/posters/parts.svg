@@ -1,19 +1,4 @@
-<!-- Shared by every poster: print texture, and the two characters.
-     #oru stands (feet at 0,0, about 520 tall, facing right). #oruHead is a portrait (centre 0,0, about 400 wide, facing right).
-     #emberSit sits (paws at 0,0, about 520 tall, facing left). #emberFace looks at you (centre 0,0, about 440 wide).
-     #emberLeap is mid-air (centre 0,0, about 640 wide, facing right).
-     Recolour with custom properties on the <use> (or a parent): skin skin2 hair hairlit beard beard2 tunic tunic2 pale
-     boot wood fur fur2 cream stripe pink eye iris line (outline colour) lw (outline width). -->
-<style>
-  .armdown{display:var(--armdown,inline)} .armup{display:var(--armup,none)}
-  .skin{fill:var(--skin,#f6bc90)} .skin2{fill:var(--skin2,#cc8a62)} .hair{fill:var(--hair,#2a170e)} .hairlit{fill:var(--hairlit,#5a3624)}
-  .beard{fill:var(--beard,#c2652a)} .beard2{fill:var(--beard2,#8f4418)} .tunic{fill:var(--tunic,#9a3f22)} .tunic2{fill:var(--tunic2,#4a170f)}
-  .pale{fill:var(--pale,#f2dfae)} .boot{fill:var(--boot,#5a3a22)} .wood{fill:var(--wood,#b07c40)} .white{fill:var(--white,#fffbe8)}
-  .fur{fill:var(--fur,#ff9422)} .fur2{fill:var(--fur2,#d0641a)} .furlit{fill:var(--furlit,#ffc456)} .cream{fill:var(--cream,#fff0cc)}
-  .stripe{fill:var(--stripe,#3a0e04)} .pink{fill:var(--pink,#ee5a86)} .eye{fill:var(--eye,#1c0c28)} .iris{fill:var(--iris,#a8661c)}
-  .ink{stroke:var(--line,transparent);stroke-width:var(--lw,5px);stroke-linejoin:round}
-  .detail{fill:none;stroke:var(--eye,#1c0c28);stroke-linecap:round;stroke-linejoin:round}
-</style>
+<!-- Shared by every poster: the filters that do the printing. -->
 <defs>
   <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="7" stitchTiles="stitch"/>
@@ -27,110 +12,44 @@
     <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="11" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
+  <!-- a rendered picture becomes a painted one: edges pushed about by a brush, tones gathered into patches -->
+  <filter id="paint" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="1.1" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.03 0.045" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="b" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feConvolveMatrix in="d" order="3" kernelMatrix="0 -1.1 0 -1.1 5.4 -1.1 0 -1.1 0" preserveAlpha="true"/>
+  </filter>
+  <!-- a sheet of cut paper: its own tooth, lit from the upper left, and a shadow where it lifts -->
+  <filter id="sheet" x="-10%" y="-10%" width="125%" height="125%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="g"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.11 0.16" numOctaves="4" seed="6" result="t"/>
+    <feDiffuseLighting in="t" surfaceScale="1.5" diffuseConstant="1.18" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+    <feComposite in="g" in2="l" operator="arithmetic" k1="1" result="lit"/><feComposite in="lit" in2="g" operator="in" result="p"/>
+    <feGaussianBlur in="g" stdDeviation="7"/><feOffset dx="9" dy="13" result="o"/>
+    <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.03  0 0 0 0 0.02  0 0 0 0 0.05  0 0 0 .55 0" result="s"/>
+    <feMerge><feMergeNode in="s"/><feMergeNode in="p"/></feMerge>
+  </filter>
+  <!-- flat inks inside a dark line, for comics -->
+  <filter id="cel" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="1.5" result="b"/>
+    <feColorMatrix in="b" type="saturate" values="1.25" result="s"/>
+    <feComponentTransfer in="s" result="flat"><feFuncR type="discrete" tableValues=".09 .34 .62 .86 .99 1"/><feFuncG type="discrete" tableValues=".05 .24 .48 .70 .90 .98"/><feFuncB type="discrete" tableValues=".12 .24 .42 .62 .82 .95"/></feComponentTransfer>
+    <feMorphology in="b" operator="dilate" radius="3" result="fat"/><feComponentTransfer in="fat" result="edge"><feFuncA type="linear" slope="4" intercept="-1.6"/></feComponentTransfer>
+    <feFlood flood-color="#160a1e"/><feComposite in2="edge" operator="in" result="line"/>
+    <feMerge><feMergeNode in="line"/><feMergeNode in="flat"/></feMerge>
+  </filter>
+  <!-- the coarse tooth of a litho stone, or of cheap newsprint -->
+  <filter id="stone" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="3" seed="23"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.93  0 0 0 0 0.87  0 0 0 0 0.73  2.6 0 0 0 -1.42"/>
+  </filter>
+  <!-- ink rubbed off along folds and edges -->
+  <filter id="rub" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="6" seed="31" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  7 0 0 0 -4.1" result="m"/>
+    <feComposite in="b" in2="m" operator="in"/>
+  </filter>
   <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="6" cy="6" r="2.6" fill="#000"/></pattern>
-
-  <g id="oru">
-    <!-- club slung behind -->
-    <path class="wood ink" d="M-112 -130 L40 -392 L62 -380 L-90 -118 Z"/>
-    <path class="wood ink" d="M30 -398 C30 -440 66 -482 98 -466 C128 -446 108 -396 68 -374 Z"/>
-    <path class="detail" stroke-width="4" d="M-92 -146 L26 -350 M58 -430 l18 -20 M70 -404 l26 -16"/>
-    <!-- far arm, far leg -->
-    <path class="skin2 ink" d="M-40 -318 C-78 -290 -86 -238 -78 -186 L-50 -184 C-52 -232 -40 -270 -14 -292 Z"/>
-    <path class="skin2 ink" d="M-50 -170 C-58 -120 -66 -86 -74 -44 L-34 -40 C-26 -86 -10 -120 0 -164 Z"/>
-    <path class="boot ink" d="M-82 -56 L-30 -52 C-26 -30 -6 -22 2 -10 L0 0 L-86 0 Z"/>
-    <path class="pale ink" d="M-84 -66 L-26 -60 L-30 -40 L-42 -48 L-52 -36 L-62 -48 L-74 -38 L-84 -46 Z"/>
-    <!-- near leg -->
-    <path class="skin ink" d="M4 -172 C14 -124 30 -88 36 -46 L78 -52 C70 -100 62 -134 58 -176 Z"/>
-    <path class="boot ink" d="M32 -58 L82 -62 C88 -34 118 -28 124 -10 L122 0 L32 0 Z"/>
-    <path class="pale ink" d="M26 -68 L84 -74 L86 -52 L74 -58 L64 -44 L54 -56 L42 -44 L30 -52 Z"/>
-    <path class="detail" stroke-width="4" d="M-78 -22 l50 4 M38 -26 l56 -6 M-70 -36 l34 4 M44 -40 l36 -6"/>
-    <!-- tunic -->
-    <path class="tunic ink" d="M-48 -330 C-20 -350 36 -348 60 -322 C66 -270 58 -232 70 -200 L86 -146 L60 -164 L46 -132 L22 -162 L0 -130 L-20 -164 L-46 -134 L-54 -166 L-78 -142 C-66 -188 -62 -210 -58 -236 C-64 -276 -60 -308 -48 -330 Z"/>
-    <path class="tunic2" d="M-36 -296 l16 8 -12 14 Z M22 -306 l18 6 -14 12 Z M-6 -262 l14 10 -16 8 Z M34 -256 l12 12 -18 4 Z M-40 -214 l18 4 -10 14 Z M6 -198 l14 8 -14 12 Z M46 -188 l14 6 -12 10 Z M-52 -176 l14 6 -12 8 Z"/>
-    <path class="hair ink" d="M-60 -236 C-20 -224 26 -224 64 -238 L68 -212 C28 -196 -20 -196 -62 -210 Z"/>
-    <path class="white ink" d="M-2 -230 L26 -230 L24 -204 L0 -204 Z"/>
-    <path class="pale ink" d="M-58 -332 C-28 -368 44 -368 68 -326 L52 -316 L40 -330 L30 -310 L16 -330 L2 -308 L-12 -328 L-26 -306 L-36 -326 L-52 -310 Z"/>
-    <path class="detail" stroke-width="3" d="M-30 -316 C-12 -284 24 -282 48 -310"/>
-    <path class="white ink" d="M-20 -302 l6 22 8 -20 Z M-2 -292 l6 24 8 -23 Z M18 -294 l8 22 6 -24 Z M34 -304 l8 18 4 -22 Z"/>
-    <g class="armdown">
-    <!-- near arm -->
-    <path class="skin ink" d="M30 -330 C70 -324 86 -282 92 -246 C112 -228 132 -214 152 -204 L138 -172 C108 -184 82 -200 64 -222 C48 -252 34 -276 20 -296 Z"/>
-    <path class="pale ink" d="M118 -224 l28 14 -12 30 -28 -14 Z"/>
-    <path class="skin ink" d="M146 -212 C172 -214 186 -190 172 -170 C158 -156 134 -164 134 -180 Z"/>
-    <path class="detail" stroke-width="3.5" d="M160 -190 l12 6 M156 -178 l12 8 M70 -282 C76 -266 80 -256 82 -244"/>
-    </g>
-    <g class="armup">
-      <path class="skin ink" d="M24 -322 C64 -340 96 -374 118 -424 C134 -450 150 -470 166 -486 L190 -464 C170 -440 158 -416 146 -394 C122 -342 90 -298 40 -284 Z"/>
-      <path class="pale ink" d="M148 -470 l26 22 -22 24 -24 -20 Z"/>
-      <path class="skin ink" d="M166 -488 C170 -508 188 -516 196 -512 L232 -548 L242 -538 L212 -500 C216 -482 200 -462 188 -462 Z"/>
-    </g>
-    <g transform="translate(14 -408) scale(0.42)"><use href="#oruHead"/></g>
-  </g>
-
-  <g id="oruHead">
-    <path class="hair ink" d="M-20 -196 C-120 -206 -196 -122 -188 -20 C-184 42 -214 96 -238 140 C-190 140 -170 130 -156 118 C-168 154 -190 184 -212 204 C-140 206 -96 176 -84 144 C-60 172 -30 180 0 170 L40 -40 L150 -90 C136 -158 66 -200 -20 -196 Z"/>
-    <path class="skin ink" d="M-70 -90 C-20 -140 80 -140 124 -96 C146 -72 146 -44 140 -22 C158 0 182 30 184 46 C184 62 160 62 144 62 C148 90 142 112 128 126 C112 156 70 170 30 162 L24 210 L-66 200 L-62 130 C-90 100 -96 -30 -70 -90 Z"/>
-    <path class="skin2" d="M-62 130 C-40 156 0 168 30 162 L26 192 C-6 188 -44 170 -62 150 Z M140 -22 C158 0 182 30 184 46 C170 46 154 44 140 40 C146 20 138 0 134 -14 Z"/>
-    <path class="beard ink" d="M-58 26 C-32 56 14 76 52 70 C80 66 96 76 124 72 C136 72 146 68 152 66 C158 100 146 136 126 158 L112 148 L100 186 L78 170 L58 204 L42 176 L12 194 L6 168 L-26 172 L-26 148 C-54 126 -64 74 -58 26 Z"/>
-    <path class="beard2" d="M-40 80 l24 52 6 -40 Z M10 110 l18 60 12 -52 Z M62 112 l8 56 18 -54 Z M106 106 l2 38 18 -36 Z"/>
-    <path class="hair" d="M68 90 C92 82 120 84 140 90 C120 104 92 106 68 90 Z"/>
-    <g class="skin2 ink"><path d="M-70 -18 C-100 -34 -110 12 -88 34 C-74 46 -62 36 -60 24 Z"/></g>
-    <path class="detail" stroke-width="5" d="M-84 -6 C-94 4 -88 22 -76 24"/>
-    <path class="white ink" d="M56 -38 C76 -58 108 -56 122 -36 C104 -16 74 -18 56 -38 Z"/>
-    <circle class="eye" cx="100" cy="-37" r="15"/><circle class="white" cx="105" cy="-43" r="5"/>
-    <path class="hair" d="M36 -66 C66 -92 112 -88 140 -64 C108 -70 74 -66 40 -50 Z"/>
-    <path class="detail" stroke-width="5" d="M56 -38 C76 -58 108 -56 122 -36 M152 46 C160 52 168 52 176 48"/>
-    <path class="hair ink" d="M-90 -110 C-60 -190 60 -210 128 -146 C160 -114 160 -84 148 -62 C140 -96 118 -110 96 -112 C100 -96 92 -86 82 -80 C76 -104 54 -114 34 -112 C32 -92 20 -80 4 -72 C6 -94 -6 -102 -20 -100 C-44 -70 -46 -26 -56 6 C-74 -30 -96 -60 -90 -110 Z"/>
-    <path class="hairlit" d="M-60 -148 C-16 -188 56 -186 100 -150 C52 -170 -10 -166 -60 -148 Z M-150 -40 C-146 -90 -122 -130 -100 -146 C-118 -106 -128 -60 -124 -8 Z M-160 60 C-160 90 -172 110 -190 128 C-160 118 -142 98 -140 70 Z M-120 30 C-118 80 -130 140 -160 180 C-112 150 -96 90 -100 44 Z"/>
-  </g>
-
-  <g id="emberSit">
-    <path class="fur2 ink" d="M178 -74 C268 -92 292 -190 246 -268 L212 -252 C238 -186 220 -140 158 -130 Z"/>
-    <path class="stripe" d="M246 -268 L212 -252 L202 -298 Z M252 -212 l-30 2 26 22 Z M250 -150 l-28 -14 6 30 Z"/>
-    <path class="fur2 ink" d="M-132 -290 L-60 -260 L-86 -18 L-134 -12 L-150 -46 Z"/>
-    <path class="fur ink" d="M-180 -430 C-80 -500 60 -478 130 -390 C210 -300 252 -180 228 -84 C208 -10 130 6 50 0 L0 -10 C20 -74 12 -134 -20 -174 L-30 -10 L-110 0 C-132 -94 -160 -184 -210 -264 Z"/>
-    <path class="fur2" d="M-20 -174 C40 -240 140 -228 170 -150 C190 -92 150 -34 110 -10 L170 -18 C230 -50 236 -130 218 -190 C190 -270 70 -300 -20 -230 Z"/>
-    <path class="furlit" d="M-60 -466 C40 -470 110 -420 160 -340 C100 -392 30 -432 -60 -466 Z"/>
-    <path class="cream ink" d="M-206 -328 C-160 -290 -110 -250 -84 -170 L-92 -138 L-108 -168 L-104 -80 C-132 -180 -180 -240 -230 -290 L-206 -296 Z"/>
-    <path class="stripe" d="M-40 -464 L-14 -472 L2 -348 Z M48 -442 L76 -424 L54 -306 Z M124 -366 L148 -340 L80 -250 Z M190 -244 L204 -212 L106 -184 Z M224 -126 L222 -92 L138 -126 Z M-120 -200 l44 14 -40 8 Z M-118 -130 l40 12 -36 10 Z"/>
-    <path class="fur ink" d="M-110 -44 L-24 -54 L-10 2 L-128 12 C-140 -16 -132 -34 -110 -44 Z"/>
-    <path class="fur2 ink" d="M90 -64 C150 -74 190 -44 192 2 L46 12 C42 -28 60 -54 90 -64 Z"/>
-    <path class="white ink" d="M-128 2 l-20 14 26 -1 Z M-100 4 l-16 16 26 -6 Z M-72 4 l-14 16 24 -7 Z M48 6 l-20 14 26 -2 Z M76 8 l-16 14 26 -5 Z M104 8 l-13 14 23 -6 Z"/>
-    <g transform="translate(-200 -400) rotate(8) scale(-0.74 0.74)"><use href="#emberFace"/></g>
-  </g>
-
-  <g id="emberFace">
-    <!-- far ear has the notch -->
-    <path class="fur ink" d="M60 -130 L150 -258 L158 -214 L132 -208 L176 -184 C192 -130 182 -84 168 -50 Z"/>
-    <path class="pink" d="M92 -126 L142 -214 L144 -192 L128 -186 L158 -164 L152 -92 Z"/>
-    <path class="fur ink" d="M-60 -130 L-168 -250 C-196 -180 -188 -100 -166 -40 Z"/>
-    <path class="pink" d="M-94 -128 L-158 -210 C-170 -164 -166 -116 -154 -82 Z"/>
-    <path class="fur ink" d="M0 -172 C100 -176 178 -112 182 -24 L224 26 L184 30 L212 78 L162 74 C132 140 70 168 0 168 C-70 168 -132 140 -162 74 L-212 78 L-184 30 L-224 26 L-182 -24 C-178 -112 -100 -176 0 -172 Z"/>
-    <path class="furlit" d="M-110 -128 C-60 -164 30 -170 94 -144 C30 -148 -50 -142 -110 -128 Z"/>
-    <path class="stripe" d="M-14 -170 L14 -170 L0 -78 Z M-62 -160 L-38 -166 L-30 -92 Z M38 -166 L62 -160 L30 -92 Z M-181 -10 L-112 8 L-184 16 Z M-166 -52 L-106 -26 L-176 -28 Z M181 -10 L112 8 L184 16 Z M166 -52 L106 -26 L176 -28 Z"/>
-    <path class="cream" d="M-132 -38 C-114 -92 -46 -88 -24 -36 Z M132 -38 C114 -92 46 -88 24 -36 Z"/>
-    <path class="cream ink" d="M0 26 C36 4 106 16 108 68 C110 108 70 122 40 116 C36 146 16 158 0 158 C-16 158 -36 146 -40 116 C-70 122 -110 108 -108 68 C-106 16 -36 4 0 26 Z"/>
-    <g class="ink"><path class="cream" d="M-118 -28 C-100 -66 -50 -66 -34 -24 C-52 8 -100 8 -118 -28 Z"/><path class="cream" d="M118 -28 C100 -66 50 -66 34 -24 C52 8 100 8 118 -28 Z"/></g>
-    <circle class="iris" cx="-74" cy="-26" r="29"/><circle class="iris" cx="74" cy="-26" r="29"/>
-    <ellipse class="eye" cx="-74" cy="-26" rx="17" ry="24"/><ellipse class="eye" cx="74" cy="-26" rx="17" ry="24"/>
-    <circle class="white" cx="-83" cy="-38" r="8"/><circle class="white" cx="65" cy="-38" r="8"/>
-    <path class="detail" stroke-width="10" d="M-120 -32 C-100 -66 -52 -68 -32 -26 M120 -32 C100 -66 52 -68 32 -26"/>
-    <path class="stripe" d="M-26 30 C-10 20 10 20 26 30 C18 50 6 56 0 58 C-6 56 -18 50 -26 30 Z"/>
-    <path class="detail" stroke-width="7" d="M0 56 L0 82 M-64 86 C-46 108 -12 104 0 82 C12 104 46 108 64 86"/>
-    <path class="white ink" d="M-46 96 L-20 98 L-38 176 Z M46 96 L20 98 L38 176 Z"/>
-    <path class="detail" stroke-width="3" style="stroke:var(--whisk,#fff0cc)" d="M-84 62 L-240 46 M-84 80 L-232 92 M-76 96 L-206 134 M84 62 L240 46 M84 80 L232 92 M76 96 L206 134"/>
-    <path class="eye" d="M-70 62 h7 v7 h-7z M-52 74 h7 v7 h-7z M-74 82 h7 v7 h-7z M64 62 h7 v7 h-7z M46 74 h7 v7 h-7z M68 82 h7 v7 h-7z"/>
-  </g>
-
-  <g id="emberLeap">
-    <path class="fur2 ink" d="M-200 -20 C-290 -30 -330 -100 -316 -180 L-278 -176 C-284 -120 -250 -76 -180 -70 Z"/>
-    <path class="stripe" d="M-316 -180 L-278 -176 L-304 -218 Z M-318 -120 l32 -4 -24 26 Z"/>
-    <path class="fur2 ink" d="M-170 30 C-230 80 -260 120 -320 130 L-306 170 C-226 168 -170 130 -110 80 Z M110 30 C180 70 230 80 300 60 L308 98 C236 132 150 118 80 80 Z"/>
-    <path class="fur ink" d="M-220 -40 C-150 -110 -20 -112 70 -90 C140 -112 190 -90 200 -30 C196 40 130 80 60 76 C0 74 -40 60 -90 78 C-130 130 -190 160 -262 172 L-278 134 C-224 116 -190 80 -180 48 C-226 30 -238 -8 -220 -40 Z"/>
-    <path class="cream" d="M-120 56 C-40 34 60 70 140 52 C80 92 -20 70 -90 80 Z"/>
-    <path class="stripe" d="M-160 -76 L-134 -90 L-120 -6 Z M-92 -100 L-64 -104 L-64 -10 Z M-18 -104 L10 -102 L-10 -20 Z M50 -94 L74 -92 L40 -24 Z"/>
-    <path class="fur ink" d="M110 20 C180 30 240 20 300 -16 L322 18 C264 72 184 86 108 72 Z"/>
-    <path class="white ink" d="M320 -4 l30 -8 -22 20 Z M324 16 l32 0 -28 16 Z M306 74 l28 -6 -20 18 Z M-314 148 l-30 12 28 8 Z"/>
-    <g transform="translate(210 -90) rotate(-6) scale(0.62)"><use href="#emberFace"/></g>
-  </g>
 </defs>
